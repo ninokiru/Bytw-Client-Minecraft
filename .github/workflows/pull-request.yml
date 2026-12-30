@@ -2,6 +2,10 @@ name: Build Pull Request
 
 on: [ pull_request ]
 
+concurrency:
+  group: "pr-${{ github.event.pull_request.number }}"
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,8 +16,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v6
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -21,11 +25,17 @@ jobs:
           distribution: 'temurin'
           java-version: '25'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew build --stacktrace
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: pull-request-build
-          path: build/libs/
+          name: meteor-client-pr-${{ github.event.pull_request.number }}
+          path: build/libs/*.jar
+          if-no-files-found: error

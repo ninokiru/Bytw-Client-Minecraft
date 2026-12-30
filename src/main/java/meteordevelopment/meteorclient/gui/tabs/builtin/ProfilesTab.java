@@ -167,7 +167,13 @@ public class ProfilesTab extends Tab {
                 if (!f.toPath().startsWith(profileFolder.toPath())) continue;
 
                 valid = true;
-                NbtIo.writeUnnamedTagWithFallback(entry.getValue(), new DataOutputStream(new FileOutputStream(f)));
+
+                try (DataOutputStream out = new DataOutputStream(new FileOutputStream(f))) {
+                    NbtIo.writeUnnamedTagWithFallback(entry.getValue(), out);
+                }
+                catch (IOException e) {
+                    MeteorClient.LOG.error("Error writing profile file '%s'.".formatted(filename), e);
+                }
             }
 
             if (!valid) {

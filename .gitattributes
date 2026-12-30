@@ -1,0 +1,32 @@
+# Normalize line endings: LF in the repository everywhere
+* text=auto eol=lf
+
+# Shell scripts must be LF
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Windows scripts must be CRLF
+*.bat text eol=crlf
+
+# Binaries
+*.jar binary
+*.class binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.nbt binary
+*.zip binary
+*.gz binary
+*.dll binary
+*.exe binary

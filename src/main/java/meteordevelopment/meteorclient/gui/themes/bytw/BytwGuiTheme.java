@@ -22,55 +22,77 @@ import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 /**
  * The Bytw theme.
  * <p>
- * A dark, flat, low-chrome visual language compiled from what modern utility clients do well:
- * deep charcoal surfaces instead of translucent grey, a single restrained teal accent used
- * sparingly (active states and thin bars only), and short eased motion on hover instead of
- * instant color swaps. Deliberately avoids the gradient-everything look.
+ * Dark variant. The palette is lifted from LiquidBounce's published theme
+ * colors (src-theme/src/colors.scss in CCBlueX/LiquidBounce): pure black
+ * surfaces under pure white text with a #4677FF accent, and the client's own
+ * success/error/warning colors for plus/minus/favorite. One accent, thin
+ * bars, no gradients.
  */
 public class BytwGuiTheme extends MeteorGuiTheme {
-    public static final SettingColor ACCENT = new SettingColor(0, 214, 196);
+    // LiquidBounce --accent-color: #4677ff
+    public static final SettingColor ACCENT = new SettingColor(70, 119, 255);
+    // LiquidBounce --success-color: #4dac68
+    public static final SettingColor SUCCESS = new SettingColor(77, 172, 104);
+    // LiquidBounce --error-color: #fc4130
+    public static final SettingColor ERROR = new SettingColor(252, 65, 48);
+    // LiquidBounce --warning-color: #efbf04
+    public static final SettingColor WARNING = new SettingColor(239, 191, 4);
+    // LiquidBounce --text-dimmed-color: #d3d3d3
+    public static final SettingColor TEXT_DIMMED = new SettingColor(211, 211, 211);
 
     public BytwGuiTheme() {
-        super("Bytw");
+        this("Bytw");
+    }
+
+    public BytwGuiTheme(String name) {
+        super(name);
 
         applyPalette();
     }
 
-    private void applyPalette() {
+    protected void applyPalette() {
         // Accent
         accentColor.set(ACCENT);
         checkboxColor.set(ACCENT);
-        favoriteColor.set(new SettingColor(255, 184, 64));
+        plusColor.set(SUCCESS);
+        minusColor.set(ERROR);
+        favoriteColor.set(WARNING);
 
-        // Text hierarchy: bright primary, muted secondary
-        textColor.set(new SettingColor(235, 235, 240));
-        textSecondaryColor.set(new SettingColor(140, 142, 152));
-        titleTextColor.set(new SettingColor(250, 250, 255));
-        placeholderColor.set(new SettingColor(235, 235, 240, 30));
+        // Text: pure white primary, LiquidBounce #d3d3d3 secondary
+        textColor.set(new SettingColor(255, 255, 255));
+        textSecondaryColor.set(TEXT_DIMMED);
+        textHighlightColor.set(new SettingColor(70, 119, 255, 90));
+        titleTextColor.set(new SettingColor(255, 255, 255));
+        loggedInColor.set(SUCCESS);
+        placeholderColor.set(new SettingColor(255, 255, 255, 45));
 
-        // Surfaces: deep charcoal, barely lifted on hover
-        backgroundColor.get().set(14, 14, 18, 228);
-        backgroundColor.get(false, true).set(21, 22, 28, 236);
-        backgroundColor.get(true, false).set(26, 27, 34, 240);
+        // Surfaces: black glass; hovering goes darker like LiquidBounce (base-85 over base-80)
+        backgroundColor.get().set(10, 10, 12, 228);
+        backgroundColor.get(false, true).set(5, 5, 7, 236);
+        backgroundColor.get(true, false).set(2, 2, 4, 242);
 
-        // Outlines stay near-invisible; separation comes from surface contrast
-        outlineColor.get().set(0, 0, 0, 160);
-        outlineColor.get(false, true).set(6, 6, 9, 180);
-        outlineColor.get(true, false).set(10, 10, 14, 200);
+        // No visible outlines; separation is surface contrast, accents do the talking
+        outlineColor.get().set(0, 0, 0, 30);
+        outlineColor.get(false, true).set(0, 0, 0, 60);
+        outlineColor.get(true, false).set(0, 0, 0, 90);
 
-        // Active module fill: a dim accent wash, not grey
-        moduleBackground.set(new SettingColor(0, 214, 196, 36));
+        // Enabled modules: LiquidBounce tab-active = accent at ~14%
+        moduleBackground.set(new SettingColor(70, 119, 255, 46));
 
-        // Slider follows the accent
+        // White separators/scrollbar, like the light-on-black grid of LiquidBounce
+        separatorText.set(new SettingColor(255, 255, 255));
+        separatorCenter.set(new SettingColor(255, 255, 255, 200));
+        separatorEdges.set(new SettingColor(255, 255, 255, 70));
+        scrollbarColor.get().set(255, 255, 255, 28);
+        scrollbarColor.get(false, true).set(255, 255, 255, 48);
+        scrollbarColor.get(true, false).set(255, 255, 255, 70);
+
+        // Slider: accent fill on a white ghost track
         sliderHandle.get().set(ACCENT);
-        sliderHandle.get(false, true).set(40, 226, 208, 255);
-        sliderHandle.get(true, false).set(70, 234, 218, 255);
-        sliderLeft.set(new SettingColor(0, 160, 148));
-
-        // Scrollbar blends into the surface
-        scrollbarColor.get().set(28, 29, 36, 200);
-        scrollbarColor.get(false, true).set(38, 39, 48, 210);
-        scrollbarColor.get(true, false).set(46, 47, 58, 220);
+        sliderHandle.get(false, true).set(96, 141, 255, 255);
+        sliderHandle.get(true, false).set(52, 93, 214, 255);
+        sliderLeft.set(ACCENT);
+        sliderRight.set(new SettingColor(255, 255, 255, 30));
     }
 
     // Widgets with motion

@@ -35,9 +35,9 @@ public class WBytwButton extends WMeteorButton implements MeteorWidget {
 
         renderBackground(renderer, this, pressed, mouseOver);
 
-        // Accent wash while hovered
+        // White wash while hovered (accent stays for the underline)
         if (hoverAnim > 0.01) {
-            renderer.quad(x + 1, y + 1, width - 2, height - 2, theme.accentColor.get().copy().a((int) (36 * hoverAnim)));
+            renderer.quad(x + 1, y + 1, width - 2, height - 2, theme.textColor.get().copy().a((int) (26 * hoverAnim)));
         }
 
         // Accent underline growing from the left

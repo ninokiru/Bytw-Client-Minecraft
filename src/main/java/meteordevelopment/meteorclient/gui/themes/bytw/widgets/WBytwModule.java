@@ -76,14 +76,14 @@ public class WBytwModule extends WPressable implements MeteorWidget {
         activeFill += (activeTarget - activeFill) * Math.min(1, delta / 70);
         activeBar += (activeTarget - activeBar) * Math.min(1, delta / 60);
 
-        // Active wash underneath everything
+        // Active wash underneath everything (LiquidBounce: enabled = accent)
         if (activeFill > 0.01) {
-            renderer.quad(x, y, width, height, theme.moduleBackground.get().copy().a((int) (36 * activeFill)));
+            renderer.quad(x, y, width, height, theme.moduleBackground.get().copy().a((int) (46 * activeFill)));
         }
 
-        // Hover wash sweeping in from the left
+        // Hover wash sweeping in from the left, white like the LiquidBounce grid
         if (hoverFill > 0.01) {
-            renderer.quad(x, y, width * hoverFill, height, theme.accentColor.get().copy().a((int) (26 * hoverFill)));
+            renderer.quad(x, y, width * hoverFill, height, theme.textColor.get().copy().a((int) (22 * hoverFill)));
         }
 
         // Active accent bar on the left edge

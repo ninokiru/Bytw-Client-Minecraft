@@ -1,0 +1,37 @@
+/*
+ * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+ * Copyright (c) Meteor Development.
+ */
+
+package meteordevelopment.meteorclient.gui.themes.meteor.widgets;
+
+import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
+import meteordevelopment.meteorclient.gui.widgets.WTopBar;
+import meteordevelopment.meteorclient.utils.render.color.Color;
+
+public class WMeteorTopBar extends WTopBar implements MeteorWidget {
+    @Override
+    protected Color getButtonColor(boolean pressed, boolean hovered) {
+        return theme().backgroundColor.get(pressed, hovered);
+    }
+
+    @Override
+    protected Color getNameColor() {
+        return theme().textColor.get();
+    }
+
+    @Override
+    protected Color getActiveButtonColor(boolean hovered) {
+        return theme().backgroundColor.get(false, hovered);
+    }
+
+    @Override
+    protected Color getActiveNameColor() {
+        return theme().accentColor.get();
+    }
+
+    @Override
+    protected Color getAccentColor() {
+        return theme().accentColor.get();
+    }
+}

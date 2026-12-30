@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionHand;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class InteractEntityEvent extends Cancellable {
     private static final InteractEntityEvent INSTANCE = new InteractEntityEvent();
 

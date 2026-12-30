@@ -82,6 +82,7 @@ public class Criticals extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onSendPacket(PacketEvent.Send event) {
         if (event.packet instanceof ServerboundAttackPacket(int entityId)) {
             if (mace.get() && mc.player.getMainHandItem().getItem() instanceof MaceItem) {

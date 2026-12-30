@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.commands.arguments;
 
+import java.util.Objects;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -106,7 +107,7 @@ public class RegistryEntryReferenceArgumentType<T> implements ArgumentType<Holde
     public Holder.Reference<T> parse(StringReader reader) throws CommandSyntaxException {
         Identifier identifier = Identifier.read(reader);
         ResourceKey<T> registryKey = ResourceKey.create(this.registryRef, identifier);
-        return Minecraft.getInstance().getConnection().registryAccess()
+        return Objects.requireNonNull(Minecraft.getInstance().getConnection(), "A connection must exist").registryAccess()
             .lookupOrThrow(this.registryRef)
             .get(registryKey)
             .orElseThrow(() -> NOT_FOUND_EXCEPTION.createWithContext(reader, identifier, this.registryRef.identifier()));
@@ -114,7 +115,7 @@ public class RegistryEntryReferenceArgumentType<T> implements ArgumentType<Holde
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SuggestionContext.suggestResource(Minecraft.getInstance().getConnection().registryAccess().lookupOrThrow(this.registryRef).listElementIds().map(ResourceKey::identifier), builder);
+        return SuggestionContext.suggestResource(Objects.requireNonNull(Minecraft.getInstance().getConnection(), "A connection must exist").registryAccess().lookupOrThrow(this.registryRef).listElementIds().map(ResourceKey::identifier), builder);
     }
 
     @Override

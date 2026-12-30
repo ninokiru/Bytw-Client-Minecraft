@@ -218,6 +218,7 @@ public class Tracers extends Module {
         super(Categories.Render, "tracers", "Displays tracer lines to specified entities.");
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean shouldBeIgnored(Entity entity) {
         return !PlayerUtils.isWithin(entity, maxDist.get()) || (!Modules.get().isActive(Freecam.class) && entity == mc.player) || !entities.get().contains(entity.getType()) || (ignoreSelf.get() && entity == mc.player) || (ignoreFriends.get() && entity instanceof Player player && Friends.get().isFriend(player)) || (!showInvis.get() && entity.isInvisible()) || !EntityUtils.isInRenderDistance(entity);
     }

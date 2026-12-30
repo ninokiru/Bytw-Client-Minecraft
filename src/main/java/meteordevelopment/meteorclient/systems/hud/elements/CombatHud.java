@@ -227,6 +227,7 @@ public class CombatHud extends HudElement {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void render(HudRenderer renderer) {
         renderer.post(() -> {
             double x = this.x;

@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -26,7 +27,7 @@ public class SettingGroup implements ISerializable<SettingGroup>, Iterable<Setti
         this.sectionExpanded = sectionExpanded;
     }
 
-    public Setting<?> get(String name) {
+    public @Nullable Setting<?> get(String name) {
         for (Setting<?> setting : this) {
             if (setting.name.equals(name)) return setting;
         }

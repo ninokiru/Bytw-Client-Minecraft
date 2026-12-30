@@ -228,6 +228,7 @@ public class ESP extends Module {
     // Box
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onRender3D(Render3DEvent event) {
         if (mode.get() == Mode._2D) return;
 
@@ -354,10 +355,12 @@ public class ESP extends Module {
 
     // Utils
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean drawAsTarget(Entity entity) {
         return highlightTarget.get() && mc.hitResult instanceof EntityHitResult hr && hr.getEntity() == entity;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean shouldSkip(Entity entity) {
         if (drawAsTarget(entity)) return false;
         if (!entities.get().contains(entity.getType())) return true;

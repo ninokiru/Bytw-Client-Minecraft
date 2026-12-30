@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -16,7 +18,7 @@ import java.util.function.Predicate;
 public class BlockSetting extends Setting<Block> {
     public final Predicate<Block> filter;
 
-    public BlockSetting(String name, String description, Block defaultValue, Consumer<Block> onChanged, Consumer<Setting<Block>> onModuleActivated, IVisible visible, Predicate<Block> filter) {
+    public BlockSetting(String name, String description, Block defaultValue, @Nullable Consumer<Block> onChanged, @Nullable Consumer<Setting<Block>> onModuleActivated, @Nullable IVisible visible, Predicate<Block> filter) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.filter = filter;

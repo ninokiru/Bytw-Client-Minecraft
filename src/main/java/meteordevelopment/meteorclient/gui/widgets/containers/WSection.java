@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets.containers;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
@@ -13,7 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 
 public abstract class WSection extends WVerticalList {
-    public Runnable action;
+    public @Nullable Runnable action;
 
     protected String title;
 
@@ -27,7 +29,8 @@ public abstract class WSection extends WVerticalList {
     private double forcedHeight = -1;
     private boolean firstTime = true;
 
-    public WSection(String title, boolean expanded, WWidget headerWidget) {
+    @SuppressWarnings("NullAway") // header is created in init() before first render
+    public WSection(String title, boolean expanded, @Nullable WWidget headerWidget) {
         this.title = title;
         this.expanded = expanded;
         this.headerWidget = headerWidget;

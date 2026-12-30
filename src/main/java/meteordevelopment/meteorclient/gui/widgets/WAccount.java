@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.WidgetScreen;
 import meteordevelopment.meteorclient.gui.screens.accounts.AccountInfoScreen;
 import meteordevelopment.meteorclient.gui.widgets.containers.WHorizontalList;
@@ -19,7 +21,7 @@ import meteordevelopment.meteorclient.utils.render.color.Color;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public abstract class WAccount extends WHorizontalList {
-    public Runnable refreshScreenAction;
+    public @Nullable Runnable refreshScreenAction;
     private final WidgetScreen screen;
     private final Account<?> account;
 

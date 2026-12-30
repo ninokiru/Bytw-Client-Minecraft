@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.events.packets;
 
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class PlaySoundPacketEvent {
 
     private static final PlaySoundPacketEvent INSTANCE = new PlaySoundPacketEvent();

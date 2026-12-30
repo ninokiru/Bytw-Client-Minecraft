@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.gui.widgets;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.BaseWidget;
+import org.jspecify.annotations.Nullable;
 import meteordevelopment.meteorclient.gui.widgets.containers.WView;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -15,13 +16,16 @@ import net.minecraft.client.input.MouseButtonEvent;
 
 public abstract class WWidget implements BaseWidget {
     public boolean visible = true;
+    @SuppressWarnings("NullAway") // Assigned by GuiTheme#w() before the widget is used
     public GuiTheme theme;
 
     public double x, y;
     public double width, height;
     public double minWidth;
 
+    @SuppressWarnings("NullAway") // Assigned when the widget is added to a container
     public WWidget parent;
+    @SuppressWarnings("NullAway") // Assigned when the widget is added to a container
     public String tooltip;
 
     public boolean mouseOver;
@@ -161,11 +165,11 @@ public abstract class WWidget implements BaseWidget {
         if (root != null) root.invalidate();
     }
 
-    protected WWidget getRoot() {
+    protected @Nullable WWidget getRoot() {
         return parent != null ? parent.getRoot() : (this instanceof WRoot ? this : null);
     }
 
-    public WView getView() {
+    public @Nullable WView getView() {
         if (this instanceof WView view) return view;
         return parent != null ? parent.getView() : null;
     }

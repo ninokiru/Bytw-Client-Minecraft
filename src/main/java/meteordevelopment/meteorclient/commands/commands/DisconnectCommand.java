@@ -21,12 +21,12 @@ public class DisconnectCommand extends Command {
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
-            mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal("%s[%sDisconnectCommand%s] Disconnected by user.".formatted(ChatFormatting.GRAY, ChatFormatting.BLUE, ChatFormatting.GRAY))));
+            player().connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal("%s[%sDisconnectCommand%s] Disconnected by user.".formatted(ChatFormatting.GRAY, ChatFormatting.BLUE, ChatFormatting.GRAY))));
             return SINGLE_SUCCESS;
         });
 
         builder.then(argument("reason", StringArgument.greedyString()).executes(context -> {
-            mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal(StringArgument.getString(context, "reason"))));
+            player().connection.handleDisconnect(new ClientboundDisconnectPacket(Component.literal(StringArgument.getString(context, "reason"))));
             return SINGLE_SUCCESS;
         }));
     }

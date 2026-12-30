@@ -882,6 +882,7 @@ public class CrystalAura extends Module {
 
     // Place
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void doPlace() {
         if (!doPlace.get() || placeTimer > 0) return;
         if (shouldPause(PauseMode.Place)) return;
@@ -1198,6 +1199,7 @@ public class CrystalAura extends Module {
         return bestTarget != null && bestTargetTimer > 0 ? EntityUtils.getName(bestTarget) : null;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void findTargets() {
         targets.clear();
 

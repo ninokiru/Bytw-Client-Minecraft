@@ -32,6 +32,7 @@ public class ClickTP extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         if (mc.player.getInventory().getSelectedItem().getUseAnimation() != ItemUseAnimation.NONE) return;
         if (!mc.options.keyUse.isDown()) return;

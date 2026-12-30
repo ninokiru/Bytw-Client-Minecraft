@@ -146,6 +146,7 @@ public class Offhand extends Module {
     }
 
     @EventHandler(priority = HIGHEST + 999)
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         FindItemResult result = InvUtils.find(Items.TOTEM_OF_UNDYING);
         totems = result.count();
@@ -244,6 +245,7 @@ public class Offhand extends Module {
         isClicking = mc.gui.screen() == null && !Modules.get().get(AutoTotem.class).isLocked() && !usableItem() && !mc.player.isUsingItem() && event.action == KeyAction.Press && event.button() == MOUSE_BUTTON_RIGHT;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean usableItem() {
         // What counts as a Usable Item
         return mc.player.getMainHandItem().getItem() == Items.BOW

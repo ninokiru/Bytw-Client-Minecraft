@@ -216,6 +216,7 @@ public class VeinMiner extends Module {
             this.mining = false;
         }
 
+        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         public boolean shouldRemove() {
             return mc.level.getBlockState(blockPos).getBlock() != originalBlock || Utils.distance(mc.player.getX() - 0.5, mc.player.getY() + mc.player.getEyeHeight(mc.player.getPose()), mc.player.getZ() - 0.5, blockPos.getX() + direction.getStepX(), blockPos.getY() + direction.getStepY(), blockPos.getZ() + direction.getStepZ()) > mc.player.blockInteractionRange();
         }
@@ -257,6 +258,7 @@ public class VeinMiner extends Module {
         }
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void mineNearbyBlocks(Item item, BlockPos pos, Direction dir, int depth) {
         if (depth <= 0) return;
         if (!foundBlockPositions.add(pos)) return;

@@ -53,4 +53,9 @@ public class MicrosoftAccount extends Account<MicrosoftAccount> {
         if (!(o instanceof MicrosoftAccount account)) return false;
         return account.name.equals(this.name);
     }
+
+    @Override
+    public int hashCode() {
+        return name.hashCode();
+    }
 }

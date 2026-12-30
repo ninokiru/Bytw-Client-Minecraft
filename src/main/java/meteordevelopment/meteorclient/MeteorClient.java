@@ -54,9 +54,12 @@ public class MeteorClient implements ClientModInitializer {
     public static final Version VERSION;
     public static final String BUILD_NUMBER;
 
+    @SuppressWarnings("NullAway") // Assigned in onInitializeClient before any use
     public static MeteorClient INSTANCE;
+    @SuppressWarnings("NullAway") // Assigned by AddonManager during initialization
     public static MeteorAddon ADDON;
 
+    @SuppressWarnings("NullAway") // Assigned in onInitializeClient before any use
     public static Minecraft mc;
     public static final IEventBus EVENT_BUS = new EventBus();
     public static final File FOLDER = FabricLoader.getInstance().getGameDir().resolve(MOD_ID).toFile();
@@ -98,7 +101,10 @@ public class MeteorClient implements ClientModInitializer {
         if (!FOLDER.exists()) {
             FOLDER.getParentFile().mkdirs();
             FOLDER.mkdir();
-            Systems.addPreLoadTask(() -> Modules.get().get(DiscordPresence.class).enable());
+            Systems.addPreLoadTask(() -> {
+                DiscordPresence presence = Modules.get().get(DiscordPresence.class);
+                if (presence != null) presence.enable();
+            });
         }
 
         // Register addons
@@ -170,7 +176,7 @@ public class MeteorClient implements ClientModInitializer {
     }
 
     private void toggleGui() {
-        if (Utils.canCloseGui()) mc.gui.screen().onClose();
+        if (Utils.canCloseGui() && mc.gui.screen() != null) mc.gui.screen().onClose();
         else if (Utils.canOpenGui()) Tabs.get().getFirst().openScreen(GuiThemes.get());
     }
 

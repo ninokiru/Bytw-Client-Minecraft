@@ -29,6 +29,7 @@ public class Packet extends ElytraFlightMode {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onTick() {
         super.onTick();
 

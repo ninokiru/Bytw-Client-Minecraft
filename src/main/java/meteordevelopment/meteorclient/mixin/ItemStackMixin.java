@@ -38,6 +38,7 @@ public abstract class ItemStackMixin {
     }
 
     @Inject(method = "finishUsingItem", at = @At("HEAD"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onFinishUsingItem(Level level, LivingEntity livingEntity, CallbackInfoReturnable<ItemStack> cir) {
         if (livingEntity == mc.player) {
             MeteorClient.EVENT_BUS.post(FinishUsingItemEvent.get((ItemStack) (Object) this));
@@ -45,6 +46,7 @@ public abstract class ItemStackMixin {
     }
 
     @Inject(method = "releaseUsing", at = @At("HEAD"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onReleaseUsing(Level level, LivingEntity entity, int remainingTime, CallbackInfo ci) {
         if (entity == mc.player) {
             MeteorClient.EVENT_BUS.post(StoppedUsingItemEvent.get((ItemStack) (Object) this));

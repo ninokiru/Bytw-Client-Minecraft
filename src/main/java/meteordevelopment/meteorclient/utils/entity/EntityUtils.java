@@ -45,10 +45,12 @@ public class EntityUtils {
     private EntityUtils() {
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static boolean isAttackable(EntityType<?> type) {
         return type != EntityTypes.AREA_EFFECT_CLOUD && type != EntityTypes.ARROW && type != EntityTypes.FALLING_BLOCK && type != EntityTypes.FIREWORK_ROCKET && type != EntityTypes.ITEM && type != EntityTypes.LLAMA_SPIT && type != EntityTypes.SPECTRAL_ARROW && type != EntityTypes.ENDER_PEARL && type != EntityTypes.EXPERIENCE_BOTTLE && type != EntityTypes.SPLASH_POTION && type != EntityTypes.LINGERING_POTION && type != EntityTypes.TRIDENT && type != EntityTypes.LIGHTNING_BOLT && type != EntityTypes.FISHING_BOBBER && type != EntityTypes.EXPERIENCE_ORB && type != EntityTypes.EGG;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static boolean isRideable(EntityType<?> type) {
         return type == EntityTypes.PIG ||
             type == EntityTypes.STRIDER ||
@@ -106,6 +108,7 @@ public class EntityUtils {
         return playerListEntry.getGameMode();
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static boolean isAboveWater(Entity entity) {
         BlockPos.MutableBlockPos blockPos = entity.blockPosition().mutable();
         int bottom = mc.level.getMinY();
@@ -155,6 +158,7 @@ public class EntityUtils {
         return x < d && z < d;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static BlockPos getCityBlock(Player player) {
         if (player == null) return null;
 

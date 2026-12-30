@@ -140,6 +140,7 @@ public class AutoCity extends Module {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onActivate() {
         target = TargetUtils.getPlayerTarget(targetRange.get(), SortPriority.ClosestAngle);
         if (TargetUtils.isBadTarget(target, targetRange.get())) {
@@ -180,6 +181,7 @@ public class AutoCity extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         if (TargetUtils.isBadTarget(target, targetRange.get())) {
             toggle();

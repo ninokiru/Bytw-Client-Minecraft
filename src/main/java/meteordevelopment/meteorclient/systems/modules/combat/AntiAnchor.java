@@ -40,6 +40,7 @@ public class AntiAnchor extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         if (mc.level.getBlockState(mc.player.blockPosition().above(2)).getBlock() == Blocks.RESPAWN_ANCHOR
             && mc.level.getBlockState(mc.player.blockPosition().above()).getBlock() == Blocks.AIR) {

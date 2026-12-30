@@ -106,6 +106,7 @@ public class WaypointsModule extends Module {
 
             // Calculate distance
             BlockPos blockPos = waypoint.getPos();
+            if (blockPos == null) continue;
             Vector3d pos = new Vector3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
             double dist = PlayerUtils.distanceToCamera(pos.x, pos.y, pos.z);
 
@@ -253,7 +254,8 @@ public class WaypointsModule extends Module {
                     if (PathManagers.get().isPathing())
                         PathManagers.get().stop();
 
-                    PathManagers.get().moveTo(waypoint.getPos());
+                    BlockPos gotoPos = waypoint.getPos();
+                    if (gotoPos != null) PathManagers.get().moveTo(gotoPos);
                 };
             }
 

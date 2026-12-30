@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import net.minecraft.nbt.CompoundTag;
@@ -15,12 +17,12 @@ import java.util.function.Consumer;
 public class ColorSetting extends Setting<SettingColor> {
     private static final List<String> SUGGESTIONS = List.of("0 0 0 255", "225 25 25 255", "25 225 25 255", "25 25 225 255", "255 255 255 255");
 
-    public ColorSetting(String name, String description, SettingColor defaultValue, Consumer<SettingColor> onChanged, Consumer<Setting<SettingColor>> onModuleActivated, IVisible visible) {
+    public ColorSetting(String name, String description, SettingColor defaultValue, @Nullable Consumer<SettingColor> onChanged, @Nullable Consumer<Setting<SettingColor>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 
     @Override
-    protected SettingColor parseImpl(String str) {
+    protected @Nullable SettingColor parseImpl(String str) {
         try {
             String[] strs = str.split(" ");
             return new SettingColor(Integer.parseInt(strs[0]), Integer.parseInt(strs[1]), Integer.parseInt(strs[2]), Integer.parseInt(strs[3]));

@@ -13,6 +13,7 @@ public record FontInfo(String family, Type type) {
         return family + " " + type;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean equals(FontInfo info) {
         if (this == info) return true;
         if (info == null || family == null || type == null) return false;

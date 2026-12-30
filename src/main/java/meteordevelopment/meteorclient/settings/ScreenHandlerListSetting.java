@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -19,7 +21,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class ScreenHandlerListSetting extends Setting<List<MenuType<?>>> {
-    public ScreenHandlerListSetting(String name, String description, List<MenuType<?>> defaultValue, Consumer<List<MenuType<?>>> onChanged, Consumer<Setting<List<MenuType<?>>>> onModuleActivated, IVisible visible) {
+    public ScreenHandlerListSetting(String name, String description, List<MenuType<?>> defaultValue, @Nullable Consumer<List<MenuType<?>>> onChanged, @Nullable Consumer<Setting<List<MenuType<?>>>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 

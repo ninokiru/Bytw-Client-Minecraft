@@ -118,12 +118,14 @@ public abstract class PlayerMixin extends LivingEntity {
     }
 
     @ModifyExpressionValue(method = {"causeExtraKnockback", "doSweepAttack"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getYRot()F"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private float fixAttackYaw(float original) {
         if ((Object) this == mc.player && Rotations.shouldCorrectMovement()) return Rotations.serverYaw;
         return original;
     }
 
     @ModifyExpressionValue(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getLookAngle()Lnet/minecraft/world/phys/Vec3;"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private Vec3 fixSwimmingYaw(Vec3 original) {
         if ((Object) this == mc.player && Rotations.shouldCorrectMovement()) return Rotations.getServerDirection();
         return original;

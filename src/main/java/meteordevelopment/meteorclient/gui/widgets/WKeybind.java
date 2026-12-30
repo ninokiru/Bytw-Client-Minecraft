@@ -5,12 +5,15 @@
 
 package meteordevelopment.meteorclient.gui.widgets;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.widgets.containers.WHorizontalList;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
 
-public class WKeybind extends WHorizontalList {
+@SuppressWarnings("NullAway") // Widget fields are assigned in init() before first render
+public class WKeybind extends WHorizontalList  {
     public Runnable action;
     public Runnable actionOnSet;
 

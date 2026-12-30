@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.renderer;
 
+import org.jspecify.annotations.Nullable;
+
 import it.unimi.dsi.fastutil.Stack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import meteordevelopment.meteorclient.MeteorClient;
@@ -12,6 +14,7 @@ import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.renderer.operations.TextOperation;
 import meteordevelopment.meteorclient.gui.renderer.packer.GuiTexture;
 import meteordevelopment.meteorclient.gui.renderer.packer.TexturePacker;
+import meteordevelopment.meteorclient.gui.renderer.packer.TextureRegion;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
 import meteordevelopment.meteorclient.renderer.Texture;
@@ -28,20 +31,29 @@ import java.util.List;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 import static meteordevelopment.meteorclient.utils.Utils.getWindowHeight;
 import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
+import java.util.Objects;
 
 public class GuiRenderer {
     private static final Color WHITE = new Color(255, 255, 255);
 
     private static final TexturePacker TEXTURE_PACKER = new TexturePacker();
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     private static Texture TEXTURE;
 
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     public static GuiTexture CIRCLE;
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     public static GuiTexture TRIANGLE;
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     public static GuiTexture EDIT;
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     public static GuiTexture RESET;
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     public static GuiTexture FAVORITE_NO, FAVORITE_YES;
+    @SuppressWarnings("NullAway") // Initialized in init() before first render
     public static GuiTexture COPY, PASTE;
 
+    @SuppressWarnings("NullAway") // Assigned before rendering starts
     public GuiTheme theme;
 
     private final Renderer2D r = new Renderer2D(false);
@@ -55,27 +67,29 @@ public class GuiRenderer {
 
     private final List<Runnable> postTasks = new ObjectArrayList<>();
 
-    public String tooltip, lastTooltip;
+    public @Nullable String tooltip, lastTooltip;
+    @SuppressWarnings("NullAway") // Created on demand while rendering
     public WWidget tooltipWidget;
     private double tooltipAnimProgress;
 
+    @SuppressWarnings("NullAway") // Assigned in beginRender()
     private GuiGraphicsExtractor graphics;
 
-    public static GuiTexture addTexture(Identifier id) {
+    public static @Nullable GuiTexture addTexture(Identifier id) {
         return TEXTURE_PACKER.add(id);
     }
 
     @PostInit
     public static void init() {
-        CIRCLE = addTexture(MeteorClient.identifier("textures/icons/gui/circle.png"));
-        TRIANGLE = addTexture(MeteorClient.identifier("textures/icons/gui/triangle.png"));
-        EDIT = addTexture(MeteorClient.identifier("textures/icons/gui/edit.png"));
-        RESET = addTexture(MeteorClient.identifier("textures/icons/gui/reset.png"));
-        FAVORITE_NO = addTexture(MeteorClient.identifier("textures/icons/gui/favorite_no.png"));
-        FAVORITE_YES = addTexture(MeteorClient.identifier("textures/icons/gui/favorite_yes.png"));
+        CIRCLE = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/circle.png")));
+        TRIANGLE = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/triangle.png")));
+        EDIT = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/edit.png")));
+        RESET = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/reset.png")));
+        FAVORITE_NO = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/favorite_no.png")));
+        FAVORITE_YES = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/favorite_yes.png")));
 
-        COPY = addTexture(MeteorClient.identifier("textures/icons/gui/copy.png"));
-        PASTE = addTexture(MeteorClient.identifier("textures/icons/gui/paste.png"));
+        COPY = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/copy.png")));
+        PASTE = Objects.requireNonNull(addTexture(MeteorClient.identifier("textures/icons/gui/paste.png")));
 
         TEXTURE = TEXTURE_PACKER.pack();
     }
@@ -110,7 +124,7 @@ public class GuiRenderer {
         endRender(null);
     }
 
-    public void endRender(Scissor scissor) {
+    public void endRender(@Nullable Scissor scissor) {
         if (scissor != null) scissor.push();
 
         r.end();
@@ -173,15 +187,18 @@ public class GuiRenderer {
     }
 
     public boolean renderTooltip(GuiGraphicsExtractor graphics, double mouseX, double mouseY, double delta) {
+        String tooltip = this.tooltip;
         tooltipAnimProgress += (tooltip != null ? 1 : -1) * delta * 14;
         tooltipAnimProgress = Math.clamp(tooltipAnimProgress, 0, 1);
 
         boolean toReturn = false;
 
-        if (tooltipAnimProgress > 0) {
-            if (tooltip != null && !tooltip.equals(lastTooltip)) {
+        if (tooltipAnimProgress > 0 && tooltip != null) {
+            WWidget tooltipWidget = this.tooltipWidget;
+            if (tooltipWidget == null || !tooltip.equals(lastTooltip)) {
                 tooltipWidget = theme.tooltip(tooltip);
                 tooltipWidget.init();
+                this.tooltipWidget = tooltipWidget;
             }
 
             double deltaX = -tooltipWidget.x + mouseX + 12;
@@ -206,7 +223,7 @@ public class GuiRenderer {
             toReturn = true;
         }
 
-        tooltip = null;
+        this.tooltip = null;
         return toReturn;
     }
 
@@ -242,11 +259,17 @@ public class GuiRenderer {
     }
 
     public void quad(double x, double y, double width, double height, GuiTexture texture, Color color) {
-        rTex.texQuad(x, y, width, height, texture.get(width, height), color);
+        TextureRegion region = texture.get(width, height);
+        if (region == null) return;
+
+        rTex.texQuad(x, y, width, height, region, color);
     }
 
     public void rotatedQuad(double x, double y, double width, double height, double rotation, GuiTexture texture, Color color) {
-        rTex.texQuad(x, y, width, height, rotation, texture.get(width, height), color);
+        TextureRegion region = texture.get(width, height);
+        if (region == null) return;
+
+        rTex.texQuad(x, y, width, height, rotation, region, color);
     }
 
     public void triangle(double x1, double y1, double x2, double y2, double x3, double y3, Color color) {

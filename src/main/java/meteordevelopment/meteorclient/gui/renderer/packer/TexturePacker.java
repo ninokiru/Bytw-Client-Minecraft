@@ -5,9 +5,12 @@
 
 package meteordevelopment.meteorclient.gui.renderer.packer;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.renderer.Texture;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.BufferUtils;
@@ -31,7 +34,7 @@ public class TexturePacker {
 
     private final List<Image> images = new ArrayList<>();
 
-    public GuiTexture add(Identifier id) {
+    public @Nullable GuiTexture add(Identifier id) {
         try (InputStream in = mc.getResourceManager().getResource(id).get().open()) {
             GuiTexture texture = new GuiTexture();
 
@@ -40,6 +43,7 @@ public class TexturePacker {
 
                 try {
                     rawImageBuffer = TextureUtil.readResource(in);
+                    if (rawImageBuffer == null) throw new IOException("Failed to read texture resource");
                     ((Buffer) rawImageBuffer).rewind();
 
                     IntBuffer w = stack.mallocInt(1);
@@ -47,6 +51,7 @@ public class TexturePacker {
                     IntBuffer ignored = stack.mallocInt(1);
 
                     ByteBuffer imageBuffer = STBImage.stbi_load_from_memory(rawImageBuffer, w, h, ignored, 4);
+                    if (imageBuffer == null) throw new IOException("Failed to decode texture");
 
                     int width = w.get(0);
                     int height = h.get(0);
@@ -60,7 +65,7 @@ public class TexturePacker {
                     if (width > 32) addResized(texture, imageBuffer, width, height, 32);
                     if (width > 48) addResized(texture, imageBuffer, width, height, 48);
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    MeteorClient.LOG.error("Failed to load texture", e);
                 } finally {
                     MemoryUtil.memFree(rawImageBuffer);
                 }
@@ -68,7 +73,7 @@ public class TexturePacker {
 
             return texture;
         } catch (IOException e) {
-            e.printStackTrace();
+            MeteorClient.LOG.error("Failed to load texture", e);
         }
 
         return null;

@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.entity.player.InteractBlockEvent;
 import meteordevelopment.meteorclient.events.entity.player.StartBreakingBlockEvent;
@@ -20,7 +22,8 @@ import net.minecraft.world.phys.HitResult;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
-public class WBlockPosEdit extends WHorizontalList {
+@SuppressWarnings("NullAway") // Widget fields are assigned in init() before first render
+public class WBlockPosEdit extends WHorizontalList  {
     public Runnable action;
     public Runnable actionOnRelease;
 
@@ -44,8 +47,8 @@ public class WBlockPosEdit extends WHorizontalList {
         if (Utils.canUpdate()) {
             WButton click = add(theme.button("Click")).expandX().widget();
             click.action = () -> {
-                String sb = "Click!\nRight click to pick a new position.\nLeft click to cancel.";
-                Modules.get().get(Marker.class).info(sb);
+                Marker marker = Modules.get().get(Marker.class);
+                if (marker != null) marker.info("Click!\nRight click to pick a new position.\nLeft click to cancel.");
 
                 clicking = true;
                 MeteorClient.EVENT_BUS.subscribe(this);
@@ -56,7 +59,7 @@ public class WBlockPosEdit extends WHorizontalList {
             WButton here = add(theme.confirmedButton("Set Here", "Confirm")).expandX().widget();
             here.action = () -> {
                 lastValue = value;
-                set(BlockPos.containing(mc.player.position()));
+                if (mc.player != null) set(BlockPos.containing(mc.player.position()));
                 newValueCheck();
 
                 clear();
@@ -164,7 +167,7 @@ public class WBlockPosEdit extends WHorizontalList {
     }
 
     private void newValueCheck() {
-        if (value != lastValue) {
+        if (!value.equals(lastValue)) {
             if (action != null) action.run();
             if (actionOnRelease != null) actionOnRelease.run();
         }

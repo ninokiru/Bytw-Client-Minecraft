@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ItemStackTooltipEvent {
     private final ItemStack itemStack;
     private List<Component> list;

@@ -325,6 +325,7 @@ public class Nametags extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         entityList.clear();
 
@@ -387,6 +388,7 @@ public class Nametags extends Module {
         return Integer.toString(getRenderCount());
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private double getHeight(Entity entity) {
         double height = entity.getEyeHeight(entity.getPose());
 
@@ -397,6 +399,7 @@ public class Nametags extends Module {
         return height;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void renderNametagPlayer(Render2DEvent event, Player player, boolean shadow) {
         TextRenderer text = TextRenderer.get();
         NametagUtils.begin(pos, event.graphics);

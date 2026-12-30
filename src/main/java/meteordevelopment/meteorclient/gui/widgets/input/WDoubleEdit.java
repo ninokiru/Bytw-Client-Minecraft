@@ -5,11 +5,14 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.widgets.containers.WHorizontalList;
 
 import java.util.Locale;
 
-public class WDoubleEdit extends WHorizontalList {
+@SuppressWarnings("NullAway") // Widget fields are assigned in init() before first render
+public class WDoubleEdit extends WHorizontalList  {
     private double value;
 
     private final double min, max;

@@ -21,6 +21,7 @@ import org.meteordev.starscript.Script;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Objects;
 
 public class SayCommand extends Command {
     public SayCommand() {
@@ -39,7 +40,7 @@ public class SayCommand extends Command {
                 if (message != null) {
                     Instant instant = Instant.now();
                     long l = SigningCryptoUtils.SaltSupplier.getLong();
-                    ClientPacketListener handler = mc.getConnection();
+                    ClientPacketListener handler = Objects.requireNonNull(mc.getConnection(), "A connection must exist");
                     LastSeenMessagesTracker.Update lastSeenMessages = ((ClientPacketListenerAccessor) handler).meteor$getLastSeenMessages().generateAndApplyUpdate();
                     MessageSignature messageSignatureData = ((ClientPacketListenerAccessor) handler).meteor$getSignedMessageEncoder().pack(new SignedMessageBody(message, instant, l, lastSeenMessages.lastSeen()));
                     handler.send(new ServerboundChatPacket(message, instant, l, Optional.ofNullable(messageSignatureData), lastSeenMessages.update()));

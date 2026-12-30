@@ -301,6 +301,7 @@ public class AutoGap extends Module {
         return health < healthThreshold.get();
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private int findSlot() {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.getInventory().getItem(i);
@@ -324,6 +325,7 @@ public class AutoGap extends Module {
         return -1;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isNotGapOrEGap(ItemStack stack) {
         Item item = stack.getItem();
         return item != Items.GOLDEN_APPLE && item != Items.ENCHANTED_GOLDEN_APPLE;

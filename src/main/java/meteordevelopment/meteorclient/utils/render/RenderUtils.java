@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.utils.render;
 
+import org.jspecify.annotations.Nullable;
+
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
@@ -48,7 +50,7 @@ public class RenderUtils {
     }
 
     // Items
-    public static void drawItem(GuiGraphicsExtractor graphics, ItemStack itemStack, int x, int y, float scale, boolean overlay, String countOverride, boolean disableGuiScale) {
+    public static void drawItem(GuiGraphicsExtractor graphics, ItemStack itemStack, int x, int y, float scale, boolean overlay, @Nullable String countOverride, boolean disableGuiScale) {
         Matrix3x2fStack matrices = graphics.pose();
         matrices.pushMatrix();
 

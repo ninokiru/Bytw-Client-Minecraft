@@ -58,6 +58,7 @@ public class Input {
         return button < buttons.length && buttons[button];
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static void setCursorStyle(CursorType style) {
         if (lastCursorStyle != style) {
             style.select();

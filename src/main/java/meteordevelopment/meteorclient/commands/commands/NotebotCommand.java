@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.commands.commands;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -34,6 +36,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class NotebotCommand extends Command {
     private static final SimpleCommandExceptionType INVALID_SONG = new SimpleCommandExceptionType(Component.literal("Invalid song."));
@@ -54,31 +57,31 @@ public class NotebotCommand extends Command {
         }));
 
         builder.then(literal("status").executes(_ -> {
-            Notebot notebot = Modules.get().get(Notebot.class);
+            Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
             info(notebot.getStatus());
             return SINGLE_SUCCESS;
         }));
 
         builder.then(literal("pause").executes(_ -> {
-            Notebot notebot = Modules.get().get(Notebot.class);
+            Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
             notebot.pause();
             return SINGLE_SUCCESS;
         }));
 
         builder.then(literal("resume").executes(_ -> {
-            Notebot notebot = Modules.get().get(Notebot.class);
+            Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
             notebot.pause();
             return SINGLE_SUCCESS;
         }));
 
         builder.then(literal("stop").executes(_ -> {
-            Notebot notebot = Modules.get().get(Notebot.class);
+            Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
             notebot.stop();
             return SINGLE_SUCCESS;
         }));
 
         builder.then(literal("randomsong").executes(_ -> {
-            Notebot notebot = Modules.get().get(Notebot.class);
+            Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
             notebot.playRandomSong();
             return SINGLE_SUCCESS;
         }));
@@ -86,7 +89,7 @@ public class NotebotCommand extends Command {
         builder.then(
             literal("play").then(
                 argument("song", NotebotSongArgumentType.create()).executes(ctx -> {
-                    Notebot notebot = Modules.get().get(Notebot.class);
+                    Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
                     Path songPath = ctx.getArgument("song", Path.class);
                     if (songPath == null || !Files.exists(songPath)) {
                         throw INVALID_SONG.create();
@@ -100,7 +103,7 @@ public class NotebotCommand extends Command {
         builder.then(
             literal("preview").then(
                 argument("song", NotebotSongArgumentType.create()).executes(ctx -> {
-                    Notebot notebot = Modules.get().get(Notebot.class);
+                    Notebot notebot = Objects.requireNonNull(Modules.get().get(Notebot.class));
                     Path songPath = ctx.getArgument("song", Path.class);
                     if (songPath == null || !Files.exists(songPath)) {
                         throw INVALID_SONG.create();
@@ -170,6 +173,7 @@ public class NotebotCommand extends Command {
 
                 for (var note : notes) {
                     NoteBlockInstrument instrument = note.getInstrument();
+                    if (instrument == null) continue;
                     int noteLevel = note.getNoteLevel();
 
                     writer.write(String.format("%d:%d:%d\n", tick, noteLevel, instrument.ordinal()));
@@ -184,7 +188,7 @@ public class NotebotCommand extends Command {
 
     }
 
-    private Note getNote(ClientboundSoundPacket soundPacket) {
+    private @Nullable Note getNote(ClientboundSoundPacket soundPacket) {
         float pitch = soundPacket.getPitch();
 
         // Bruteforce note level
@@ -211,7 +215,7 @@ public class NotebotCommand extends Command {
         return new Note(instrument, noteLevel);
     }
 
-    private NoteBlockInstrument getInstrumentFromSound(SoundEvent sound) {
+    private @Nullable NoteBlockInstrument getInstrumentFromSound(SoundEvent sound) {
         String path = sound.location().getPath();
         if (path.contains("harp"))
             return NoteBlockInstrument.HARP;

@@ -22,18 +22,18 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
     private static final List<String> NO_SUGGESTIONS = List.of();
 
     public final String name, title, description;
-    private final IVisible visible;
+    private final @Nullable IVisible visible;
 
     protected final T defaultValue;
     protected T value;
 
-    public final Consumer<Setting<T>> onModuleActivated;
-    private final Consumer<T> onChanged;
+    public final @Nullable Consumer<Setting<T>> onModuleActivated;
+    private final @Nullable Consumer<T> onChanged;
 
-    public Module module;
+    public @Nullable Module module;
     public boolean lastWasVisible;
 
-    public Setting(String name, String description, T defaultValue, Consumer<T> onChanged, Consumer<Setting<T>> onModuleActivated, IVisible visible) {
+    public Setting(String name, String description, T defaultValue, @Nullable Consumer<T> onChanged, @Nullable Consumer<Setting<T>> onModuleActivated, @Nullable IVisible visible) {
         this.name = name;
         this.title = Utils.nameToTitle(name);
         this.description = description;
@@ -42,6 +42,7 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
         this.onModuleActivated = onModuleActivated;
         this.visible = visible;
 
+        this.value = defaultValue;
         resetImpl();
     }
 
@@ -71,7 +72,7 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
     }
 
     public boolean parse(String str) {
-        T newValue = parseImpl(str);
+        @Nullable T newValue = parseImpl(str);
 
         if (newValue != null) {
             if (isValueValid(newValue)) {
@@ -99,11 +100,11 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
         return visible == null || visible.isVisible();
     }
 
-    protected abstract T parseImpl(String str);
+    protected abstract @Nullable T parseImpl(String str);
 
     protected abstract boolean isValueValid(T value);
 
-    public Iterable<Identifier> getIdentifierSuggestions() {
+    public @Nullable Iterable<Identifier> getIdentifierSuggestions() {
         return null;
     }
 
@@ -141,8 +142,7 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Setting<?> setting = (Setting<?>) o;
+        if (!(o instanceof Setting<?> setting)) return false;
         return Objects.equals(name, setting.name);
     }
 
@@ -167,9 +167,9 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
     public abstract static class SettingBuilder<B, V, S> {
         protected String name = "undefined", description = "";
         protected V defaultValue;
-        protected IVisible visible;
-        protected Consumer<V> onChanged;
-        protected Consumer<Setting<V>> onModuleActivated;
+        protected @Nullable IVisible visible;
+        protected @Nullable Consumer<V> onChanged;
+        protected @Nullable Consumer<Setting<V>> onModuleActivated;
 
         protected SettingBuilder(V defaultValue) {
             this.defaultValue = defaultValue;
@@ -190,17 +190,17 @@ public abstract class Setting<T> implements IGetter<T>, ISerializable<T> {
             return (B) this;
         }
 
-        public B visible(IVisible visible) {
+        public B visible(@Nullable IVisible visible) {
             this.visible = visible;
             return (B) this;
         }
 
-        public B onChanged(Consumer<V> onChanged) {
+        public B onChanged(@Nullable Consumer<V> onChanged) {
             this.onChanged = onChanged;
             return (B) this;
         }
 
-        public B onModuleActivated(Consumer<Setting<V>> onModuleActivated) {
+        public B onModuleActivated(@Nullable Consumer<Setting<V>> onModuleActivated) {
             this.onModuleActivated = onModuleActivated;
             return (B) this;
         }

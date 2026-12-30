@@ -81,6 +81,7 @@ public class AutoTotem extends Module {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         FindItemResult result = InvUtils.find(Items.TOTEM_OF_UNDYING);
         totems = result.count();

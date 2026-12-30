@@ -7,10 +7,14 @@ package meteordevelopment.meteorclient.utils.notebot.instrumentdetect;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 
 public enum InstrumentDetectMode {
     BlockState(((noteBlock, _) -> noteBlock.getValue(NoteBlock.INSTRUMENT))),
-    BelowBlock(((_, blockPos) -> Minecraft.getInstance().level.getBlockState(blockPos.below()).instrument()));
+    BelowBlock(((noteBlock, blockPos) -> {
+        var level = Minecraft.getInstance().level;
+        return level == null ? NoteBlockInstrument.HARP : level.getBlockState(blockPos.below()).instrument();
+    }));
 
     private final InstrumentDetectFunction instrumentDetectFunction;
 

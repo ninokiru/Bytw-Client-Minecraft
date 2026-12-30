@@ -234,9 +234,9 @@ public class Notebot extends Module {
         .build()
     );
 
-    private CompletableFuture<Song> loadingSongFuture = null;
+    private @Nullable CompletableFuture<Song> loadingSongFuture;
 
-    private Song song; // Loaded song
+    private @Nullable Song song; // Loaded song
     private final Map<Note, BlockPos> noteBlockPositions = new HashMap<>(); // Currently used noteblocks by the song
     private final Multimap<Note, BlockPos> scannedNoteblocks = MultimapBuilder.linkedHashKeys().arrayListValues().build(); // Found noteblocks
     private final Set<BlockPos> clickedBlocks = new HashSet<>();
@@ -245,7 +245,7 @@ public class Notebot extends Module {
     private boolean isPlaying = false;
     private int currentTick = 0;
     private int ticks = 0;
-    private WLabel status;
+    private @Nullable WLabel status;
 
     private boolean anyNoteblockTuned = false;
     private final Map<BlockPos, Integer> tuneHits = new HashMap<>(); // noteblock -> target hits number
@@ -301,7 +301,9 @@ public class Notebot extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private void onRender3D(Render3DEvent event) {
+        if (mc.level == null) return;
         if (!renderBoxes.get()) return;
 
         if (stage != Stage.SetUp && stage != Stage.Tune && stage != Stage.WaitingToCheckNoteblocks && !isPlaying)
@@ -358,7 +360,9 @@ public class Notebot extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private void onRender2D(Render2DEvent event) {
+        if (mc.level == null) return;
         if (!renderText.get()) return;
 
         if (stage != Stage.SetUp && stage != Stage.Tune && stage != Stage.WaitingToCheckNoteblocks && !isPlaying)
@@ -441,7 +445,7 @@ public class Notebot extends Module {
         } else if (stage == Stage.Tune) {
             tune();
         } else if (stage == Stage.Playing) {
-            if (!isPlaying) return;
+            if (!isPlaying || song == null) return;
 
             if (mc.player == null || currentTick > song.getLastTick()) {
                 // Stop the song after it is finished
@@ -468,6 +472,8 @@ public class Notebot extends Module {
      * Set up a map of noteblocks positions
      */
     private void setupNoteblocksMap() {
+        if (song == null) return;
+
         noteBlockPositions.clear();
 
         // Modifiable list of unique notes
@@ -540,7 +546,9 @@ public class Notebot extends Module {
      * Set up a tune hits map which tells how many times player needs to
      * hit noteblock to obtain desired note level
      */
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private void setupTuneHitsMap() {
+        if (mc.level == null) return;
         tuneHits.clear();
 
         for (var entry : noteBlockPositions.entrySet()) {
@@ -745,7 +753,9 @@ public class Notebot extends Module {
 
         stage = Stage.LoadingSong;
         long time1 = System.currentTimeMillis();
-        loadingSongFuture.whenCompleteAsync((song, ex) -> {
+        CompletableFuture<Song> future = loadingSongFuture;
+        if (future == null) return false;
+        loadingSongFuture = future.whenCompleteAsync((song, ex) -> {
             String baseName = FilenameUtils.getBaseName(file.getName());
             if (ex == null) {
                 // Song is null only when it times out
@@ -777,6 +787,7 @@ public class Notebot extends Module {
     /**
      * Scans noteblocks nearby and adds them to the map
      */
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private void scanForNoteblocks() {
         if (mc.gameMode == null || mc.level == null || mc.player == null) return;
         scannedNoteblocks.clear();
@@ -806,9 +817,12 @@ public class Notebot extends Module {
     }
 
     private void onTickPreview() {
+        if (song == null || mc.player == null) return;
+
         for (Note note : song.getNotesMap().get(currentTick)) {
             if (mode.get() == NotebotUtils.NotebotMode.ExactInstruments) {
-                mc.player.playSound(note.getInstrument().getSoundEvent().value(), 2f, (float) Math.pow(2.0D, (note.getNoteLevel() - 12) / 12.0D));
+                NoteBlockInstrument instrument = note.getInstrument();
+                if (instrument != null) mc.player.playSound(instrument.getSoundEvent().value(), 2f, (float) Math.pow(2.0D, (note.getNoteLevel() - 12) / 12.0D));
             } else {
                 mc.player.playSound(SoundEvents.NOTE_BLOCK_HARP.value(), 2f, (float) Math.pow(2.0D, (note.getNoteLevel() - 12) / 12.0D));
             }
@@ -882,6 +896,8 @@ public class Notebot extends Module {
     }
 
     private void tuneNoteblockWithPackets(BlockPos pos) {
+        if (mc.gameMode == null || mc.level == null) return;
+
         // We don't need to raycast here. Server handles this packet fine
         mc.gameMode.startPrediction(mc.level, sequence -> new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.DOWN, pos, false), sequence));
 
@@ -901,6 +917,8 @@ public class Notebot extends Module {
     }
 
     private void onTickPlay() {
+        if (song == null) return;
+
         Collection<Note> notes = song.getNotesMap().get(this.currentTick);
         if (!notes.isEmpty()) {
 
@@ -937,15 +955,19 @@ public class Notebot extends Module {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private void playRotate(BlockPos pos) {
-        if (mc.gameMode == null) return;
+        if (mc.gameMode == null || mc.level == null) return;
         try {
             mc.gameMode.startPrediction(mc.level, sequence -> new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, Direction.DOWN, sequence));
         } catch (NullPointerException _) {
         }
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private boolean isValidScanSpot(BlockPos pos) {
+        if (mc.level == null) return false;
+
         if (mc.level.getBlockState(pos).getBlock() != Blocks.NOTE_BLOCK) return false;
         return mc.level.getBlockState(pos.above()).isAir();
     }

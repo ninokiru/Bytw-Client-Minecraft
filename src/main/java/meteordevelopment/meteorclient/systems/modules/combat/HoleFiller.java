@@ -345,6 +345,7 @@ public class HoleFiller extends Module {
             && isCloseToHolePos(target, blockPos));
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void setTargets() {
         targets.clear();
 

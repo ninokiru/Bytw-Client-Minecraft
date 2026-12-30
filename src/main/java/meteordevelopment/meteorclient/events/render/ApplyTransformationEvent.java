@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.events.render;
 import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ApplyTransformationEvent extends Cancellable {
     private static final ApplyTransformationEvent INSTANCE = new ApplyTransformationEvent();
 

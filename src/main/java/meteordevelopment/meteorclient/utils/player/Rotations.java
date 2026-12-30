@@ -109,6 +109,7 @@ public class Rotations {
     }
 
     @EventHandler(priority = EventPriority.LOWEST - 700)
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private static void onTickPre(TickEvent.Pre event) {
         rotating = false;
 

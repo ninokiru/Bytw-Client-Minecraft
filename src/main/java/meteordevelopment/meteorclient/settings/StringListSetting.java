@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.CharFilter;
@@ -23,10 +25,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class StringListSetting extends Setting<List<String>> {
-    public final Class<? extends WTextBox.Renderer> renderer;
-    public final CharFilter filter;
+    public final @Nullable Class<? extends WTextBox.Renderer> renderer;
+    public final @Nullable CharFilter filter;
 
-    public StringListSetting(String name, String description, List<String> defaultValue, Consumer<List<String>> onChanged, Consumer<Setting<List<String>>> onModuleActivated, IVisible visible, Class<? extends WTextBox.Renderer> renderer, CharFilter filter) {
+    public StringListSetting(String name, String description, List<String> defaultValue, @Nullable Consumer<List<String>> onChanged, @Nullable Consumer<Setting<List<String>>> onModuleActivated, @Nullable IVisible visible, @Nullable Class<? extends WTextBox.Renderer> renderer, @Nullable CharFilter filter) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.renderer = renderer;
@@ -119,8 +121,8 @@ public class StringListSetting extends Setting<List<String>> {
     }
 
     public static class Builder extends SettingBuilder<Builder, List<String>, StringListSetting> {
-        private Class<? extends WTextBox.Renderer> renderer;
-        private CharFilter filter;
+        private @Nullable Class<? extends WTextBox.Renderer> renderer;
+        private @Nullable CharFilter filter;
 
         public Builder() {
             super(new ArrayList<>(0));

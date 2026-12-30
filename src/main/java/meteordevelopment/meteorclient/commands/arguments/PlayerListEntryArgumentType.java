@@ -12,12 +12,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
@@ -44,7 +46,8 @@ public class PlayerListEntryArgumentType implements ArgumentType<PlayerInfo> {
         String argument = reader.readString();
         PlayerInfo playerListEntry = null;
 
-        for (PlayerInfo p : mc.getConnection().getOnlinePlayers()) {
+        ClientPacketListener connection = Objects.requireNonNull(mc.getConnection(), "A connection must exist to parse a player argument");
+        for (PlayerInfo p : connection.getOnlinePlayers()) {
             if (p.getProfile().name().equalsIgnoreCase(argument)) {
                 playerListEntry = p;
                 break;
@@ -57,7 +60,8 @@ public class PlayerListEntryArgumentType implements ArgumentType<PlayerInfo> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SuggestionContext.suggest(mc.getConnection().getOnlinePlayers().stream().map(playerListEntry -> playerListEntry.getProfile().name()), builder);
+        ClientPacketListener connection = Objects.requireNonNull(mc.getConnection(), "A connection must exist to suggest players");
+        return SuggestionContext.suggest(connection.getOnlinePlayers().stream().map(playerListEntry -> playerListEntry.getProfile().name()), builder);
     }
 
     @Override

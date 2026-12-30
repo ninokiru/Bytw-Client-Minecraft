@@ -14,6 +14,7 @@ import meteordevelopment.meteorclient.systems.modules.movement.AutoWasp;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import java.util.Objects;
 
 public class WaspCommand extends Command {
     private static final SimpleCommandExceptionType CANT_WASP_SELF = new SimpleCommandExceptionType(Component.literal("You cannot target yourself!"));
@@ -23,8 +24,9 @@ public class WaspCommand extends Command {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
-        AutoWasp wasp = Modules.get().get(AutoWasp.class);
+        AutoWasp wasp = Objects.requireNonNull(Modules.get().get(AutoWasp.class));
 
         builder.then(literal("reset").executes(_ -> {
             wasp.disable();

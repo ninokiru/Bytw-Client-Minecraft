@@ -8,6 +8,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
@@ -45,11 +47,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  errorprone:
-    # Static analysis (ErrorProne + NullAway). Non-blocking for now:
-    # the codebase currently has ~100 findings to fix gradually.
+  release:
+    # Publishes jars to a GitHub Release when a v* tag is pushed
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
     runs-on: ubuntu-latest
-    continue-on-error: true
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: meteor-client-${{ github.sha }}
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*.jar
+
+  errorprone:
+    # Static analysis (ErrorProne + NullAway). Blocking: ReferenceEquality and
+    # EqualsGetClass are enforced as errors; NullAway findings are warnings that
+    # are being fixed incrementally.
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository

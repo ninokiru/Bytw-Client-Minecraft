@@ -178,6 +178,7 @@ public class Chams extends Module {
         super(Categories.Render, "chams", "Tweaks rendering of entities.");
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean shouldRender(Entity entity) {
         return isActive() && !isShader() && entities.get().contains(entity.getType()) && (entity != mc.player || !ignoreSelfDepth.get());
     }

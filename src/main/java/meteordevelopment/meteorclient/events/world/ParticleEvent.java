@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.events.world;
 import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.core.particles.ParticleOptions;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ParticleEvent extends Cancellable {
     private static final ParticleEvent INSTANCE = new ParticleEvent();
 

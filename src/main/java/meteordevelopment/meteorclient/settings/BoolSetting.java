@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.List;
@@ -13,12 +15,12 @@ import java.util.function.Consumer;
 public class BoolSetting extends Setting<Boolean> {
     private static final List<String> SUGGESTIONS = List.of("true", "false", "toggle");
 
-    private BoolSetting(String name, String description, Boolean defaultValue, Consumer<Boolean> onChanged, Consumer<Setting<Boolean>> onModuleActivated, IVisible visible) {
+    private BoolSetting(String name, String description, Boolean defaultValue, @Nullable Consumer<Boolean> onChanged, @Nullable Consumer<Setting<Boolean>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 
     @Override
-    protected Boolean parseImpl(String str) {
+    protected @Nullable Boolean parseImpl(String str) {
         if (str.equalsIgnoreCase("true") || str.equalsIgnoreCase("1")) return true;
         else if (str.equalsIgnoreCase("false") || str.equalsIgnoreCase("0")) return false;
         else if (str.equalsIgnoreCase("toggle")) return !get();

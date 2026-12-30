@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.systems.modules;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Supplier;
@@ -14,7 +16,7 @@ public class Category {
     public final Supplier<ItemStack> icon;
     private final int nameHash;
 
-    public Category(String name, Supplier<ItemStack> icon) {
+    public Category(String name, @Nullable Supplier<ItemStack> icon) {
         this.name = name;
         this.nameHash = name.hashCode();
         this.icon = icon == null ? () -> ItemStack.EMPTY : icon;
@@ -30,6 +32,7 @@ public class Category {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;

@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.utils.player;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.mixininterface.IVec3;
 import meteordevelopment.meteorclient.pathing.PathManagers;
 import meteordevelopment.meteorclient.systems.config.Config;
@@ -47,7 +49,9 @@ public class PlayerUtils {
     private PlayerUtils() {
     }
 
-    public static Color getPlayerColor(Player entity, Color defaultColor) {
+    public static Color getPlayerColor(@Nullable Player entity, Color defaultColor) {
+        if (entity == null) return defaultColor;
+
         if (Friends.get().isFriend(entity)) {
             return color.set(Config.get().friendColor.get()).a(defaultColor.a);
         }

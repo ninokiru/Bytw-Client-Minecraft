@@ -20,7 +20,7 @@ public class DismountCommand extends Command {
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
             Input sneak = new Input(false, false, false, false, false, true, false);
-            mc.getConnection().send(new ServerboundPlayerInputPacket(sneak));
+            connection().send(new ServerboundPlayerInputPacket(sneak));
             return SINGLE_SUCCESS;
         });
     }

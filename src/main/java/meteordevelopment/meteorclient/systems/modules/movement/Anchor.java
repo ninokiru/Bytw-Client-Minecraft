@@ -139,6 +139,7 @@ public class Anchor extends Module {
             isHoleBlock(x, y, z - 1);
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isHoleBlock(int x, int y, int z) {
         blockPos.set(x, y, z);
         Block block = mc.level.getBlockState(blockPos).getBlock();

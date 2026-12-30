@@ -165,6 +165,7 @@ public class DamageUtils {
         return calculateReductions(damage, target, damageSource);
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static float getAttackDamage(LivingEntity attacker, Entity target, ItemStack weapon) {
         AttributeInstance original = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
         AttributeInstance copy = new AttributeInstance(Attributes.ATTACK_DAMAGE, _ -> {

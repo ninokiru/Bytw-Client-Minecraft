@@ -33,9 +33,11 @@ public class MeshBuilder {
     private final int primitiveVerticesSize;
     private final int primitiveIndicesCount;
 
+    @SuppressWarnings("NullAway") // Assigned when the mesh is built
     private ByteBuffer vertices = null;
     private long verticesPointerStart, verticesPointer;
 
+    @SuppressWarnings("NullAway") // Assigned when the mesh is built
     private ByteBuffer indices = null;
     private long indicesPointer;
     private final IndexType indexType = IndexType.INT; // TODO: maybe dynamically choose index type

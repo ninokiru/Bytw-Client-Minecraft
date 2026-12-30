@@ -29,14 +29,14 @@ public class GiveCommand extends Command {
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("item", ItemArgument.item()).executes(context -> {
-            if (!mc.player.getAbilities().instabuild) throw NOT_IN_CREATIVE.create();
+            if (!player().getAbilities().instabuild) throw NOT_IN_CREATIVE.create();
 
             ItemStack item = ItemArgument.getItem(context, "item").createItemStack(1);
             giveItem(item);
 
             return SINGLE_SUCCESS;
         }).then(argument("number", IntegerArgument.integer(1, 99)).executes(context -> {
-            if (!mc.player.getAbilities().instabuild) throw NOT_IN_CREATIVE.create();
+            if (!player().getAbilities().instabuild) throw NOT_IN_CREATIVE.create();
 
             ItemStack item = ItemArgument.getItem(context, "item").createItemStack(IntegerArgument.getInteger(context, "number"));
             giveItem(item);
@@ -49,7 +49,7 @@ public class GiveCommand extends Command {
         FindItemResult fir = InvUtils.find(ItemStack::isEmpty, 0, 8);
         if (!fir.found()) throw NO_SPACE.create();
 
-        mc.getConnection().send(new ServerboundSetCreativeModeSlotPacket(36 + fir.slot(), item));
-        mc.player.inventoryMenu.getSlot(36 + fir.slot()).set(item);
+        connection().send(new ServerboundSetCreativeModeSlotPacket(36 + fir.slot(), item));
+        player().inventoryMenu.getSlot(36 + fir.slot()).set(item);
     }
 }

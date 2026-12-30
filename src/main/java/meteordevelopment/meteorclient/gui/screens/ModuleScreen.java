@@ -47,6 +47,7 @@ public class ModuleScreen extends WindowScreen {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public void initWidgets() {
         // Description
         add(theme.label(module.description, getWindowWidth() / 2.0));

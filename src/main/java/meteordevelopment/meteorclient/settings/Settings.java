@@ -15,13 +15,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 public class Settings implements ISerializable<Settings>, Iterable<SettingGroup> {
-    private SettingGroup defaultGroup;
+    private @Nullable SettingGroup defaultGroup;
     private boolean invalidate;
 
     public final List<SettingGroup> groups = new ArrayList<>(1);
@@ -34,7 +35,7 @@ public class Settings implements ISerializable<Settings>, Iterable<SettingGroup>
         }
     }
 
-    public Setting<?> get(String name) {
+    public @Nullable Setting<?> get(String name) {
         for (SettingGroup sg : this) {
             for (Setting<?> setting : sg) {
                 if (name.equalsIgnoreCase(setting.name)) return setting;
@@ -45,7 +46,7 @@ public class Settings implements ISerializable<Settings>, Iterable<SettingGroup>
     }
 
     @SuppressWarnings("unchecked")
-    public <T> Setting<T> get(String name, Class<T> tClass) {
+    public <T> @Nullable Setting<T> get(String name, Class<T> tClass) {
         for (SettingGroup sg : this) {
             for (Setting<?> setting : sg) {
                 Class<?> sClass = setting.getDefaultValue().getClass();
@@ -71,7 +72,7 @@ public class Settings implements ISerializable<Settings>, Iterable<SettingGroup>
         invalidate = true;
     }
 
-    public SettingGroup getGroup(String name) {
+    public @Nullable SettingGroup getGroup(String name) {
         for (SettingGroup sg : this) {
             if (sg.name.equals(name)) return sg;
         }

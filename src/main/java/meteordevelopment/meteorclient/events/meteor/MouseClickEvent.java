@@ -10,6 +10,7 @@ import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 
+@SuppressWarnings("NullAway") // Fields are assigned in get() before the event is posted
 public class MouseClickEvent extends Cancellable {
     private static final MouseClickEvent INSTANCE = new MouseClickEvent();
 

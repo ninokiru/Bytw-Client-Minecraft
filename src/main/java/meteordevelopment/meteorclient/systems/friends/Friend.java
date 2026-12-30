@@ -108,8 +108,7 @@ public class Friend implements ISerializable<Friend>, Comparable<Friend> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Friend friend = (Friend) o;
+        if (!(o instanceof Friend friend)) return false;
         return Objects.equals(name, friend.name);
     }
 
@@ -123,6 +122,7 @@ public class Friend implements ISerializable<Friend>, Comparable<Friend> {
         return name.compareToIgnoreCase(friend.name);
     }
 
+    @SuppressWarnings("NullAway") // Populated reflectively by Gson
     private static class APIResponse {
         String name, id;
     }

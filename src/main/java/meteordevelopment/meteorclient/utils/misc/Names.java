@@ -84,7 +84,7 @@ public class Names {
      *
      * @author Crosby
      */
-    @SuppressWarnings("StringEquality")
+    @SuppressWarnings({"StringEquality", "ReferenceEquality"}) // I18n.get returns the key instance itself when no translation exists
     public static String get(ResourceKey<Enchantment> enchantment) {
         return enchantmentKeyNames.computeIfAbsent(enchantment, enchantment1 -> Optional.ofNullable(Minecraft.getInstance().getConnection())
             .map(ClientPacketListener::registryAccess)

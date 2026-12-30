@@ -548,6 +548,7 @@ public class NoRender extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onAddParticle(ParticleEvent event) {
         if (noWeather.get() && event.particle.getType() == ParticleTypes.RAIN) event.cancel();
         else if (noFireworkExplosions.get() && event.particle.getType() == ParticleTypes.FIREWORK) event.cancel();

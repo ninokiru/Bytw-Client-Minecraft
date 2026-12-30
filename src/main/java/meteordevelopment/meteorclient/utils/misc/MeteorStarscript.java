@@ -398,6 +398,7 @@ public class MeteorStarscript {
         return mc.player != null ? wrap(mc.player.getInventory().getItem(i)) : Value.null_();
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private static Value countItems(Starscript ss, int argCount) {
         if (argCount != 1) ss.error("player.count_items() requires 1 argument, got %d.", argCount);
 

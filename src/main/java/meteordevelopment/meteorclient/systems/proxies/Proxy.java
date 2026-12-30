@@ -280,9 +280,13 @@ public class Proxy implements ISerializable<Proxy> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Proxy proxy = (Proxy) o;
+        if (!(o instanceof Proxy proxy)) return false;
         return Objects.equals(proxy.address.get(), this.address.get()) && Objects.equals(proxy.port.get(), this.port.get());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(address.get(), port.get());
     }
 
     public enum Status {

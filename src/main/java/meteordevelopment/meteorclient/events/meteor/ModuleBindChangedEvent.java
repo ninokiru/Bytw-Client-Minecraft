@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.events.meteor;
 
 import meteordevelopment.meteorclient.systems.modules.Module;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ModuleBindChangedEvent {
     private static final ModuleBindChangedEvent INSTANCE = new ModuleBindChangedEvent();
 

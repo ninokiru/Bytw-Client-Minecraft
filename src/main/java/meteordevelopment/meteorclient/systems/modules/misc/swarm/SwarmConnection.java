@@ -44,7 +44,7 @@ public class SwarmConnection extends Thread {
                         out.flush();
                     } catch (Exception e) {
                         MeteorClient.mc.execute(() -> ChatUtils.errorPrefix("Swarm", "Encountered error when sending command."));
-                        e.printStackTrace();
+                        MeteorClient.LOG.error("Swarm error", e);
                     }
                 }
             } catch (InterruptedException _) {
@@ -58,7 +58,7 @@ public class SwarmConnection extends Thread {
             }
         } catch (IOException e) {
             MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Error creating a connection with %s.", getIp(socket.getInetAddress().getHostAddress())));
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
         }
     }
 
@@ -68,7 +68,7 @@ public class SwarmConnection extends Thread {
         try {
             socket.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
         }
 
         MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Worker disconnected on ip: %s.", socket.getInetAddress().getHostAddress()));

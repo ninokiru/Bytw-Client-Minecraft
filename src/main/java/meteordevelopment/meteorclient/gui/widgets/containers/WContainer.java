@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets.containers;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
@@ -140,7 +142,7 @@ public abstract class WContainer extends WWidget {
         widget.render(renderer, mouseX, mouseY, delta);
     }
 
-    private boolean shouldRenderWidget(WWidget widget, WView view) {
+    private boolean shouldRenderWidget(WWidget widget, @Nullable WView view) {
         if (view == null) return true;
         if (!view.isWidgetInView(widget)) return false;
 

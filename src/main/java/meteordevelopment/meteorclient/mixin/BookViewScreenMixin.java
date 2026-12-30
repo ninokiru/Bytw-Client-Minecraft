@@ -54,6 +54,7 @@ public abstract class BookViewScreenMixin extends Screen {
     }
 
     @Inject(method = "init", at = @At("TAIL"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onInit(CallbackInfo ci) {
         addRenderableWidget(
             Button.builder(Component.literal("Copy"), _ -> {

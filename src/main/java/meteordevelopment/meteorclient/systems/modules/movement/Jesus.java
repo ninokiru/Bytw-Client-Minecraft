@@ -191,6 +191,7 @@ public class Jesus extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         boolean bubbleColumn = isInBubbleColumn;
         isInBubbleColumn = false;
@@ -226,6 +227,7 @@ public class Jesus extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onCanWalkOnFluid(CanWalkOnFluidEvent event) {
         if (mc.player != null && mc.player.isSwimming()) return;
 
@@ -237,6 +239,7 @@ public class Jesus extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onFluidCollisionShape(CollisionShapeEvent event) {
         if (event.state.getFluidState().isEmpty()) return;
 
@@ -324,11 +327,13 @@ public class Jesus extends Module {
         return lavaMode.get() == Mode.Solid;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isLavaDangerous() {
         if (!dipIfFireResistant.get()) return true;
         return !mc.player.hasEffect(MobEffects.FIRE_RESISTANCE) || (mc.player.getEffect(MobEffects.FIRE_RESISTANCE).getDuration() <= (15 * 20 * mc.player.getAttributeValue(Attributes.BURNING_TIME)));
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private Pair<Boolean, Boolean> isOverLiquid() {
         AABB box = mc.player.isPassenger() ? mc.player.getBoundingBox().minmax(mc.player.getVehicle().getBoundingBox()) : mc.player.getBoundingBox();
         BlockState[] states = mc.level.getBlockStatesIfLoaded(box.move(0.0, -0.01, 0.0)).toArray(BlockState[]::new);

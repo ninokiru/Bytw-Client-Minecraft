@@ -48,6 +48,7 @@ public class ItemSettingScreen extends WindowScreen {
         initTable();
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public void initTable() {
         for (Item item : BuiltInRegistries.ITEM) {
             if (setting.filter != null && !setting.filter.test(item)) continue;

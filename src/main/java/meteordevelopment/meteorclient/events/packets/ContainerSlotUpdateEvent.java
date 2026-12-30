@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.events.packets;
 
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ContainerSlotUpdateEvent {
     private static final ContainerSlotUpdateEvent INSTANCE = new ContainerSlotUpdateEvent();
 

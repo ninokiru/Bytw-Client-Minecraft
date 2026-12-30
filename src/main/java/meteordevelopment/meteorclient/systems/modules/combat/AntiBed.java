@@ -81,6 +81,7 @@ public class AntiBed extends Module {
         if (placeStringBottom.get()) place(mc.player.blockPosition());
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void place(BlockPos blockPos) {
         if (mc.level.getBlockState(blockPos).getBlock().asItem() != Items.STRING) {
             BlockUtils.place(blockPos, InvUtils.findInHotbar(Items.STRING), 50, false);

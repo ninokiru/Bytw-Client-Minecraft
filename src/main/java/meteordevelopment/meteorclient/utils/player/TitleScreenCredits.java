@@ -34,6 +34,7 @@ public class TitleScreenCredits {
     private TitleScreenCredits() {
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private static void init() {
         // Add addons
         for (MeteorAddon addon : AddonManager.ADDONS) add(addon);

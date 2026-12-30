@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.events.render;
 import meteordevelopment.meteorclient.utils.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class Render2DEvent {
     private static final Render2DEvent INSTANCE = new Render2DEvent();
 

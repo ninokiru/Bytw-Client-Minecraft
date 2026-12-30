@@ -80,7 +80,7 @@ public class BlockPosArgumentType implements ArgumentType<BlockPosArgumentType.P
     }
 
     public static <S> BlockPos getLoadedBlockPos(CommandContext<S> context, String name) throws CommandSyntaxException {
-        ClientLevel clientLevel = mc.level;
+        ClientLevel clientLevel = Objects.requireNonNull(mc.level, "A level must be loaded to get a block position");
         return getLoadedBlockPos(context, clientLevel, name);
     }
 
@@ -164,13 +164,13 @@ public class BlockPosArgumentType implements ArgumentType<BlockPosArgumentType.P
 
         @Override
         public <S> Vec3 getPosition(S source) {
-            Vec3 vec3 = mc.player.position();
+            Vec3 vec3 = Objects.requireNonNull(mc.player, "A player must exist to get a relative position").position();
             return new Vec3(this.x.get(vec3.x), this.y.get(vec3.y), this.z.get(vec3.z));
         }
 
         @Override
         public <S> Vec2 getRotation(S source) {
-            Vec2 vec2 = mc.player.getRotationVector();
+            Vec2 vec2 = Objects.requireNonNull(mc.player, "A player must exist to get a rotation").getRotationVector();
             return new Vec2((float) this.x.get(vec2.x), (float) this.y.get(vec2.y));
         }
 
@@ -264,7 +264,7 @@ public class BlockPosArgumentType implements ArgumentType<BlockPosArgumentType.P
 
         @Override
         public <S> Vec3 getPosition(S source) {
-            Vec2 vec2 = mc.player.getRotationVector();
+            Vec2 vec2 = Objects.requireNonNull(mc.player, "A player must exist to get a relative position").getRotationVector();
             Vec3 vec3 = EntityAnchorArgument.Anchor.FEET.apply(mc.player);
             float f = Mth.cos((vec2.y + 90.0F) * (float) (Math.PI / 180.0));
             float g = Mth.sin((vec2.y + 90.0F) * (float) (Math.PI / 180.0));

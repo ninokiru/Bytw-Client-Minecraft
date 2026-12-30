@@ -29,6 +29,7 @@ import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.meteorclient.utils.misc.Names;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import net.minecraft.client.gui.screens.Screen;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +45,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
 
     public boolean disableHoverColor;
 
-    protected SettingsWidgetFactory settingsFactory;
+    protected @Nullable SettingsWidgetFactory settingsFactory;
 
     protected final Map<String, WindowConfig> windowConfigs = new HashMap<>();
 
@@ -58,7 +59,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
 
     // Widgets
 
-    public abstract WWindow window(WWidget icon, String title);
+    public abstract WWindow window(@Nullable WWidget icon, String title);
 
     public WWindow window(String title) {
         return window(null, title);
@@ -78,7 +79,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
         return label(text, false);
     }
 
-    public abstract WHorizontalSeparator horizontalSeparator(String text);
+    public abstract WHorizontalSeparator horizontalSeparator(@Nullable String text);
 
     public WHorizontalSeparator horizontalSeparator() {
         return horizontalSeparator(null);
@@ -86,7 +87,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
 
     public abstract WVerticalSeparator verticalSeparator();
 
-    protected abstract WButton button(String text, GuiTexture texture);
+    protected abstract WButton button(@Nullable String text, @Nullable GuiTexture texture);
 
     public WButton button(String text) {
         return button(text, null);
@@ -96,7 +97,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
         return button(null, texture);
     }
 
-    protected abstract WConfirmedButton confirmedButton(String text, String confirmText, GuiTexture texture);
+    protected abstract WConfirmedButton confirmedButton(@Nullable String text, @Nullable String confirmText, @Nullable GuiTexture texture);
 
     public WConfirmedButton confirmedButton(String text, String confirmText) {
         return confirmedButton(text, confirmText, null);
@@ -116,13 +117,13 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
 
     public abstract WSlider slider(double value, double min, double max);
 
-    public abstract WTextBox textBox(String text, String placeholder, CharFilter filter, Class<? extends WTextBox.Renderer> renderer);
+    public abstract WTextBox textBox(String text, @Nullable String placeholder, CharFilter filter, @Nullable Class<? extends WTextBox.Renderer> renderer);
 
-    public WTextBox textBox(String text, CharFilter filter, Class<? extends WTextBox.Renderer> renderer) {
+    public WTextBox textBox(String text, CharFilter filter, @Nullable Class<? extends WTextBox.Renderer> renderer) {
         return textBox(text, null, filter, renderer);
     }
 
-    public WTextBox textBox(String text, String placeholder, CharFilter filter) {
+    public WTextBox textBox(String text, @Nullable String placeholder, CharFilter filter) {
         return textBox(text, placeholder, filter, null);
     }
 
@@ -130,7 +131,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
         return textBox(text, filter, null);
     }
 
-    public WTextBox textBox(String text, String placeholder) {
+    public WTextBox textBox(String text, @Nullable String placeholder) {
         return textBox(text, placeholder, (_, _) -> true, null);
     }
 
@@ -165,7 +166,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
         return w(new WTable());
     }
 
-    public abstract WSection section(String title, boolean expanded, WWidget headerWidget);
+    public abstract WSection section(String title, boolean expanded, @Nullable WWidget headerWidget);
 
     public WSection section(String title, boolean expanded) {
         return section(title, expanded, null);
@@ -195,7 +196,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
         return w(new WItem(itemStack));
     }
 
-    public WItemWithLabel itemWithLabel(ItemStack stack, String name) {
+    public WItemWithLabel itemWithLabel(ItemStack stack, @Nullable String name) {
         return w(new WItemWithLabel(stack, name));
     }
 
@@ -248,6 +249,7 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
     }
 
     public WWidget settings(Settings settings, String filter) {
+        if (settingsFactory == null) throw new IllegalStateException("Theme " + name + " did not initialize its settings factory");
         return settingsFactory.create(this, settings, filter);
     }
 

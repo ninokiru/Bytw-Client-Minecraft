@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.commands.commands;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -44,7 +46,7 @@ import java.util.Set;
 public class ServerCommand extends Command {
     private static final Set<String> ANTICHEAT_LIST = Set.of("nocheatplus", "negativity", "warden", "horizon", "illegalstack", "coreprotect", "exploitsx", "vulcan", "abc", "spartan", "kauri", "anticheatreloaded", "witherac", "godseye", "matrix", "wraith", "antixrayheuristics", "grimac", "themis", "foxaddition", "guardianac", "ggintegrity", "lightanticheat", "anarchyexploitfixes", "polar");
     private static final Set<String> VERSION_ALIASES = Set.of("version", "ver", "about", "bukkit:version", "bukkit:ver", "bukkit:about"); // aliases for bukkit:version
-    private String alias;
+    private @Nullable String alias;
     private int ticks = 0;
     private boolean tick = false;
     private final List<String> plugins = new ArrayList<>();
@@ -74,7 +76,7 @@ public class ServerCommand extends Command {
             plugins.addAll(commandTreePlugins);
 
             if (alias != null) {
-                mc.getConnection().send(new ServerboundCommandSuggestionPacket(RANDOM.nextInt(200), alias + " "));
+                connection().send(new ServerboundCommandSuggestionPacket(RANDOM.nextInt(200), alias + " "));
                 tick = true;
             } else printPlugins();
 
@@ -142,25 +144,25 @@ public class ServerCommand extends Command {
         );
 
         info("Port: %d", ServerAddress.parseString(server.ip).getPort());
-        info("Type: %s", mc.getConnection().serverBrand() != null ? mc.getConnection().serverBrand() : "unknown");
+        info("Type: %s", connection().serverBrand() != null ? connection().serverBrand() : "unknown");
         info("Motd: %s", server.motd != null ? server.motd.getString() : "unknown");
         info("Version: %s", server.version.getString());
         info("Protocol version: %d", server.protocol);
         info("Difficulty: %s (Local: %.2f)",
-            mc.level.getDifficulty().getDisplayName().getString(),
+            level().getDifficulty().getDisplayName().getString(),
             new DifficultyInstance(
-                mc.level.getDifficulty(),
-                mc.level.getDefaultClockTime(),
-                mc.level.getChunk(mc.player.blockPosition()).getInhabitedTime(),
-                DimensionType.MOON_BRIGHTNESS_PER_PHASE[mc.level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, mc.player.blockPosition()).index()] // lol
+                level().getDifficulty(),
+                level().getDefaultClockTime(),
+                level().getChunk(player().blockPosition()).getInhabitedTime(),
+                DimensionType.MOON_BRIGHTNESS_PER_PHASE[level().environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, player().blockPosition()).index()] // lol
             ).getDifficulty()
         );
-        info("Day: %d", mc.level.getDefaultClockTime() / 24000L);
+        info("Day: %d", level().getDefaultClockTime() / 24000L);
         info("Permission level: %s", formatPerms());
     }
 
     public String formatPerms() {
-        PermissionSet permissions = mc.player.permissions();
+        PermissionSet permissions = player().permissions();
 
         if (permissions.hasPermission(Permissions.COMMANDS_OWNER)) return "4 (Owner)";
         else if (permissions.hasPermission(Permissions.COMMANDS_ADMIN)) return "3 (Admin)";

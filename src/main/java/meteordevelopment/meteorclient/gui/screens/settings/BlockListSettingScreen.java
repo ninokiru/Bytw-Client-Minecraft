@@ -24,6 +24,7 @@ public class BlockListSettingScreen extends CollectionListSettingScreen<Block> {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     protected boolean includeValue(Block value) {
         if (BuiltInRegistries.BLOCK.getKey(value).getPath().endsWith("_wall_banner")) {
             return false;

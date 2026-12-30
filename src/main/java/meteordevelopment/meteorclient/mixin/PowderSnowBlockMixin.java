@@ -18,6 +18,7 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 @Mixin(PowderSnowBlock.class)
 public abstract class PowderSnowBlockMixin {
     @ModifyReturnValue(method = "canEntityWalkOnPowderSnow", at = @At("RETURN"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private static boolean onCanWalkOnPowderSnow(boolean original, Entity entity) {
         if (entity == mc.player && Modules.get().get(Jesus.class).canWalkOnPowderSnow()) return true;
         return original;

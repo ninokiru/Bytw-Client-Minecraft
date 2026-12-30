@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.utils.misc.NbtUtils;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +17,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class ColorListSetting extends Setting<List<SettingColor>> {
-    public ColorListSetting(String name, String description, List<SettingColor> defaultValue, Consumer<List<SettingColor>> onChanged, Consumer<Setting<List<SettingColor>>> onModuleActivated, IVisible visible) {
+    public ColorListSetting(String name, String description, List<SettingColor> defaultValue, @Nullable Consumer<List<SettingColor>> onChanged, @Nullable Consumer<Setting<List<SettingColor>>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 

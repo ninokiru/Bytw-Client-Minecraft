@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.events.game;
 import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.client.CameraType;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ChangePerspectiveEvent extends Cancellable {
     private static final ChangePerspectiveEvent INSTANCE = new ChangePerspectiveEvent();
 

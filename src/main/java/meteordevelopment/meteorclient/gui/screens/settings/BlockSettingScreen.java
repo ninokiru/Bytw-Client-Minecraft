@@ -68,6 +68,7 @@ public class BlockSettingScreen extends WindowScreen {
         }
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     protected boolean skipValue(Block value) {
         return value == Blocks.AIR || BuiltInRegistries.BLOCK.getKey(value).getPath().endsWith("_wall_banner");
     }

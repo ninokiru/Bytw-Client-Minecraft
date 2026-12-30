@@ -23,6 +23,7 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 @Mixin(SweetBerryBushBlock.class)
 public abstract class SweetBerryBushBlockMixin {
     @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onEntityCollision(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise, CallbackInfo ci) {
         if (entity == mc.player && Modules.get().get(NoSlow.class).berryBush()) ci.cancel();
     }

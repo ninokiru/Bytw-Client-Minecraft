@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
@@ -24,7 +26,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class EnchantmentListSetting extends Setting<Set<ResourceKey<Enchantment>>> {
-    public EnchantmentListSetting(String name, String description, Set<ResourceKey<Enchantment>> defaultValue, Consumer<Set<ResourceKey<Enchantment>>> onChanged, Consumer<Setting<Set<ResourceKey<Enchantment>>>> onModuleActivated, IVisible visible) {
+    public EnchantmentListSetting(String name, String description, Set<ResourceKey<Enchantment>> defaultValue, @Nullable Consumer<Set<ResourceKey<Enchantment>>> onChanged, @Nullable Consumer<Setting<Set<ResourceKey<Enchantment>>>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 
@@ -85,7 +87,7 @@ public class EnchantmentListSetting extends Setting<Set<ResourceKey<Enchantment>
         return get();
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes", "ReferenceEquality"}) // Registry singletons: identity comparison is intentional (static defaults scan)
     public static class Builder extends SettingBuilder<Builder, Set<ResourceKey<Enchantment>>, EnchantmentListSetting> {
         private static final Set<ResourceKey<Enchantment>> VANILLA_DEFAULTS;
 
@@ -103,6 +105,7 @@ public class EnchantmentListSetting extends Setting<Set<ResourceKey<Enchantment>
         }
 
         @Override
+        @SuppressWarnings("EqualsGetClass")
         public EnchantmentListSetting build() {
             return new EnchantmentListSetting(name, description, defaultValue, onChanged, onModuleActivated, visible);
         }

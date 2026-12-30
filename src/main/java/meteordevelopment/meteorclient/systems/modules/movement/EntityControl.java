@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Set;
 
+@SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
 public class EntityControl extends Module {
     private final SettingGroup sgControl = settings.createGroup("Control");
     private final SettingGroup sgSpeed = settings.createGroup("Speed");
@@ -183,6 +184,7 @@ public class EntityControl extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onEntityMove(EntityMoveEvent event) {
         Entity entity = event.entity;
         if (event.entity.getControllingPassenger() != mc.player || !entities.get().contains(entity.getType())) return;

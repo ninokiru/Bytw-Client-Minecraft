@@ -36,6 +36,7 @@ public class CommandsCommand extends Command {
         });
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private MutableComponent getCommandText(Command command) {
         // Hover tooltip
         MutableComponent tooltip = Component.literal("");

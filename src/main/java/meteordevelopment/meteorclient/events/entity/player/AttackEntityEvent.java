@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.events.entity.player;
 import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.world.entity.Entity;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class AttackEntityEvent extends Cancellable {
     private static final AttackEntityEvent INSTANCE = new AttackEntityEvent();
 

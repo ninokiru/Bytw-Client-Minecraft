@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.events.game;
 
 import meteordevelopment.meteorclient.events.Cancellable;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class SendMessageEvent extends Cancellable {
     private static final SendMessageEvent INSTANCE = new SendMessageEvent();
 

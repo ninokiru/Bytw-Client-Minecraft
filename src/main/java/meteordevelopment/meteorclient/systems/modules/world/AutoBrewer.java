@@ -84,6 +84,7 @@ public class AutoBrewer extends Module {
         }
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean insertIngredient(BrewingStandMenu c, Item ingredient) {
         int slot = -1;
 
@@ -105,6 +106,7 @@ public class AutoBrewer extends Module {
         return false;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean checkFuel(BrewingStandMenu c) {
         if (c.getFuel() == 0) {
             int slot = -1;
@@ -132,6 +134,7 @@ public class AutoBrewer extends Module {
         InvUtils.move().fromId(from).toId(to);
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean insertWaterBottles(BrewingStandMenu c) {
         for (int i = 0; i < 3; i++) {
             int slot = -1;

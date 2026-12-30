@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.events.entity;
 
 import net.minecraft.world.entity.Entity;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class EntityAddedEvent {
     private static final EntityAddedEvent INSTANCE = new EntityAddedEvent();
 

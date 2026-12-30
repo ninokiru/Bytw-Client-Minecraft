@@ -13,6 +13,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
@@ -32,7 +33,7 @@ public class FakePlayerEntity extends RemotePlayer {
     public boolean noHit;
 
     public FakePlayerEntity(Player player, String name, float health, boolean copyInv) {
-        super(mc.level, new GameProfile(UUID.randomUUID(), name));
+        super(Objects.requireNonNull(mc.level, "Cannot spawn a fake player without a level"), new GameProfile(UUID.randomUUID(), name));
 
         copyPosition(player);
 
@@ -62,11 +63,15 @@ public class FakePlayerEntity extends RemotePlayer {
     }
 
     public void spawn() {
+        if (mc.level == null) return;
+
         unsetRemoved();
         mc.level.addEntity(this);
     }
 
     public void despawn() {
+        if (mc.level == null) return;
+
         mc.level.removeEntity(getId(), RemovalReason.DISCARDED);
         setRemoved(RemovalReason.DISCARDED);
     }
@@ -76,7 +81,7 @@ public class FakePlayerEntity extends RemotePlayer {
     protected PlayerInfo getPlayerInfo() {
         PlayerInfo entry = super.getPlayerInfo();
 
-        if (entry == null) {
+        if (entry == null && mc.getConnection() != null && mc.player != null) {
             ((AbstractClientPlayerAccessor) this).meteor$setPlayerInfo(mc.getConnection().getPlayerInfo(mc.player.getUUID()));
         }
 

@@ -12,6 +12,7 @@ import com.mojang.renderpearl.api.textures.*;
 import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.util.PngInfo;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
@@ -65,7 +66,7 @@ public class Texture implements TextureHandle {
         texture.close();
     }
 
-    public static Texture readResource(String path, boolean flipY, FilterMode filter) {
+    public static @Nullable Texture readResource(String path, boolean flipY, FilterMode filter) {
         try (var in = Texture.class.getResourceAsStream(path)) {
             if (in == null) return null;
 
@@ -81,6 +82,7 @@ public class Texture implements TextureHandle {
 
                 STBImage.stbi_set_flip_vertically_on_load(flipY);
                 ByteBuffer image = STBImage.stbi_load_from_memory(data, width, height, comp, 4);
+                if (image == null) return null;
 
                 var texture = new Texture(width.get(0), height.get(0), GpuFormat.RGBA8_UNORM, filter, filter);
                 texture.upload(image);

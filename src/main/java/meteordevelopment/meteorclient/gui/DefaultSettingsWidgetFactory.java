@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui;
 
+import org.jspecify.annotations.Nullable;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
@@ -150,6 +152,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
             rowIds.add(table.rowI());
         }
 
+        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
         public void remove(WVerticalList list) {
             for (int i = 0; i < rowIds.size(); i++) {
                 table.removeRow(rowIds.getInt(i) - i);
@@ -527,7 +530,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
         reset(c, setting, null);
     }
 
-    private void reset(WContainer c, Setting<?> setting, Runnable action) {
+    private void reset(WContainer c, Setting<?> setting, @Nullable Runnable action) {
         WButton reset = c.add(theme.button(GuiRenderer.RESET)).widget();
         reset.action = () -> {
             setting.reset();

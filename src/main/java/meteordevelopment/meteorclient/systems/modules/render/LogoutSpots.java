@@ -147,6 +147,7 @@ public class LogoutSpots extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         if (mc.getConnection().getOnlinePlayers().size() != lastPlayerList.size()) {
             for (PlayerInfo entry : lastPlayerList) {

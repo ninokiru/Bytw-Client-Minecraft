@@ -142,6 +142,7 @@ public class BookBot extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         Predicate<ItemStack> bookPredicate = i -> {
             WritableBookContent component = i.get(DataComponents.WRITABLE_BOOK_CONTENT);

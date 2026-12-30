@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.utils;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.gui.widgets.containers.WTable;
@@ -36,7 +38,7 @@ public abstract class SettingsWidgetFactory {
 
     public abstract WWidget create(GuiTheme theme, Settings settings, String filter);
 
-    protected Factory getFactory(Class<?> settingClass) {
+    protected @Nullable Factory getFactory(Class<?> settingClass) {
         if (customFactories.containsKey(settingClass)) return customFactories.get(settingClass).apply(theme);
         return factories.get(settingClass);
     }

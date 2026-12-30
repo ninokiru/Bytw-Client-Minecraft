@@ -429,6 +429,7 @@ public class Freecam extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onPacketReceive(PacketEvent.Receive event) {
         if (event.packet instanceof ClientboundPlayerCombatKillPacket packet) {
             Entity entity = mc.level.getEntity(packet.playerId());

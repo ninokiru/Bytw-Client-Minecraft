@@ -119,6 +119,7 @@ public class EChestFarmer extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         // Finding target pos
         if (target == null) {

@@ -127,6 +127,7 @@ public class VoidESP extends Module {
         for (Void voidHole : voidHoles) voidHole.render(event);
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isBlockWrong(BlockPos blockPos) {
         ChunkAccess chunk = mc.level.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4, ChunkStatus.FULL, false);
         if (chunk == null) return true;

@@ -24,21 +24,21 @@ public class RotationCommand extends Command {
             .then(literal("set")
                 .then(argument("direction", DirectionArgumentType.create())
                     .executes(context -> {
-                        mc.player.setXRot(context.getArgument("direction", Direction.class).getUnitVec3i().getY() * -90);
-                        mc.player.setYRot(context.getArgument("direction", Direction.class).toYRot());
+                        player().setXRot(context.getArgument("direction", Direction.class).getUnitVec3i().getY() * -90);
+                        player().setYRot(context.getArgument("direction", Direction.class).toYRot());
 
                         return SINGLE_SUCCESS;
                     }))
                 .then(argument("pitch", FloatArgument.floatArg(-90, 90))
                     .executes(context -> {
-                        mc.player.setXRot(context.getArgument("pitch", Float.class));
+                        player().setXRot(context.getArgument("pitch", Float.class));
 
                         return SINGLE_SUCCESS;
                     })
                     .then(argument("yaw", FloatArgument.floatArg(-180, 180))
                         .executes(context -> {
-                            mc.player.setXRot(context.getArgument("pitch", Float.class));
-                            mc.player.setYRot(context.getArgument("yaw", Float.class));
+                            player().setXRot(context.getArgument("pitch", Float.class));
+                            player().setYRot(context.getArgument("yaw", Float.class));
 
                             return SINGLE_SUCCESS;
                         })
@@ -48,18 +48,18 @@ public class RotationCommand extends Command {
             .then(literal("add")
                 .then(argument("pitch", FloatArgument.floatArg(-90, 90))
                     .executes(context -> {
-                        float pitch = mc.player.getXRot() + context.getArgument("pitch", Float.class);
-                        mc.player.setXRot(pitch >= 0 ? Math.min(pitch, 90) : Math.max(pitch, -90));
+                        float pitch = player().getXRot() + context.getArgument("pitch", Float.class);
+                        player().setXRot(pitch >= 0 ? Math.min(pitch, 90) : Math.max(pitch, -90));
 
                         return SINGLE_SUCCESS;
                     })
                     .then(argument("yaw", FloatArgument.floatArg(-180, 180))
                         .executes(context -> {
-                            float pitch = mc.player.getXRot() + context.getArgument("pitch", Float.class);
-                            mc.player.setXRot(pitch >= 0 ? Math.min(pitch, 90) : Math.max(pitch, -90));
+                            float pitch = player().getXRot() + context.getArgument("pitch", Float.class);
+                            player().setXRot(pitch >= 0 ? Math.min(pitch, 90) : Math.max(pitch, -90));
 
-                            float yaw = mc.player.getYRot() + context.getArgument("yaw", Float.class);
-                            mc.player.setYRot(Mth.wrapDegrees(yaw));
+                            float yaw = player().getYRot() + context.getArgument("yaw", Float.class);
+                            player().setYRot(Mth.wrapDegrees(yaw));
 
                             return SINGLE_SUCCESS;
                         })

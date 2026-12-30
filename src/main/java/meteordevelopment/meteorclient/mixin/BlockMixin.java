@@ -29,6 +29,7 @@ public abstract class BlockMixin extends BlockBehaviour implements ItemLike {
     }
 
     @ModifyReturnValue(method = "getFriction", at = @At("RETURN"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public float getFriction(float original) {
         // For some retarded reason Tweakeroo calls this method before meteor is initialized
         if (Modules.get() == null) return original;

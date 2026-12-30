@@ -25,11 +25,13 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 @Mixin(TridentItem.class)
 public abstract class TridentItemMixin {
     @Inject(method = "releaseUsing", at = @At("HEAD"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onReleaseUsingHead(ItemStack itemStack, Level level, LivingEntity entity, int remainingTime, CallbackInfoReturnable<Boolean> cir) {
         if (entity == mc.player) Utils.isReleasingTrident = true;
     }
 
     @Inject(method = "releaseUsing", at = @At("TAIL"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onReleaseUsingTail(ItemStack itemStack, Level level, LivingEntity entity, int remainingTime, CallbackInfoReturnable<Boolean> cir) {
         if (entity == mc.player) Utils.isReleasingTrident = false;
     }

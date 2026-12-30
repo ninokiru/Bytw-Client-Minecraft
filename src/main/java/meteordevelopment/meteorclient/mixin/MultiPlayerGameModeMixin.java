@@ -157,6 +157,7 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode {
     }
 
     @WrapOperation(method = "lambda$useItem$0", at = @At(value = "NEW", target = "(Lnet/minecraft/world/InteractionHand;IFF)Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private ServerboundUseItemPacket fixItemRotation(InteractionHand hand, int sequence, float yaw, float pitch, Operation<ServerboundUseItemPacket> original, @Local(argsOnly = true) Player player) {
         if (player == mc.player && Rotations.rotating) return original.call(hand, sequence, Rotations.serverYaw, Rotations.serverPitch);
         return original.call(hand, sequence, yaw, pitch);

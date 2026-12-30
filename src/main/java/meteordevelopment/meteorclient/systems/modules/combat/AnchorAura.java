@@ -273,6 +273,7 @@ public class AnchorAura extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         if (mc.level.dimension() == Level.NETHER) {
             error("You can't blow up respawn anchors in this dimension, disabling.");
@@ -296,6 +297,7 @@ public class AnchorAura extends Module {
         doAnchorAura();
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void doAnchorAura() {
         bestPlaceDamage = 0;
         bestBreakDamage = 0;
@@ -375,6 +377,7 @@ public class AnchorAura extends Module {
         }
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void doInteract(FindItemResult glowStone) {
         BlockState blockState = mc.level.getBlockState(bestBreakPos);
         if (blockState.getBlock() != Blocks.RESPAWN_ANCHOR) return;

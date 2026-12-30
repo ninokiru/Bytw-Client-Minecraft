@@ -211,6 +211,7 @@ public class HoleESP extends Module {
         });
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean validHole(BlockPos pos) {
         if (ignoreOwn.get() && mc.player.blockPosition().equals(pos)) return false;
 

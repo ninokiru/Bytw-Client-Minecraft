@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.utils.CharFilter;
 import meteordevelopment.meteorclient.gui.widgets.input.WTextBox;
 import net.minecraft.nbt.CompoundTag;
@@ -12,12 +14,12 @@ import net.minecraft.nbt.CompoundTag;
 import java.util.function.Consumer;
 
 public class StringSetting extends Setting<String> {
-    public final String placeholder;
-    public final Class<? extends WTextBox.Renderer> renderer;
-    public final CharFilter filter;
+    public final @Nullable String placeholder;
+    public final @Nullable Class<? extends WTextBox.Renderer> renderer;
+    public final @Nullable CharFilter filter;
     public final boolean wide;
 
-    public StringSetting(String name, String description, String defaultValue, Consumer<String> onChanged, Consumer<Setting<String>> onModuleActivated, IVisible visible, String placeholder, Class<? extends WTextBox.Renderer> renderer, CharFilter filter, boolean wide) {
+    public StringSetting(String name, String description, String defaultValue, @Nullable Consumer<String> onChanged, @Nullable Consumer<Setting<String>> onModuleActivated, @Nullable IVisible visible, @Nullable String placeholder, @Nullable Class<? extends WTextBox.Renderer> renderer, @Nullable CharFilter filter, boolean wide) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.placeholder = placeholder;
@@ -56,8 +58,8 @@ public class StringSetting extends Setting<String> {
 
     public static class Builder extends SettingBuilder<Builder, String, StringSetting> {
         private String placeholder;
-        private Class<? extends WTextBox.Renderer> renderer;
-        private CharFilter filter;
+        private @Nullable Class<? extends WTextBox.Renderer> renderer;
+        private @Nullable CharFilter filter;
         private boolean wide;
 
         public Builder() {

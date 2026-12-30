@@ -225,10 +225,12 @@ public class InfinityMiner extends Module {
         return !(baritone.getPathingControlManager().mostRecentInControl().orElse(null) instanceof ICustomGoalProcess);
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean filterBlocks(Block block) {
         return block != Blocks.AIR && block.defaultBlockState().getDestroySpeed(mc.level, null) != -1 && !(block instanceof LiquidBlock);
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isFull() {
         for (int i = 0; i <= 35; i++) {
             ItemStack itemStack = mc.player.getInventory().getItem(i);

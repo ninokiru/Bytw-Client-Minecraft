@@ -204,6 +204,7 @@ public class BedAura extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         // Check if beds can explode here
         if (mc.level.dimension() == Level.OVERWORLD) {

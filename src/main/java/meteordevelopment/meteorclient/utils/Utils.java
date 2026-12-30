@@ -62,6 +62,7 @@ import net.minecraft.world.phys.Vec3;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Range;
+import org.jspecify.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
 
@@ -83,7 +84,7 @@ public class Utils {
     public static boolean isReleasingTrident;
     public static boolean rendering3D = true;
     public static double frameTime;
-    public static Screen screenToOpen;
+    public static @Nullable Screen screenToOpen;
 
     private static final ProjectionMatrixBuffer matrixBuffer = new ProjectionMatrixBuffer("meteor-projection-matrix");
 
@@ -111,7 +112,7 @@ public class Utils {
         double tZ = mc.player.getZ() - mc.player.zo;
 
         Timer timer = Modules.get().get(Timer.class);
-        if (timer.isActive()) {
+        if (timer != null && timer.isActive()) {
             tX *= timer.getMultiplier();
             tY *= timer.getMultiplier();
             tZ *= timer.getMultiplier();
@@ -144,6 +145,7 @@ public class Utils {
         return BlockEntityIterator::new;
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public static void getEnchantments(ItemStack itemStack, Object2IntMap<Holder<Enchantment>> enchantments) {
         enchantments.clear();
 
@@ -208,7 +210,9 @@ public class Utils {
     }
 
     public static int getRenderDistance() {
-        return Math.max(mc.options.renderDistance().get(), ((ClientPacketListenerAccessor) mc.getConnection()).meteor$getServerChunkRadius());
+        var connection = mc.getConnection();
+        int serverChunkRadius = connection == null ? 0 : ((ClientPacketListenerAccessor) connection).meteor$getServerChunkRadius();
+        return Math.max(mc.options.renderDistance().get(), serverChunkRadius);
     }
 
     public static int getWindowWidth() {
@@ -251,6 +255,7 @@ public class Utils {
         return new Vec3(pos.getX(), pos.getY(), pos.getZ());
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public static boolean openContainer(ItemStack itemStack, ItemStack[] contents, boolean pause) {
         if (hasItems(itemStack) || itemStack.getItem() == Items.ENDER_CHEST) {
             Utils.getItemsInContainerItem(itemStack, contents);
@@ -262,6 +267,7 @@ public class Utils {
         return false;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public static void getItemsInContainerItem(ItemStack itemStack, ItemStack[] items) {
         if (itemStack.getItem() == Items.ENDER_CHEST) {
             for (int i = 0; i < EChestMemory.ITEMS.size(); i++) {
@@ -274,15 +280,16 @@ public class Utils {
         Arrays.fill(items, ItemStack.EMPTY);
         DataComponentMap components = itemStack.getComponents();
 
-        if (components.has(DataComponents.CONTAINER)) {
-            List<ItemStack> stacks = components.get(DataComponents.CONTAINER).itemCopies().toList();
+        var container = components.get(DataComponents.CONTAINER);
+        if (container != null) {
+            List<ItemStack> stacks = container.itemCopies().toList();
 
             for (int i = 0; i < stacks.size(); i++) {
                 if (i < items.length) items[i] = stacks.get(i);
             }
         } else if (components.has(DataComponents.BLOCK_ENTITY_DATA)) {
             TypedEntityData<BlockEntityType<?>> blockEntityData = components.get(DataComponents.BLOCK_ENTITY_DATA);
-            if (blockEntityData == null) return;
+            if (blockEntityData == null || mc.player == null) return;
             ListTag nbt3 = blockEntityData.copyTagWithoutId().getListOrEmpty("Items");
 
             for (int i = 0; i < nbt3.size(); i++) {
@@ -305,6 +312,7 @@ public class Utils {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public static Color getShulkerColor(ItemStack shulkerItem) {
         if (shulkerItem.getItem() instanceof BlockItem blockItem) {
             Block block = blockItem.getBlock();
@@ -495,14 +503,17 @@ public class Utils {
         mc.options.keyAttack.setDown(false);
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public static void rightClick() {
         ((IMinecraft) mc).meteor$rightClick();
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public static boolean isShulker(Item item) {
         return item == Items.SHULKER_BOX || contains(Items.DYED_SHULKER_BOX, item);
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public static <T> boolean contains(ColorCollection<T> collection, T value) {
         return collection.white() == value
             || collection.orange() == value

@@ -52,5 +52,10 @@ public class MeshUniforms {
         public boolean equals(Object o) {
             return false;
         }
+
+        @Override
+        public int hashCode() {
+            return 0;
+        }
     }
 }

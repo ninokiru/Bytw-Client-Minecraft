@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.utils.network;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.utils.other.JsonDateDeserializer;
 import org.jspecify.annotations.Nullable;
 
@@ -19,6 +20,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Date;
+import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -45,8 +47,8 @@ public class Http {
 
     public static class Request {
         private final HttpRequest.Builder builder;
-        private Method method;
-        private Consumer<Exception> exceptionHandler = Exception::printStackTrace;
+        private @Nullable Method method;
+        private Consumer<Exception> exceptionHandler = e -> MeteorClient.LOG.error("HTTP request failed", e);
 
         private Request(Method method, String url) {
             try {
@@ -69,9 +71,13 @@ public class Http {
             return this;
         }
 
+        private Method requireMethod() {
+            return Objects.requireNonNull(method, "Method already consumed by a body call");
+        }
+
         public Request bodyString(String string) {
             builder.header("Content-Type", "text/plain");
-            builder.method(method.name(), HttpRequest.BodyPublishers.ofString(string));
+            builder.method(requireMethod().name(), HttpRequest.BodyPublishers.ofString(string));
             method = null;
 
             return this;
@@ -79,7 +85,7 @@ public class Http {
 
         public Request bodyForm(String string) {
             builder.header("Content-Type", "application/x-www-form-urlencoded");
-            builder.method(method.name(), HttpRequest.BodyPublishers.ofString(string));
+            builder.method(requireMethod().name(), HttpRequest.BodyPublishers.ofString(string));
             method = null;
 
             return this;
@@ -87,7 +93,7 @@ public class Http {
 
         public Request bodyJson(String string) {
             builder.header("Content-Type", "application/json");
-            builder.method(method.name(), HttpRequest.BodyPublishers.ofString(string));
+            builder.method(requireMethod().name(), HttpRequest.BodyPublishers.ofString(string));
             method = null;
 
             return this;
@@ -95,7 +101,7 @@ public class Http {
 
         public Request bodyJson(Object object) {
             builder.header("Content-Type", "application/json");
-            builder.method(method.name(), HttpRequest.BodyPublishers.ofString(GSON.toJson(object)));
+            builder.method(requireMethod().name(), HttpRequest.BodyPublishers.ofString(GSON.toJson(object)));
             method = null;
 
             return this;

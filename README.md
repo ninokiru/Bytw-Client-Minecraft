@@ -1,21 +1,24 @@
-
 <p align="center">
-<img src="https://meteorclient.com/icon.png" alt="meteor-client-logo" width="15%"/>
+<img src="https://meteorclient.com/icon.png" alt="Bytw Client logo" width="15%"/>
 </p>
 
-<h1 align="center">Meteor</h1>
-<p align="center">A Minecraft Fabric Utility Mod for anarchy servers.</p>
+<h1 align="center">Bytw Client</h1>
+<p align="center">A Minecraft Fabric utility mod for anarchy servers, forked from Meteor Client.</p>
 
 <div align="center">
-    <a href="https://discord.gg/bBGQZvd"><img src="https://img.shields.io/discord/689197705683140636?logo=discord" alt="Discord"/></a>
-    <br>
-    <img src="https://img.shields.io/github/last-commit/MeteorDevelopment/meteor-client" alt="GitHub last commit"/>
-    <img src="https://img.shields.io/github/commit-activity/w/MeteorDevelopment/meteor-client" alt="GitHub commit activity"/>
-    <img src="https://img.shields.io/github/contributors/MeteorDevelopment/meteor-client" alt="GitHub contributors"/>
-    <br>
-    <img src="https://img.shields.io/github/languages/code-size/MeteorDevelopment/meteor-client" alt="GitHub code size in bytes"/>
-    <img src="https://img.shields.io/endpoint?url=https://ghloc.vercel.app/api/MeteorDevelopment/meteor-client/badge?filter=.java$&label=lines%20of%20code&color=blue" alt="GitHub lines of code"/>
+    <a href="https://github.com/ninokiru/Bytw-Client-Minecraft/actions/workflows/build.yml"><img src="https://github.com/ninokiru/Bytw-Client-Minecraft/actions/workflows/build.yml/badge.svg" alt="Build"/></a>
+    <img src="https://img.shields.io/badge/license-LGPL--3.0-blue.svg" alt="License"/>
+    <img src="https://img.shields.io/badge/minecraft-26.4.1-green.svg" alt="Minecraft"/>
 </div>
+
+## About
+
+Bytw Client is a fork of [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) — a Fabric utility mod
+built for anarchy servers. All credit for the original codebase goes to the Meteor Development team
+([MineGame159](https://github.com/MineGame159), [squidoodly](https://github.com/squidoodly),
+[seasnail](https://github.com/seasnail8169)) and the many Meteor contributors.
+
+This fork tracks upstream features while applying its own fixes, quality improvements and builds.
 
 ## Usage
 
@@ -23,8 +26,11 @@
 - Clone this repository
 - Run `./gradlew build`
 
+The built jar is produced in `build/libs/`. Every push to `main` is built by GitHub Actions and uploaded as an
+artifact; pushing a `v*` tag also publishes a GitHub Release.
+
 ### Installation
-Follow the [guide](https://meteorclient.com/faq/installation) on the wiki.
+Follow the [Meteor installation guide](https://meteorclient.com/faq/installation) — the process is identical.
 
 ## Contributions
 We will review and help with all reasonable pull requests as long as the guidelines below are met.
@@ -36,18 +42,12 @@ We will review and help with all reasonable pull requests as long as the guideli
 - If you need help, check out the [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html) for a reference.
 
 ## Bugs and Suggestions
-Bug reports and suggestions should be made in this repo's [issue tracker](https://github.com/MeteorDevelopment/meteor-client/issues) using the templates provided.  
-Please provide as much information as you can to best help us understand your issue and give a better chance of it being resolved.
-
-## Donations
-All of our work is completely free and non-profit (donations pay only for hosting costs), therefore we are very grateful for all donations made to support us in running our community.  
-Donations can be made via our [website](https://meteorclient.com/donate) and the minimum amount to get donor benefits is €5.  
-You will be rewarded with a role on our Discord server and a customisable in-game cape.  
-⚠️ _Make sure to create a Meteor account and link your Discord and Minecraft accounts to fully experience your rewards._ ⚠️
+Bug reports and suggestions should be made in this repo's [issue tracker](https://github.com/ninokiru/Bytw-Client-Minecraft/issues).
 
 ## Credits
-[Cabaletta](https://github.com/cabaletta) and [WagYourTail](https://github.com/wagyourtail) for [Baritone](https://github.com/cabaletta/baritone)  
+[Cabaletta](https://github.com/cabaletta) and [WagYourTail](https://github.com/wagyourtail) for [Baritone](https://github.com/cabaletta/baritone)
 The [Fabric Team](https://github.com/FabricMC) for [Fabric](https://github.com/FabricMC/fabric-loader) and [Yarn](https://github.com/FabricMC/yarn)
+The [Meteor Development team](https://github.com/MeteorDevelopment) for the original [Meteor Client](https://github.com/MeteorDevelopment/meteor-client)
 
 ## Licensing
 This project is licensed under the [GNU Lesser General Public License v3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html) (see [LICENSE](LICENSE)); the text of the GNU General Public License v3.0 it incorporates is included in [LICENSE.GPL](LICENSE.GPL).
@@ -58,4 +58,4 @@ If you use **ANY** code from the source:
 - Linking against this project from a larger work is permitted without requiring the larger work to be LGPL, but any modified version of this project's code itself must be licensed under LGPL-3.0 (or GPL-3.0).
 - This project is a fork of [Meteor Client](https://github.com/MeteorDevelopment/meteor-client), originally licensed under GPL-3.0.
 
-*If you have any other questions, check our [FAQ](https://meteorclient.com/faq) or ask in our [Discord](https://meteorclient.com/discord) server.*
+*If you have any questions about the original project, check the [Meteor FAQ](https://meteorclient.com/faq).*

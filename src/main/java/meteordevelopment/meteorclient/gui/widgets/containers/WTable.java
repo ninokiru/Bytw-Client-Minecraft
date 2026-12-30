@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets.containers;
 
+import org.jspecify.annotations.Nullable;
+
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -48,6 +50,7 @@ public class WTable extends WContainer {
         return rowI;
     }
 
+    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     public void removeRow(int i) {
         for (Cell<?> cell : rows.remove(i)) {
             for (Iterator<Cell<?>> it = cells.iterator(); it.hasNext(); ) {
@@ -61,7 +64,7 @@ public class WTable extends WContainer {
         rowI--;
     }
 
-    public List<Cell<?>> getRow(int i) {
+    public @Nullable List<Cell<?>> getRow(int i) {
         if (i < 0 || i >= rows.size()) return null;
         return rows.get(i);
     }

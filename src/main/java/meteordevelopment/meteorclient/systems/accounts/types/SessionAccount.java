@@ -82,6 +82,11 @@ public class SessionAccount extends Account<SessionAccount> implements TokenAcco
         return account2.name.equals(this.name);
     }
 
+    @Override
+    public int hashCode() {
+        return name.hashCode();
+    }
+
     private static class ProfileResponse {
         public String id;
         public String name;

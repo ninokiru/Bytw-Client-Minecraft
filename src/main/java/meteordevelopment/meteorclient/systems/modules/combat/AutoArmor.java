@@ -158,6 +158,7 @@ public class AutoArmor extends Module {
         return itemStack.get(DataComponents.EQUIPPABLE).slot().getIndex();
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private int getScore(ItemStack itemStack) {
         if (itemStack.isEmpty()) return 0;
 
@@ -267,6 +268,7 @@ public class AutoArmor extends Module {
             }
         }
 
+        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         public void calculate() {
             if (cannotSwap()) return;
 

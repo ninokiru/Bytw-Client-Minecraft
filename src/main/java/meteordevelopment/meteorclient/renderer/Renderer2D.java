@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.renderer;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import meteordevelopment.meteorclient.gui.renderer.packer.TextureRegion;
@@ -13,7 +15,9 @@ import meteordevelopment.meteorclient.utils.render.color.Color;
 import net.minecraft.client.Minecraft;
 
 public class Renderer2D {
+    @SuppressWarnings("NullAway") // Initialized in @PreInit before first render
     public static Renderer2D COLOR;
+    @SuppressWarnings("NullAway") // Initialized in @PreInit before first render
     public static Renderer2D TEXTURE;
 
     private final boolean textured;
@@ -59,7 +63,7 @@ public class Renderer2D {
         render("u_Texture", textureView, sampler);
     }
 
-    public void render(String samplerName, GpuTextureView samplerView, GpuSampler sampler) {
+    public void render(@Nullable String samplerName, @Nullable GpuTextureView samplerView, @Nullable GpuSampler sampler) {
         if (lines.isBuilding()) lines.end();
         if (triangles.isBuilding()) triangles.end();
 
@@ -69,12 +73,14 @@ public class Renderer2D {
             .mesh(lines)
             .end();
 
-        MeshRenderer.begin()
+        var builder = MeshRenderer.begin()
             .attachments(Minecraft.getInstance().gameRenderer.mainRenderTarget())
             .pipeline(textured ? MeteorRenderPipelines.UI_TEXTURED : MeteorRenderPipelines.UI_COLORED)
-            .mesh(triangles)
-            .sampler(samplerName, samplerView, sampler)
-            .end();
+            .mesh(triangles);
+
+        if (samplerName != null && samplerView != null && sampler != null) builder = builder.sampler(samplerName, samplerView, sampler);
+
+        builder.end();
     }
 
     // Tris

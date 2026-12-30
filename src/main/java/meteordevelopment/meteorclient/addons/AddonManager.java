@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.addons;
 
 import meteordevelopment.meteorclient.MeteorClient;
 import net.fabricmc.loader.api.FabricLoader;
+import org.jspecify.annotations.Nullable;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.fabricmc.loader.api.metadata.Person;
@@ -40,7 +41,7 @@ public class AddonManager {
                 }
 
                 @Override
-                public String getCommit() {
+                public @Nullable String getCommit() {
                     String commit = MeteorClient.MOD_META.getCustomValue(MeteorClient.MOD_ID + ":commit").getAsString();
                     return commit.isEmpty() ? null : commit;
                 }

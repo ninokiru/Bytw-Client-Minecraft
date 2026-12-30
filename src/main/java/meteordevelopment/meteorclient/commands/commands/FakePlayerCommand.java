@@ -15,6 +15,7 @@ import meteordevelopment.meteorclient.utils.entity.fakeplayer.FakePlayerEntity;
 import meteordevelopment.meteorclient.utils.entity.fakeplayer.FakePlayerManager;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import java.util.Objects;
 
 public class FakePlayerCommand extends Command {
     public FakePlayerCommand() {
@@ -25,13 +26,13 @@ public class FakePlayerCommand extends Command {
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("add")
             .executes(_ -> {
-                FakePlayer fakePlayer = Modules.get().get(FakePlayer.class);
+                FakePlayer fakePlayer = Objects.requireNonNull(Modules.get().get(FakePlayer.class));
                 FakePlayerManager.add(fakePlayer.name.get(), fakePlayer.health.get(), fakePlayer.copyInv.get());
                 return SINGLE_SUCCESS;
             })
             .then(argument("name", StringArgument.word())
                 .executes(context -> {
-                    FakePlayer fakePlayer = Modules.get().get(FakePlayer.class);
+                    FakePlayer fakePlayer = Objects.requireNonNull(Modules.get().get(FakePlayer.class));
                     FakePlayerManager.add(StringArgument.getString(context, "name"), fakePlayer.health.get(), fakePlayer.copyInv.get());
                     return SINGLE_SUCCESS;
                 })

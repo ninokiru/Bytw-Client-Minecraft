@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.tabs.Tab;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
@@ -32,7 +34,7 @@ public abstract class WTopBar extends WHorizontalList {
     }
 
     // Accent underline under the active tab, or null for none
-    protected Color getAccentColor() {
+    protected @Nullable Color getAccentColor() {
         return null;
     }
 
@@ -63,6 +65,7 @@ public abstract class WTopBar extends WHorizontalList {
         }
 
         @Override
+        @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
         protected void onPressed(int button) {
             Screen screen = mc.gui.screen();
 
@@ -79,6 +82,7 @@ public abstract class WTopBar extends WHorizontalList {
         }
 
         @Override
+        @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
             double pad = pad();
             boolean active = mc.gui.screen() instanceof TabScreen tabScreen && tabScreen.tab == tab;

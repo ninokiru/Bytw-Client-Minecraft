@@ -9,6 +9,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class TooltipDataEvent {
     private static final TooltipDataEvent INSTANCE = new TooltipDataEvent();
 

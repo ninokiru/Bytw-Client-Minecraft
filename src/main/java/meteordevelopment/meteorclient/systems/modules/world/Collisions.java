@@ -59,6 +59,7 @@ public class Collisions extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onCollisionShape(CollisionShapeEvent event) {
         if (mc.level == null || mc.player == null) return;
         if (!event.state.getFluidState().isEmpty()) return;

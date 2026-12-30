@@ -206,8 +206,7 @@ public class Keybind implements ISerializable<Keybind>, ICopyable<Keybind> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Keybind keybind = (Keybind) o;
+        if (!(o instanceof Keybind keybind)) return false;
         return key.equals(keybind.key) && modifiers.equals(keybind.modifiers);
     }
 

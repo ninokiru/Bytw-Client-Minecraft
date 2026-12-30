@@ -25,7 +25,7 @@ public class SwarmWorker extends Thread {
         } catch (Exception e) {
             socket = null;
             ChatUtils.warningPrefix("Swarm", "Server not found at %s on port %s.", ip, port);
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
         }
 
         if (socket != null) start();
@@ -50,7 +50,7 @@ public class SwarmWorker extends Thread {
                             Commands.dispatch(read);
                         } catch (Exception e) {
                             ChatUtils.error("Error fetching command.");
-                            e.printStackTrace();
+                            MeteorClient.LOG.error("Swarm error", e);
                         }
                     });
                 }
@@ -61,7 +61,7 @@ public class SwarmWorker extends Thread {
             if (isInterrupted()) return; // Socket closed while disconnecting, expected
 
             MeteorClient.mc.execute(() -> ChatUtils.errorPrefix("Swarm", "Error in connection to host."));
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
             disconnect();
         }
     }
@@ -74,7 +74,7 @@ public class SwarmWorker extends Thread {
         try {
             socket.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
         }
 
         MeteorClient.mc.execute(() -> {

@@ -20,7 +20,7 @@ public abstract class WCard extends WPressable {
     public @Nullable GuiTexture texture;
     public String title, description;
     public @Nullable BooleanSupplier checked;
-    public Runnable rightClickAction;
+    public @Nullable Runnable rightClickAction;
     public boolean accentBar = true;
 
     protected double iconSpace;

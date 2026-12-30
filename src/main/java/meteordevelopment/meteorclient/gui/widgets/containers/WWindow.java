@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets.containers;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.utils.WindowConfig;
@@ -20,13 +22,17 @@ import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
 
 public abstract class WWindow extends WVerticalList {
     public double padding = 8;
+    @SuppressWarnings("NullAway") // Assigned before the window is shown
     public Consumer<WContainer> beforeHeaderInit;
+    @SuppressWarnings("NullAway") // Assigned before the window is shown
     public String id;
 
-    public final WWidget icon;
+    public final @Nullable WWidget icon;
     protected final String title;
 
+    @SuppressWarnings("NullAway") // Created in init() before first render
     protected WHeader header;
+    @SuppressWarnings("NullAway") // Created in init() before first render
     public WView view;
 
     protected boolean dragging;
@@ -40,7 +46,7 @@ public abstract class WWindow extends WVerticalList {
 
     private boolean propagateEventsExpanded;
 
-    public WWindow(WWidget icon, String title) {
+    public WWindow(@Nullable WWidget icon, String title) {
         this.icon = icon;
         this.title = title;
     }
@@ -59,7 +65,7 @@ public abstract class WWindow extends WVerticalList {
         }
     }
 
-    protected abstract WHeader header(WWidget icon);
+    protected abstract WHeader header(@Nullable WWidget icon);
 
     @Override
     public <T extends WWidget> Cell<T> add(T widget) {
@@ -140,7 +146,8 @@ public abstract class WWindow extends WVerticalList {
         private WTriangle triangle;
         private WHorizontalList list;
 
-        public WHeader(WWidget icon) {
+        @SuppressWarnings("NullAway") // triangle and list are created in init()/createList() before first render
+        public WHeader(@Nullable WWidget icon) {
             this.icon = icon;
         }
 

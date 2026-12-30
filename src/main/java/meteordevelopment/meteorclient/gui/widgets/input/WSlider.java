@@ -5,12 +5,14 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 
 public abstract class WSlider extends WWidget {
-    public Runnable action;
-    public Runnable actionOnRelease;
+    public @Nullable Runnable action;
+    public @Nullable Runnable actionOnRelease;
 
     protected double value;
     protected double min, max;

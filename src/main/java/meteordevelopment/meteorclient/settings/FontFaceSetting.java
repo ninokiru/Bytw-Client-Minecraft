@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.renderer.Fonts;
 import meteordevelopment.meteorclient.renderer.text.FontFace;
 import meteordevelopment.meteorclient.renderer.text.FontFamily;
@@ -17,12 +19,12 @@ import java.util.function.Consumer;
 public class FontFaceSetting extends Setting<FontFace> {
     private static final List<String> SUGGESTIONS = List.of("JetBrainsMono-Regular", "Arial-Bold");
 
-    public FontFaceSetting(String name, String description, FontFace defaultValue, Consumer<FontFace> onChanged, Consumer<Setting<FontFace>> onModuleActivated, IVisible visible) {
+    public FontFaceSetting(String name, String description, FontFace defaultValue, @Nullable Consumer<FontFace> onChanged, @Nullable Consumer<Setting<FontFace>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 
     @Override
-    protected FontFace parseImpl(String str) {
+    protected @Nullable FontFace parseImpl(String str) {
         String[] split = str.replace(" ", "").split("-");
         if (split.length != 2) return null;
 

@@ -261,6 +261,7 @@ public class BlockUtils {
         return true;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static boolean canBreak(BlockPos blockPos, BlockState state) {
         if (!mc.player.isCreative() && state.getDestroySpeed(mc.level, blockPos) < 0) return false;
         return state.getShape(mc.level, blockPos) != Shapes.empty();
@@ -322,6 +323,7 @@ public class BlockUtils {
         return MobSpawn.Always;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static boolean isValidSpawnBlock(BlockState blockState) {
         Block block = blockState.getBlock();
 

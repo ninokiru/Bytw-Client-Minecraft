@@ -221,6 +221,7 @@ public class PacketMine extends Module {
             return this;
         }
 
+        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         public boolean shouldRemove() {
             boolean broken = mc.level.getBlockState(blockPos).getBlock() != block;
             boolean timeout = progress() > 2 && (mc.player.tickCount - startTime > 50);

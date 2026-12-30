@@ -39,6 +39,7 @@ public class ElytraFlightMode {
         this.type = type;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onTick() {
         if (elytraFly.autoReplenish.get()) {
             FindItemResult fireworks = InvUtils.find(Items.FIREWORK_ROCKET);

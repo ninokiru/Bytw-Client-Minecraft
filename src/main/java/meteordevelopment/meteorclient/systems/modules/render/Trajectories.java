@@ -186,6 +186,7 @@ public class Trajectories extends Module {
         return path;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void calculatePath(Player player, float tickDelta) {
         // Clear paths
         for (Path path : paths) path.clear();
@@ -224,6 +225,7 @@ public class Trajectories extends Module {
     }
 
     @EventHandler
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onRender(Render3DEvent event) {
         float tickDelta = mc.level.tickRateManager().isFrozen() ? 1 : event.tickDelta;
 

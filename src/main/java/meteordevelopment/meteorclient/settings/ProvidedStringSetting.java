@@ -5,23 +5,25 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.widgets.input.WTextBox;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class ProvidedStringSetting extends StringSetting {
-    public final Supplier<String[]> supplier;
+    public final @Nullable Supplier<String[]> supplier;
 
-    public ProvidedStringSetting(String name, String description, String defaultValue, Consumer<String> onChanged, Consumer<Setting<String>> onModuleActivated, IVisible visible, Class<? extends WTextBox.Renderer> renderer, boolean wide, Supplier<String[]> supplier) {
+    public ProvidedStringSetting(String name, String description, String defaultValue, @Nullable Consumer<String> onChanged, @Nullable Consumer<Setting<String>> onModuleActivated, @Nullable IVisible visible, @Nullable Class<? extends WTextBox.Renderer> renderer, boolean wide, @Nullable Supplier<String[]> supplier) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible, "", renderer, null, wide);
 
         this.supplier = supplier;
     }
 
     public static class Builder extends SettingBuilder<Builder, String, ProvidedStringSetting> {
-        private Class<? extends WTextBox.Renderer> renderer;
-        private Supplier<String[]> supplier;
+        private @Nullable Class<? extends WTextBox.Renderer> renderer;
+        private @Nullable Supplier<String[]> supplier;
         private boolean wide;
 
         public Builder() {

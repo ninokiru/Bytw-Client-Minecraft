@@ -49,6 +49,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
     // Player model rendering in main menu
 
     @ModifyExpressionValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getTeam()Lnet/minecraft/world/scores/PlayerTeam;"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private PlayerTeam hasLabelClientPlayerEntityGetScoreboardTeamProxy(PlayerTeam team) {
         return (mc.player == null) ? null : team;
     }
@@ -66,6 +67,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
     // Chams - player color
 
     @WrapWithCondition(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
+    @SuppressWarnings("ReferenceEquality") // Identity comparison against mc.player is intentional
     private <TState> boolean render$render(SubmitNodeCollector instance, Model<? super TState> model, TState state, PoseStack poseStack, RenderType renderType, int lightCoords, int overlayCoords, int tintedColor, UvMapping uvMapping, int outlineColor) {
         if (!chams.isActive() || !chams.players.get() || !(((IEntityRenderState) state).meteor$getEntity() instanceof Player player))
             return true;
@@ -78,6 +80,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
     // Chams - Player texture
 
     @ModifyReturnValue(method = "getRenderType", at = @At("RETURN"))
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private RenderType getRenderPlayer(RenderType original, S state, boolean isBodyVisible, boolean forceTransparent, boolean appearGlowing) {
         if (!chams.isActive() || !(((IEntityRenderState) state).meteor$getEntity() instanceof Player player))
             return original;

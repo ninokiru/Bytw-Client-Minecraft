@@ -112,6 +112,7 @@ public class ChamsShader extends EntityShader {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public boolean shouldDraw(Entity entity) {
         if (!shouldDraw()) return false;
         return chams.entities.get().contains(entity.getType()) && (entity != mc.player || !chams.ignoreSelfDepth.get());

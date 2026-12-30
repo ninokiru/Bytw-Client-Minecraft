@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.systems.accounts;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.util.UndashedUuid;
 import meteordevelopment.meteorclient.utils.misc.ISerializable;
 import meteordevelopment.meteorclient.utils.misc.NbtException;
@@ -18,6 +20,7 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 public class AccountCache implements ISerializable<AccountCache> {
     public String username = "";
     public String uuid = "";
+    @SuppressWarnings("NullAway") // Loaded lazily by loadHead()
     private PlayerHeadTexture headTexture;
     private volatile boolean loadingHead;
 
@@ -29,7 +32,7 @@ public class AccountCache implements ISerializable<AccountCache> {
         loadHead(null);
     }
 
-    public void loadHead(Runnable callback) {
+    public void loadHead(@Nullable Runnable callback) {
         if (headTexture != null || uuid == null || uuid.isBlank()) {
             if (callback != null) mc.execute(callback);
             return;

@@ -7,6 +7,7 @@ package meteordevelopment.meteorclient.events.packets;
 
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 
+@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class InventoryEvent {
     private static final InventoryEvent INSTANCE = new InventoryEvent();
 

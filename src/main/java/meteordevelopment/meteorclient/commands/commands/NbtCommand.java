@@ -56,7 +56,7 @@ public class NbtCommand extends Command {
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("add").then(argument("component", ComponentMapArgumentType.componentMap(REGISTRY_ACCESS)).executes(ctx -> {
-            ItemStack stack = mc.player.getInventory().getSelectedItem();
+            ItemStack stack = player().getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
                 DataComponentMap itemComponents = stack.getComponents();
@@ -77,7 +77,7 @@ public class NbtCommand extends Command {
         })));
 
         builder.then(literal("set").then(argument("component", ComponentMapArgumentType.componentMap(REGISTRY_ACCESS)).executes(ctx -> {
-            ItemStack stack = mc.player.getInventory().getSelectedItem();
+            ItemStack stack = player().getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
                 DataComponentMap components = ComponentMapArgumentType.getComponentMap(ctx, "component");
@@ -111,7 +111,7 @@ public class NbtCommand extends Command {
         })));
 
         builder.then(literal("remove").then(argument("component", ResourceArgument.resource(Registries.DATA_COMPONENT_TYPE)).executes(ctx -> {
-            ItemStack stack = mc.player.getInventory().getSelectedItem();
+            ItemStack stack = player().getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
                 DataComponentType<?> componentType = ResourceArgument.getResource(ctx, "component", Registries.DATA_COMPONENT_TYPE).value();
@@ -124,15 +124,13 @@ public class NbtCommand extends Command {
 
             return SINGLE_SUCCESS;
         }).suggests((_, suggestionsBuilder) -> {
-            ItemStack stack = mc.player.getInventory().getSelectedItem();
+            ItemStack stack = player().getInventory().getSelectedItem();
             if (stack != ItemStack.EMPTY) {
                 DataComponentMap components = stack.getComponents();
                 String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
-                SuggestionContext.filterResources(components.keySet().stream().map(BuiltInRegistries.DATA_COMPONENT_TYPE::wrapAsHolder).toList(), remaining, entry -> {
-                    if (entry.unwrapKey().isPresent()) return entry.unwrapKey().get().identifier();
-                    return null;
-                }, entry -> {
+                SuggestionContext.filterResources(components.keySet().stream().map(BuiltInRegistries.DATA_COMPONENT_TYPE::wrapAsHolder).filter(e -> e.unwrapKey().isPresent()).toList(), remaining, entry ->
+                    entry.unwrapKey().get().identifier(), entry -> {
                     DataComponentType<?> dataComponentType = entry.value();
                     if (dataComponentType.codec() != null) {
                         if (entry.unwrapKey().isPresent()) {
@@ -146,7 +144,7 @@ public class NbtCommand extends Command {
         })));
 
         builder.then(literal("get").executes(_ -> {
-            DataAccessor dataCommandObject = new EntityDataAccessor(mc.player);
+            DataAccessor dataCommandObject = new EntityDataAccessor(player());
             NbtPathArgument.NbtPath handPath = NbtPathArgument.NbtPath.of("SelectedItem");
 
             MutableComponent text = Component.empty().append(copyButton);
@@ -166,7 +164,7 @@ public class NbtCommand extends Command {
         }));
 
         builder.then(literal("copy").executes(_ -> {
-            DataAccessor dataCommandObject = new EntityDataAccessor(mc.player);
+            DataAccessor dataCommandObject = new EntityDataAccessor(player());
             NbtPathArgument.NbtPath handPath = NbtPathArgument.NbtPath.of("SelectedItem");
 
             MutableComponent text = Component.empty().append(copyButton);
@@ -191,7 +189,7 @@ public class NbtCommand extends Command {
         }));
 
         builder.then(literal("count").then(argument("count", IntegerArgument.integer(-127, 127)).executes(context -> {
-            ItemStack stack = mc.player.getInventory().getSelectedItem();
+            ItemStack stack = player().getInventory().getSelectedItem();
 
             if (validBasic(stack)) {
                 int count = IntegerArgument.getInteger(context, "count");
@@ -205,11 +203,11 @@ public class NbtCommand extends Command {
     }
 
     private void setStack(ItemStack stack) {
-        mc.player.connection.send(new ServerboundSetCreativeModeSlotPacket(36 + mc.player.getInventory().getSelectedSlot(), stack));
+        player().connection.send(new ServerboundSetCreativeModeSlotPacket(36 + player().getInventory().getSelectedSlot(), stack));
     }
 
     private boolean validBasic(ItemStack stack) {
-        if (!mc.player.getAbilities().instabuild) {
+        if (!player().getAbilities().instabuild) {
             error("Creative mode only.");
             return false;
         }

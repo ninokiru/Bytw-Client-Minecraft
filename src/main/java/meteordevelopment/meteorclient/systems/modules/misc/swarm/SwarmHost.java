@@ -22,7 +22,7 @@ public class SwarmHost extends Thread {
         } catch (IOException e) {
             socket = null;
             ChatUtils.errorPrefix("Swarm", "Couldn't start a server on port %s.", port);
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
         }
 
         if (socket != null) start();
@@ -40,7 +40,7 @@ public class SwarmHost extends Thread {
                 if (isInterrupted()) break; // Socket closed while disconnecting, expected
 
                 MeteorClient.mc.execute(() -> ChatUtils.errorPrefix("Swarm", "Error making a connection to worker."));
-                e.printStackTrace();
+                MeteorClient.LOG.error("Swarm error", e);
             }
         }
     }
@@ -66,7 +66,7 @@ public class SwarmHost extends Thread {
         try {
             socket.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            MeteorClient.LOG.error("Swarm error", e);
         }
 
         MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Server closed on port %s.", socket.getLocalPort()));

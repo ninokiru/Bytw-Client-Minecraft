@@ -116,6 +116,7 @@ public class Quiver extends Module {
     }
 
     @Override
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onActivate() {
         wasMainhand = true;
         wasHotbar = false;
@@ -257,6 +258,7 @@ public class Quiver extends Module {
         return false;
     }
 
+    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isSurrounded(Player target) {
         for (Direction dir : Direction.values()) {
             if (dir == Direction.UP || dir == Direction.DOWN) continue;

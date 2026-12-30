@@ -15,9 +15,11 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
@@ -44,7 +46,8 @@ public class PlayerArgumentType implements ArgumentType<Player> {
         String argument = reader.readString();
         Player playerEntity = null;
 
-        for (Player p : mc.level.players()) {
+        Level level = Objects.requireNonNull(mc.level, "A level must be loaded to parse a player argument");
+        for (Player p : level.players()) {
             if (p.getName().getString().equalsIgnoreCase(argument)) {
                 playerEntity = p;
                 break;
@@ -57,7 +60,8 @@ public class PlayerArgumentType implements ArgumentType<Player> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SuggestionContext.suggest(mc.level.players().stream().map(abstractClientPlayerEntity -> abstractClientPlayerEntity.getName().getString()), builder);
+        Level level = Objects.requireNonNull(mc.level, "A level must be loaded to suggest players");
+        return SuggestionContext.suggest(level.players().stream().map(abstractClientPlayerEntity -> abstractClientPlayerEntity.getName().getString()), builder);
     }
 
     @Override

@@ -5,12 +5,14 @@
 
 package meteordevelopment.meteorclient.gui.widgets;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.widgets.pressable.WPressable;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 import net.minecraft.client.input.MouseButtonEvent;
 
 public abstract class WLabel extends WPressable {
-    public Color color;
+    public Color color = new Color(255, 255, 255);
 
     protected String text;
     protected boolean title;

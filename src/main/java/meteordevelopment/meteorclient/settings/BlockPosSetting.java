@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.settings;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 
@@ -12,12 +14,12 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class BlockPosSetting extends Setting<BlockPos> {
-    public BlockPosSetting(String name, String description, BlockPos defaultValue, Consumer<BlockPos> onChanged, Consumer<Setting<BlockPos>> onModuleActivated, IVisible visible) {
+    public BlockPosSetting(String name, String description, BlockPos defaultValue, @Nullable Consumer<BlockPos> onChanged, @Nullable Consumer<Setting<BlockPos>> onModuleActivated, @Nullable IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 
     @Override
-    protected BlockPos parseImpl(String str) {
+    protected @Nullable BlockPos parseImpl(String str) {
         List<String> values = List.of(str.split(","));
         if (values.size() != 3) return null;
 

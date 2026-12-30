@@ -5,6 +5,8 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
+import org.jspecify.annotations.Nullable;
+
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.WRoot;
@@ -18,7 +20,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import static meteordevelopment.meteorclient.utils.Utils.getWindowHeight;
 
 public abstract class WDropdown<T> extends WPressable {
-    public Runnable action;
+    public @Nullable Runnable action;
 
     protected T[] values;
     protected T value;
@@ -29,6 +31,7 @@ public abstract class WDropdown<T> extends WPressable {
     protected boolean expanded;
     protected double animProgress;
 
+    @SuppressWarnings("NullAway") // value is assigned through set() and root on first expand
     public WDropdown(T[] values, T value) {
         this.values = values;
 
@@ -199,6 +202,7 @@ public abstract class WDropdown<T> extends WPressable {
     }
 
     protected abstract class WDropdownValue extends WPressable {
+        @SuppressWarnings("NullAway") // Assigned by the factory right after construction
         protected T value;
 
         @Override

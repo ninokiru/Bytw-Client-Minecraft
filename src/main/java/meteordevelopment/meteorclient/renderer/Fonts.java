@@ -24,7 +24,7 @@ import java.util.List;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public class Fonts {
-    public static final String[] BUILTIN_FONTS = {"JetBrains Mono", "Comfortaa", "Tw Cen MT", "Pixelation"};
+    public static final String[] BUILTIN_FONTS = {"Inter-Regular", "Inter-Bold", "JetBrains Mono", "Comfortaa", "Tw Cen MT", "Pixelation"};
 
     public static String DEFAULT_FONT_FAMILY;
     public static FontFace DEFAULT_FONT;
@@ -51,7 +51,14 @@ public class Fonts {
 
         MeteorClient.LOG.info("Found {} font families.", FONT_FAMILIES.size());
 
-        DEFAULT_FONT_FAMILY = FontUtils.getBuiltinFontInfo(BUILTIN_FONTS[1]).family();
+        // Inter ships with the mod and is the default UI font (same family as the
+        // system UI fonts LiquidBounce and Rise style their interfaces around).
+        FontFamily inter = getFamily("Inter");
+        if (inter != null && inter.hasType(FontInfo.Type.Regular)) {
+            DEFAULT_FONT_FAMILY = inter.getName();
+        } else {
+            DEFAULT_FONT_FAMILY = FontUtils.getBuiltinFontInfo(BUILTIN_FONTS[2]).family();
+        }
         DEFAULT_FONT = getFamily(DEFAULT_FONT_FAMILY).get(FontInfo.Type.Regular);
 
         Config config = Config.get();

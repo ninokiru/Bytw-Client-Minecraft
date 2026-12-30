@@ -48,15 +48,15 @@ public class Config extends System<Config> {
     public final Setting<FontFace> font = sgVisual.add(new FontFaceSetting.Builder()
         .name("font")
         .description("Custom font to use.")
-        .defaultValue(pixelationFont())
+        .defaultValue(interFont())
         .visible(customFont::get)
         .onChanged(Fonts::load)
         .build()
     );
 
-    private static FontFace pixelationFont() {
-        FontInfo info = FontUtils.getBuiltinFontInfo("Pixelation");
-        return info != null ? new BuiltinFontFace(info, "Pixelation") : Fonts.DEFAULT_FONT;
+    private static FontFace interFont() {
+        FontInfo info = FontUtils.getBuiltinFontInfo("Inter-Regular");
+        return info != null ? new BuiltinFontFace(info, "Inter-Regular") : Fonts.DEFAULT_FONT;
     }
 
     public final Setting<Double> rainbowSpeed = sgVisual.add(new DoubleSetting.Builder()
@@ -239,6 +239,10 @@ public class Config extends System<Config> {
     public Config fromTag(CompoundTag tag) {
         if (tag.contains("settings")) settings.fromTag(tag.getCompoundOrEmpty("settings"));
         if (tag.contains("dontShowAgainPrompts")) dontShowAgainPrompts = listFromTag(tag, "dontShowAgainPrompts");
+
+        // One-time migration: old configs default to the bundled Pixelation font;
+        // move anything still on it to Inter so existing installs get the new look.
+        if (font.get().info.family().equals("Pixelation")) font.set(interFont());
 
         return this;
     }

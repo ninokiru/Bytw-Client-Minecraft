@@ -125,7 +125,9 @@ impl Logger {
 }
 
 pub fn timestamp() -> String {
-    chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f").to_string()
+    chrono::Local::now()
+        .format("%Y-%m-%d %H:%M:%S%.3f")
+        .to_string()
 }
 
 struct Decoded {
@@ -137,7 +139,10 @@ struct Decoded {
 fn decode_payload(payload: &[u8], compression: bool) -> Result<Decoded> {
     if !compression {
         let (id, n) = read_varint(payload, 0).context("packet id varint")?;
-        return Ok(Decoded { id, body: payload[n..].to_vec() });
+        return Ok(Decoded {
+            id,
+            body: payload[n..].to_vec(),
+        });
     }
 
     let (data_size, n) = read_varint(payload, 0).context("data size varint")?;
@@ -156,7 +161,10 @@ fn decode_payload(payload: &[u8], compression: bool) -> Result<Decoded> {
     };
 
     let (id, id_len) = read_varint(&full, 0).context("packet id varint (inflated)")?;
-    Ok(Decoded { id, body: full[id_len..].to_vec() })
+    Ok(Decoded {
+        id,
+        body: full[id_len..].to_vec(),
+    })
 }
 
 /// Reads one full frame (length varint + payload) from the stream.
@@ -172,7 +180,9 @@ where
         bail!("frame length {} over cap", len);
     }
     let mut payload = vec![0u8; len];
-    r.read_exact(&mut payload).await.context("frame body read")?;
+    r.read_exact(&mut payload)
+        .await
+        .context("frame body read")?;
     Ok(Some(payload))
 }
 
@@ -183,6 +193,9 @@ enum Step {
 }
 
 /// One direction of the relay. Reads frames, peeks for logging, writes original bytes.
+// Nine parameters mirror the pump's real wiring; grouping them into a context
+// struct adds indirection without cutting a dependency edge.
+#[allow(clippy::too_many_arguments)]
 pub async fn pump(
     mut read: OwnedReadHalf,
     mut write: OwnedWriteHalf,
@@ -198,11 +211,19 @@ pub async fn pump(
         let payload = match read_frame(&mut read).await {
             Ok(Some(p)) => p,
             Ok(None) => {
-                logger.log(&format!("{} {} connection closed cleanly", timestamp(), dir.tag()));
+                logger.log(&format!(
+                    "{} {} connection closed cleanly",
+                    timestamp(),
+                    dir.tag()
+                ));
                 return Ok(());
             }
             Err(e) => {
-                logger.log(&format!("{} {} connection error: {e:#}", timestamp(), dir.tag()));
+                logger.log(&format!(
+                    "{} {} connection error: {e:#}",
+                    timestamp(),
+                    dir.tag()
+                ));
                 return Ok(());
             }
         };
@@ -241,11 +262,7 @@ pub async fn pump(
                             };
                             if let Some(ns) = next_state {
                                 s.state = Some(ns);
-                                logger.log(&format!(
-                                    "{} [STATE] -> {}",
-                                    timestamp(),
-                                    ns.tag()
-                                ));
+                                logger.log(&format!("{} [STATE] -> {}", timestamp(), ns.tag()));
                             }
                         }
                     }
@@ -280,15 +297,7 @@ pub async fn pump(
 
             // --- logging decision ---
             let name = names.name_for(state.key(dir), decoded.id);
-            let notable = match dir {
-                Dir::S2C
-                    if state == State::Login
-                        && (decoded.id == 0 || decoded.id == 1 || decoded.id == 2) =>
-                {
-                    true
-                }
-                _ => false,
-            };
+            let notable = matches!((dir, state, decoded.id), (Dir::S2C, State::Login, 0..=2));
             let watched = dir == Dir::S2C && state == State::Play && watch.contains(&decoded.id);
             let big = decoded.body.len() >= 4096;
 

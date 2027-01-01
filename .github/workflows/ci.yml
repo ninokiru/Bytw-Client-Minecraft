@@ -1,0 +1,77 @@
+name: CI Checks
+
+on:
+  push:
+    branches:
+      - main
+      - 'dev/**'
+    paths:
+      - '.github/workflows/**'
+      - 'kingmc-proxy/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'kingmc-proxy/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: actionlint
+        uses: reviewdog/action-actionlint@v1
+        with:
+          reporter: local
+          fail_on_error: true
+
+  rust:
+    name: kingmc-proxy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: kingmc-proxy
+
+      - name: Format check
+        run: cargo fmt --manifest-path kingmc-proxy/Cargo.toml --check
+
+      - name: Clippy
+        run: cargo clippy --manifest-path kingmc-proxy/Cargo.toml --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --manifest-path kingmc-proxy/Cargo.toml
+
+      - name: Release build
+        run: cargo build --manifest-path kingmc-proxy/Cargo.toml --release
+
+  wrapper-validation:
+    name: Gradle wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Gradle wrapper checksums
+        uses: gradle/actions/wrapper-validation@v4

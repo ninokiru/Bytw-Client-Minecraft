@@ -83,13 +83,11 @@ public class MacroCommand extends Command {
         scheduledMacros.clear();
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean isScheduled(Macro macro) {
         return scheduleQueue.stream().anyMatch(element -> element.macro == macro) ||
             scheduledMacros.stream().anyMatch(element -> element.macro == macro);
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public void clear(Macro macro) {
         scheduleQueue.removeIf(scheduledMacro -> scheduledMacro.macro == macro);
         scheduledMacros.removeIf(scheduledMacro -> scheduledMacro.macro == macro);

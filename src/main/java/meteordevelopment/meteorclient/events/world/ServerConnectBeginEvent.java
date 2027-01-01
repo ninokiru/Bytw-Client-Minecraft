@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.world;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.ServerData;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ServerConnectBeginEvent {
     private static final ServerConnectBeginEvent INSTANCE = new ServerConnectBeginEvent();
     public ServerAddress address;

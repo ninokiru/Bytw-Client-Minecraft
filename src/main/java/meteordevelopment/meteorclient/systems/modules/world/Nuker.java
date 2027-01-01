@@ -20,6 +20,7 @@ import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.meteorclient.utils.misc.ListMode;
 import meteordevelopment.meteorclient.utils.misc.Names;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
+import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.meteorclient.utils.player.PlayerUtils;
 import meteordevelopment.meteorclient.utils.player.Rotations;
 import meteordevelopment.meteorclient.utils.player.SwingMode;
@@ -35,6 +36,10 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -43,12 +48,14 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 public class Nuker extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgWhitelist = settings.createGroup("Whitelist");
     private final SettingGroup sgRender = settings.createGroup("Render");
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
 
     // General
 
@@ -181,10 +188,75 @@ public class Nuker extends Module {
         .build()
     );
 
+    private final Setting<Boolean> autoTool = sgGeneral.add(new BoolSetting.Builder()
+        .name("auto-tool")
+        .description("Automatically switches to the best tool for the block.")
+        .defaultValue(false)
+        .build()
+    );
+
     private final Setting<Boolean> rotate = sgGeneral.add(new BoolSetting.Builder()
         .name("rotate")
         .description("Rotates server-side to the block being mined.")
         .defaultValue(true)
+        .build()
+    );
+
+    // Humanizer
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds human-like variations to avoid anti-cheat detection.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Double> yawJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("yaw-jitter")
+        .description("Random yaw variation in degrees.")
+        .defaultValue(0.5)
+        .min(0)
+        .sliderMax(5)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> pitchJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("pitch-jitter")
+        .description("Random pitch variation in degrees.")
+        .defaultValue(0.3)
+        .min(0)
+        .sliderMax(3)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> speedVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("speed-variance")
+        .description("Random speed variation percentage.")
+        .defaultValue(0.05)
+        .min(0)
+        .sliderMax(0.3)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Integer> breakDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("break-delay")
+        .description("Random delay in ticks between breaking blocks (0 = use delay setting).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(10)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation for a more natural look (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
         .build()
     );
 
@@ -295,6 +367,11 @@ public class Nuker extends Module {
     private int timer;
     private int noBlockTimer;
 
+    // Humanizer fields
+    private final Random random = new Random();
+    private int humanizerDelayCounter = 0;
+    private int humanizerBreakDelay = 0;
+
     private final BlockPos.MutableBlockPos pos1 = new BlockPos.MutableBlockPos(); // Rendering for cubes
     private final BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
     int maxh = 0;
@@ -340,6 +417,18 @@ public class Nuker extends Module {
 
     @EventHandler
     private void onTickPre(TickEvent.Pre event) {
+        // Humanizer delay counter
+        if (humanizerDelayCounter > 0) {
+            humanizerDelayCounter--;
+            return;
+        }
+
+        // Humanizer break delay
+        if (humanizerBreakDelay > 0) {
+            humanizerBreakDelay--;
+            return;
+        }
+
         // Update timer
         if (timer > 0) {
             timer--;
@@ -370,36 +459,45 @@ public class Nuker extends Module {
             horizontalRange = r + 1;
             verticalRange = r;
         } else {
-            // Only change me if you want to mess with 3D rotations:
-            // I messed with it
-            Direction direction = mc.player.getDirection();
-            switch (direction) {
-                case Direction.SOUTH -> {
-                    pZ_ += 1;
-                    pX_ += 1;
-                    pos1.set(pX_ - (range_right.get() + 1), Math.ceil(pY) - range_down.get(), pZ_ - (range_back.get() + 1)); // down
-                    pos2.set(pX_ + range_left.get(), Math.ceil(pY + range_up.get() + 1), pZ_ + range_forward.get()); // up
-                }
-                case Direction.WEST -> {
-                    pos1.set(pX_ - range_forward.get(), Math.ceil(pY) - range_down.get(), pZ_ - range_right.get()); // down
-                    pos2.set(pX_ + range_back.get() + 1, Math.ceil(pY + range_up.get() + 1), pZ_ + range_left.get() + 1); // up
-                }
-                case Direction.NORTH -> {
-                    pX_ += 1;
-                    pZ_ += 1;
-                    pos1.set(pX_ - (range_left.get() + 1), Math.ceil(pY) - range_down.get(), pZ_ - (range_forward.get() + 1)); // down
-                    pos2.set(pX_ + range_right.get(), Math.ceil(pY + range_up.get() + 1), pZ_ + range_back.get()); // up
-                }
-                case Direction.EAST -> {
-                    pX_ += 1;
-                    pos1.set(pX_ - (range_back.get() + 1), Math.ceil(pY) - range_down.get(), pZ_ - range_left.get()); // down
-                    pos2.set(pX_ + range_forward.get(), Math.ceil(pY + range_up.get() + 1), pZ_ + range_right.get() + 1); // up
-                }
-            }
+            // Clean cube rotation using yaw-based math instead of Direction enum
+            float yaw = mc.player.getYRot();
+            float pitch = mc.player.getXRot();
+
+            // Calculate forward and right vectors from yaw
+            double cosYaw = Math.cos(Math.toRadians(yaw + 90));
+            double sinYaw = Math.sin(Math.toRadians(yaw + 90));
+
+            // Forward vector (what player is looking at)
+            double fx = cosYaw;
+            double fz = sinYaw;
+
+            // Right vector (perpendicular to forward)
+            double rx = -fz;
+            double rz = fx;
+
+            // Calculate bounds using vector math
+            double forward = range_forward.get();
+            double back = range_back.get();
+            double left = range_left.get();
+            double right = range_right.get();
+            double up = range_up.get();
+            double down = range_down.get();
+
+            // pos1 = min corner, pos2 = max corner
+            pos1.set(
+                (int) Math.floor(pX + fx * (-back - 1) + rx * (-left - 1)),
+                (int) Math.floor(pY - down),
+                (int) Math.floor(pZ + fz * (-back - 1) + rz * (-left - 1))
+            );
+            pos2.set(
+                (int) Math.ceil(pX + fx * (forward + 1) + rx * (right + 1)),
+                (int) Math.ceil(pY + up + 1),
+                (int) Math.ceil(pZ + fz * (forward + 1) + rz * (right + 1))
+            );
 
             // get largest horizontal
-            maxh = 1 + Math.max(Math.max(Math.max(range_back.get(), range_right.get()), range_forward.get()), range_left.get());
-            maxv = 1 + Math.max(range_up.get(), range_down.get());
+            maxh = 1 + (int) Math.ceil(Math.max(Math.max(forward, back), Math.max(left, right)));
+            maxv = 1 + (int) Math.ceil(Math.max(up, down));
 
             horizontalRange = (int) Math.ceil(range.get() + 1);
             verticalRange = (int) Math.ceil(range.get());
@@ -481,6 +579,14 @@ public class Nuker extends Module {
                 if (timer > 0) return;
             }
 
+            // Humanizer: random delay between blocks
+            if (humanize.get() && humanizerBreakDelay == 0) {
+                if (breakDelay.get() > 0) {
+                    humanizerBreakDelay = random.nextInt(breakDelay.get() + 1);
+                    if (humanizerBreakDelay > 0) return;
+                }
+            }
+
             // Break
             int count = 0;
 
@@ -489,9 +595,32 @@ public class Nuker extends Module {
 
                 boolean canInstaMine = BlockUtils.canInstaBreak(block);
 
-                if (rotate.get())
-                    Rotations.rotate(Rotations.getYaw(block), Rotations.getPitch(block), () -> breakBlock(block));
-                else breakBlock(block);
+                // Humanizer: rotation variance
+                boolean shouldRotate = rotate.get();
+                if (humanize.get() && rotateVariance.get() > 0) {
+                    if (random.nextDouble() < rotateVariance.get()) {
+                        shouldRotate = false;
+                    }
+                }
+
+                if (shouldRotate) {
+                    // Humanizer: yaw/pitch jitter
+                    double yaw = Rotations.getYaw(block);
+                    double pitch = Rotations.getPitch(block);
+                    
+                    if (humanize.get()) {
+                        if (yawJitter.get() > 0) {
+                            yaw += (random.nextDouble() - 0.5) * yawJitter.get() * 2;
+                        }
+                        if (pitchJitter.get() > 0) {
+                            pitch += (random.nextDouble() - 0.5) * pitchJitter.get() * 2;
+                        }
+                    }
+                    
+                    Rotations.rotate(yaw, pitch, () -> breakBlock(block));
+                } else {
+                    breakBlock(block);
+                }
 
                 if (enableRenderBreaking.get())
                     RenderUtils.renderTickingBlock(block, sideColor.get(), lineColor.get(), shapeModeBreak.get(), 0, 8, true, false);
@@ -504,12 +633,31 @@ public class Nuker extends Module {
 
             firstBlock = false;
 
+            // Humanizer: speed variance for next delay
+            if (humanize.get() && speedVariance.get() > 0) {
+                double variance = speedVariance.get();
+                double baseDelay = delay.get();
+                if (baseDelay > 0) {
+                    double variedDelay = baseDelay * (1.0 + (random.nextDouble() - 0.5) * 2 * variance);
+                    humanizerDelayCounter = (int) Math.ceil(variedDelay);
+                }
+            }
+
             // Clear current block positions
             blocks.clear();
         });
     }
 
     private void breakBlock(BlockPos blockPos) {
+        // Auto-tool: switch to best tool for the block
+        if (autoTool.get() && !interact.get()) {
+            BlockState state = mc.level.getBlockState(blockPos);
+            int bestSlot = findBestToolSlot(state);
+            if (bestSlot != -1) {
+                InvUtils.swap(bestSlot, false);
+            }
+        }
+
         if (interact.get()) {
             // Interact mode
             BlockUtils.interact(new BlockHitResult(Vec3.atCenterOf(blockPos), BlockUtils.getDirection(blockPos), blockPos, true), InteractionHand.MAIN_HAND, swing.get());
@@ -525,6 +673,37 @@ public class Nuker extends Module {
             // Legit mine mode
             BlockUtils.breakBlock(blockPos, swing.get());
         }
+    }
+
+    private int findBestToolSlot(BlockState state) {
+        int bestSlot = -1;
+        double bestSpeed = 0;
+
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = mc.player.getInventory().getItem(i);
+            if (stack.isEmpty()) continue;
+
+            // Check if the item can break this block efficiently
+            if (stack.isCorrectToolForDrops(state)) {
+                // Simple speed calculation based on item registry name
+                double speed = 1.0;
+                String itemName = stack.getItem().toString().toLowerCase();
+                if (itemName.contains("pickaxe")) speed = 8.0;
+                else if (itemName.contains("axe")) speed = 6.0;
+                else if (itemName.contains("shovel")) speed = 5.5;
+                else if (itemName.contains("hoe")) speed = 3.0;
+                else if (itemName.contains("shears")) speed = 4.0;
+                else if (itemName.contains("sword")) speed = 2.0;
+                else if (itemName.contains("shovel")) speed = 5.5;
+                
+                if (speed > bestSpeed) {
+                    bestSpeed = speed;
+                    bestSlot = i;
+                }
+            }
+        }
+
+        return bestSlot;
     }
 
     private boolean isOutOfRange(BlockPos blockPos) {

@@ -91,7 +91,6 @@ public class AutoWasp extends Module {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onActivate() {
         if (target == null || target.isRemoved()) {
             target = (Player) TargetUtils.get(entity -> {

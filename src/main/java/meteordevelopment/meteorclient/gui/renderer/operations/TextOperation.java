@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.gui.renderer.operations;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderOperation;
 import meteordevelopment.meteorclient.renderer.text.TextRenderer;
 
-@SuppressWarnings("NullAway") // Pooled: fields are assigned via set() before rendering
 public class TextOperation extends GuiRenderOperation<TextOperation> {
     private String text;
     private TextRenderer renderer;

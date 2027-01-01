@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import meteordevelopment.meteorclient.utils.network.PacketUtils;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +23,7 @@ import java.util.function.Predicate;
 public class PacketListSetting extends Setting<Set<PacketType<? extends @NonNull Packet<?>>>> {
     public final Predicate<PacketType<? extends @NonNull Packet<?>>> filter;
 
-    public PacketListSetting(String name, String description, Set<PacketType<? extends @NonNull Packet<?>>> defaultValue, @Nullable Consumer<Set<PacketType<? extends @NonNull Packet<?>>>> onChanged, @Nullable Consumer<Setting<Set<PacketType<? extends @NonNull Packet<?>>>>> onModuleActivated, Predicate<PacketType<? extends @NonNull Packet<?>>> filter, @Nullable IVisible visible) {
+    public PacketListSetting(String name, String description, Set<PacketType<? extends @NonNull Packet<?>>> defaultValue, Consumer<Set<PacketType<? extends @NonNull Packet<?>>>> onChanged, Consumer<Setting<Set<PacketType<? extends @NonNull Packet<?>>>>> onModuleActivated, Predicate<PacketType<? extends @NonNull Packet<?>>> filter, IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.filter = filter;

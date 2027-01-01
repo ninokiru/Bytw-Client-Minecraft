@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
@@ -14,7 +12,7 @@ import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 public abstract class WindowScreen extends WidgetScreen {
     protected final WWindow window;
 
-    public WindowScreen(GuiTheme theme, @Nullable WWidget icon, String title) {
+    public WindowScreen(GuiTheme theme, WWidget icon, String title) {
         super(theme, title);
 
         window = super.add(theme.window(icon, title)).center().widget();

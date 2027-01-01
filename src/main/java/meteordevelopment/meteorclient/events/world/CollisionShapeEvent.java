@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class CollisionShapeEvent extends Cancellable {
     private static final CollisionShapeEvent INSTANCE = new CollisionShapeEvent();
 

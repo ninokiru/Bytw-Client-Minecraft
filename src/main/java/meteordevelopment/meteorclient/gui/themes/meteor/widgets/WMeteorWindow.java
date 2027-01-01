@@ -5,20 +5,18 @@
 
 package meteordevelopment.meteorclient.gui.themes.meteor.widgets;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 
 public class WMeteorWindow extends WWindow implements MeteorWidget {
-    public WMeteorWindow(@Nullable WWidget icon, String title) {
+    public WMeteorWindow(WWidget icon, String title) {
         super(icon, title);
     }
 
     @Override
-    protected WHeader header(@Nullable WWidget icon) {
+    protected WHeader header(WWidget icon) {
         return new WMeteorHeader(icon);
     }
 
@@ -30,7 +28,7 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
     }
 
     private class WMeteorHeader extends WHeader {
-        public WMeteorHeader(@Nullable WWidget icon) {
+        public WMeteorHeader(WWidget icon) {
             super(icon);
         }
 

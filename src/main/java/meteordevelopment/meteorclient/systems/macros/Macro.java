@@ -105,12 +105,8 @@ public class Macro implements ISerializable<Macro> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Macro macro)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
+        Macro macro = (Macro) o;
         return Objects.equals(macro.name.get(), this.name.get());
-    }
-
-    @Override
-    public int hashCode() {
-        return name.get().hashCode();
     }
 }

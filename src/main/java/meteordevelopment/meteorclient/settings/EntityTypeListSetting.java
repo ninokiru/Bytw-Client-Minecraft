@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import meteordevelopment.meteorclient.utils.entity.EntityUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,7 +27,7 @@ public class EntityTypeListSetting extends Setting<Set<EntityType<?>>> {
     private List<String> suggestions;
     private final static List<String> groups = List.of("animal", "wateranimal", "monster", "ambient", "misc");
 
-    public EntityTypeListSetting(String name, String description, Set<EntityType<?>> defaultValue, @Nullable Consumer<Set<EntityType<?>>> onChanged, @Nullable Consumer<Setting<Set<EntityType<?>>>> onModuleActivated, @Nullable IVisible visible, Predicate<EntityType<?>> filter) {
+    public EntityTypeListSetting(String name, String description, Set<EntityType<?>> defaultValue, Consumer<Set<EntityType<?>>> onChanged, Consumer<Setting<Set<EntityType<?>>>> onModuleActivated, IVisible visible, Predicate<EntityType<?>> filter) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.filter = filter;

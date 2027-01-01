@@ -72,7 +72,6 @@ public class Breadcrumbs extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         if (!mc.getConnection().hasClientLoaded()) return;
 

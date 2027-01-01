@@ -19,7 +19,6 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 @Mixin(FishingHook.class)
 public abstract class FishingHookMixin {
     @WrapOperation(method = "handleEntityEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/FishingHook;pullEntity(Lnet/minecraft/world/entity/Entity;)V"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void preventFishingRodPull(FishingHook instance, Entity entity, Operation<Void> original) {
         if (!instance.level().isClientSide() || entity != mc.player) original.call(instance, entity);
 

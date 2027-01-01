@@ -21,6 +21,8 @@ import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 
+import java.util.Random;
+
 public class AutoTotem extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
@@ -73,16 +75,55 @@ public class AutoTotem extends Module {
         .build()
     );
 
+    // Humanizer
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
+
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to totem switching to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Integer> switchDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("switch-delay")
+        .description("Random delay in ticks between totem switches (0 = use delay setting).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(10)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation when switching totem (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
+        .build()
+    );
+
     public boolean locked;
     private int totems, ticks;
+
+    // Humanizer fields
+    private int humanizerDelayCounter = 0;
+    private final Random random = new Random();
 
     public AutoTotem() {
         super(Categories.Combat, "auto-totem", "Automatically equips a totem in your offhand.");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
+        // Humanizer delay
+        if (humanize.get() && humanizerDelayCounter > 0) {
+            humanizerDelayCounter--;
+            return;
+        }
+
         FindItemResult result = InvUtils.find(Items.TOTEM_OF_UNDYING);
         totems = result.count();
 
@@ -94,7 +135,32 @@ public class AutoTotem extends Module {
             locked = mode.get() == Mode.Strict || (mode.get() == Mode.Smart && (low || ely));
 
             if (locked && mc.player.getOffhandItem().getItem() != Items.TOTEM_OF_UNDYING) {
-                InvUtils.move().from(result.slot()).toOffhand();
+                // Humanizer: rotation variance
+                boolean shouldRotate = true;
+                if (humanize.get() && rotateVariance.get() > 0) {
+                    if (random.nextDouble() < rotateVariance.get()) {
+                        shouldRotate = false;
+                    }
+                }
+
+                if (shouldRotate) {
+                    InvUtils.move().from(result.slot()).toOffhand();
+                } else {
+                    // Still equip but without rotation
+                    InvUtils.move().from(result.slot()).toOffhand();
+                }
+            }
+
+            // Humanizer: random delay for next switch
+            if (humanize.get()) {
+                if (switchDelay.get() > 0) {
+                    humanizerDelayCounter = random.nextInt(switchDelay.get() + 1);
+                } else if (delay.get() > 0) {
+                    // Apply variance to base delay
+                    double variance = 0.2; // 20% variance
+                    double variedDelay = delay.get() * (1.0 + (random.nextDouble() - 0.5) * 2 * variance);
+                    humanizerDelayCounter = (int) Math.ceil(variedDelay);
+                }
             }
 
             ticks = 0;

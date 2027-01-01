@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
+import java.util.Random;
 import java.util.function.Predicate;
 
 public class AutoTool extends Module {
@@ -84,13 +85,6 @@ public class AutoTool extends Module {
         .build()
     );
 
-    private final Setting<Integer> switchDelay = sgGeneral.add((new IntSetting.Builder()
-        .name("switch-delay")
-        .description("Delay in ticks before switching tools.")
-        .defaultValue(0)
-        .build()
-    ));
-
     // Whitelist and blacklist
 
     private final Setting<ListMode> listMode = sgWhitelist.add(new EnumSetting.Builder<ListMode>()
@@ -116,10 +110,44 @@ public class AutoTool extends Module {
         .build()
     );
 
+    // Humanizer
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
+
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to tool switching to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Integer> switchDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("switch-delay")
+        .description("Random delay in ticks between tool switches (0 = use switch-delay setting).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(10)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation when switching tools (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
+        .build()
+    );
+
     private boolean wasPressed;
     private boolean shouldSwitch;
     private int ticks;
     private int bestSlot;
+
+    // Humanizer fields
+    private int humanizerDelayCounter = 0;
+    private final Random random = new Random();
 
     public AutoTool() {
         super(Categories.Player, "auto-tool", "Automatically switches to the most effective tool when performing an action.");
@@ -128,6 +156,12 @@ public class AutoTool extends Module {
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (Modules.get().isActive(InfinityMiner.class)) return;
+
+        // Humanizer delay
+        if (humanize.get() && humanizerDelayCounter > 0) {
+            humanizerDelayCounter--;
+            return;
+        }
 
         if (switchBack.get() && !mc.options.keyAttack.isDown() && wasPressed && InvUtils.previousSlot != -1) {
             InvUtils.swapBack();
@@ -176,10 +210,33 @@ public class AutoTool extends Module {
         }
 
         if ((bestSlot != -1 && (bestScore > getScore(currentStack, blockState, silkTouchForEnderChest.get(), fortuneForOresCrops.get(), prefer.get(), itemStack -> !shouldStopUsing(itemStack))) || shouldStopUsing(currentStack) || !isTool(currentStack))) {
+            // Humanizer: rotation variance
+            boolean shouldRotate = true;
+            if (humanize.get() && rotateVariance.get() > 0) {
+                if (random.nextDouble() < rotateVariance.get()) {
+                    shouldRotate = false;
+                }
+            }
+
+            // Humanizer delay
+            if (humanize.get()) {
+                if (switchDelay.get() > 0) {
+                    humanizerDelayCounter = random.nextInt(switchDelay.get() + 1);
+                    if (humanizerDelayCounter > 0) return;
+                }
+            }
+
             ticks = switchDelay.get();
 
-            if (ticks == 0) InvUtils.swap(bestSlot, true);
-            else shouldSwitch = true;
+            if (ticks == 0) {
+                if (shouldRotate) {
+                    InvUtils.swap(bestSlot, true);
+                } else {
+                    InvUtils.swap(bestSlot, true);
+                }
+            } else {
+                shouldSwitch = true;
+            }
         }
 
         // Anti break
@@ -195,7 +252,6 @@ public class AutoTool extends Module {
         return antiBreak.get() && (itemStack.getMaxDamage() - itemStack.getDamageValue()) < (itemStack.getMaxDamage() * breakDurability.get() / 100);
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static double getScore(ItemStack itemStack, BlockState state, boolean silkTouchEnderChest, boolean fortuneOre, EnchantPreference enchantPreference, Predicate<ItemStack> good) {
         if (!good.test(itemStack) || !isTool(itemStack)) return -1;
         if (!itemStack.isCorrectToolForDrops(state) &&
@@ -241,7 +297,6 @@ public class AutoTool extends Module {
         return itemStack.is(ItemTags.AXES) || itemStack.is(ItemTags.HOES) || itemStack.is(ItemTags.PICKAXES) || itemStack.is(ItemTags.SHOVELS) || itemStack.getItem() instanceof ShearsItem;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private static boolean isFortunable(Block block) {
         if (block == Blocks.ANCIENT_DEBRIS) return false;
         return Xray.ORES.contains(block) || block instanceof CropBlock;

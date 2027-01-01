@@ -439,9 +439,7 @@ public class InventoryTweaks extends Module {
                 try {
                     Thread.sleep(sleep);
                 } catch (InterruptedException e) {
-                    // Restore the interrupt flag and stop moving slots
-                    Thread.currentThread().interrupt();
-                    return;
+                    MeteorClient.LOG.error("Error when sleeping the slot mover", e);
                 }
             }
 

@@ -57,13 +57,7 @@ public class TextSongDecoder extends SongDecoder {
                 continue;
             }
 
-            NoteBlockInstrument[] instruments = NoteBlockInstrument.values();
-            if (type < 0 || type >= instruments.length) {
-                notebot.warning("Unknown instrument %d at line %d", type, lineNumber);
-                continue;
-            }
-
-            Note note = new Note(instruments[type], val);
+            Note note = new Note(NoteBlockInstrument.values()[type], val);
             notesMap.put(key, note);
         }
         return new Song(notesMap, title, author);

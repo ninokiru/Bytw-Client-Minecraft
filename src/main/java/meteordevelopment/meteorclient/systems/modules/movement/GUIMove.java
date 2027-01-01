@@ -208,7 +208,6 @@ public class GUIMove extends Module {
         return mc == null || mc.gui == null || skip(mc.gui.screen());
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public boolean skip(Screen screen) {
         if (screen == null
             || !GuiKeyEvents.canUseKeys

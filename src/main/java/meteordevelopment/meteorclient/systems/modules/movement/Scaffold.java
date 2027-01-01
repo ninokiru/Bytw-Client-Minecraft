@@ -30,10 +30,12 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 public class Scaffold extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgRender = settings.createGroup("Render");
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
 
     private final Setting<List<Block>> blocks = sgGeneral.add(new BlockListSetting.Builder()
         .name("blocks")
@@ -98,6 +100,54 @@ public class Scaffold extends Module {
         .name("rotate")
         .description("Rotates towards the blocks being placed.")
         .defaultValue(true)
+        .build()
+    );
+
+    // Humanizer settings
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to placement to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Double> yawJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("yaw-jitter")
+        .description("Random yaw variation in degrees when rotating.")
+        .defaultValue(0.5)
+        .min(0)
+        .sliderMax(3)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> pitchJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("pitch-jitter")
+        .description("Random pitch variation in degrees when rotating.")
+        .defaultValue(0.3)
+        .min(0)
+        .sliderMax(2)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Integer> placeDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("place-delay")
+        .description("Random delay in ticks between placements (0 = every tick).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(5)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation for a more natural look (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
         .build()
     );
 
@@ -181,6 +231,8 @@ public class Scaffold extends Module {
     );
 
     private final BlockPos.MutableBlockPos bp = new BlockPos.MutableBlockPos();
+    private int placeDelayCounter = 0;
+    private final Random random = new Random();
 
     public Scaffold() {
         super(Categories.Movement, "scaffold", "Automatically places blocks under you.");
@@ -190,6 +242,13 @@ public class Scaffold extends Module {
     @EventHandler
     private void onTick(TickEvent.Pre event) {
         if (onlyOnClick.get() && !mc.options.keyUse.isDown()) return;
+
+        // Humanizer place delay
+        if (humanize.get() && placeDelay.get() > 0) {
+            placeDelayCounter++;
+            if (placeDelayCounter < placeDelay.get()) return;
+            placeDelayCounter = 0;
+        }
 
         Vec3 vec = mc.player.position().add(mc.player.getDeltaMovement()).add(0, -0.75, 0);
         if (airPlace.get()) {
@@ -311,7 +370,15 @@ public class Scaffold extends Module {
 
         if (item.getHand() == null && !autoSwitch.get()) return false;
 
-        if (BlockUtils.place(bp, item, rotate.get(), 50, renderSwing.get(), true)) {
+        // Humanizer: chance to skip rotation for more natural look
+        boolean shouldRotate = rotate.get();
+        if (humanize.get() && rotateVariance.get() > 0) {
+            if (random.nextDouble() < rotateVariance.get()) {
+                shouldRotate = false;
+            }
+        }
+
+        if (BlockUtils.place(bp, item, shouldRotate, 50, renderSwing.get(), true)) {
             // Render block if was placed
             if (render.get())
                 RenderUtils.renderTickingBlock(bp.immutable(), sideColor.get(), lineColor.get(), shapeMode.get(), 0, 8, true, false);

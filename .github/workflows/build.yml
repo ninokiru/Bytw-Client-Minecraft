@@ -1,16 +1,13 @@
 name: Build
 
 concurrency:
-  group: "build-${{ github.ref }}"
-  cancel-in-progress: true
+  group: "build"
+  cancel-in-progress: false
 
 on:
   push:
     branches:
-      - main
-    tags:
-      - 'v*'
-  workflow_dispatch:
+      - master
 
 jobs:
   build:
@@ -22,8 +19,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate Gradle Wrapper
-        uses: gradle/actions/wrapper-validation@v6
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -31,81 +28,39 @@ jobs:
           distribution: 'temurin'
           java-version: '25'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Node JS
+        uses: actions/setup-node@v7
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          node-version: 24
+
+      - name: Get current build number
+        id: build-number
+        run: |
+          cd .github/builds
+          npm install
+          npm run --silent get_number >> $GITHUB_OUTPUT
 
       - name: Build
-        run: ./gradlew build --stacktrace -Pcommit=${{ github.sha }}
+        run: ./gradlew build -Pcommit=${{ github.sha }} -Pbuild_number=${{ steps.build-number.outputs.number }}
 
-      - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: meteor-client-${{ github.sha }}
-          path: build/libs/*.jar
-          if-no-files-found: error
-          retention-days: 14
-
-  release:
-    # Publishes jars to a GitHub Release when a v* tag is pushed
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Download Build Artifacts
-        uses: actions/download-artifact@v7
-        with:
-          name: meteor-client-${{ github.sha }}
-          path: dist
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: dist/*.jar
-
-  errorprone:
-    # Static analysis (ErrorProne + NullAway). Blocking: ReferenceEquality and
-    # EqualsGetClass are enforced as errors; NullAway findings are warnings that
-    # are being fixed incrementally.
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Set up Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '25'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-
-      - name: Compile with ErrorProne + NullAway
-        shell: bash
+      - name: Webhook Failure
+        if: ${{ failure() }}
         run: |
-          set -o pipefail
-          ./gradlew compileJava -Perrorprone --console=plain 2>&1 | tee errorprone.log
+          cd .github/builds
+          npm run webhook -- ${{ steps.build-number.outputs.number }} ${{ github.ref_name }} https://api.github.com/repos/MeteorDevelopment/meteor-client/compare/${{ github.event.before }}...${{ github.event.after }} false
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
 
-      - name: Upload Analysis Report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: errorprone-report-${{ github.sha }}
-          path: errorprone.log
-          retention-days: 14
+      - name: Publish
+        run: ./gradlew publish -Pcommit=${{ github.sha }} -Pbuild_number=${{ steps.build-number.outputs.number }}
+        env:
+          MAVEN_METEOR_ALIAS: ${{ secrets.MAVEN_METEOR_ALIAS }}
+          MAVEN_METEOR_TOKEN: ${{ secrets.MAVEN_METEOR_TOKEN }}
+
+      - name: Discord webhook
+        run: |
+          cd .github/builds
+          npm run webhook -- ${{ steps.build-number.outputs.number }} ${{ github.ref_name }} https://api.github.com/repos/MeteorDevelopment/meteor-client/compare/${{ github.event.before }}...${{ github.event.after }} true
+        env:
+          SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

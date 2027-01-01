@@ -70,7 +70,6 @@ public class ESPBlock {
         };
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void assignGroup() {
         ESPGroup firstGroup = null;
 
@@ -121,7 +120,6 @@ public class ESPBlock {
         if (group == null) assignGroup();
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isNeighbour(Direction dir) {
         blockPos.set(x + dir.getStepX(), y + dir.getStepY(), z + dir.getStepZ());
         BlockState neighbourState = mc.level.getBlockState(blockPos);
@@ -164,7 +162,6 @@ public class ESPBlock {
         return false;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isNeighbourDiagonal(double x, double y, double z) {
         blockPos.set(this.x + x, this.y + y, this.z + z);
         return state.getBlock() == mc.level.getBlockState(blockPos).getBlock();

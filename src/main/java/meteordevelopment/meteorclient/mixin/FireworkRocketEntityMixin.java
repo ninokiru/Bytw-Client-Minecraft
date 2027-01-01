@@ -34,7 +34,6 @@ public abstract class FireworkRocketEntityMixin {
     private LivingEntity attachedToEntity;
 
     @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getLookAngle()Lnet/minecraft/world/phys/Vec3;"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private Vec3 fixRocketBoostDirection(Vec3 original) {
         if (attachedToEntity == mc.player && mc.player != null && Rotations.shouldCorrectMovement()) return Rotations.getServerDirection();
         return original;

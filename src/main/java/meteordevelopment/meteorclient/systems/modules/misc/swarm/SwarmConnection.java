@@ -5,73 +5,59 @@
 
 package meteordevelopment.meteorclient.systems.modules.misc.swarm;
 
-import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
 
 public class SwarmConnection extends Thread {
     public final Socket socket;
-    private final BlockingQueue<String> messagesToSend = new LinkedBlockingQueue<>();
+    public String messageToSend;
 
     public SwarmConnection(Socket socket) {
         this.socket = socket;
         start();
     }
 
-    public void sendMessage(String message) {
-        messagesToSend.offer(message);
-    }
-
     @Override
     public void run() {
-        MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "New worker connected on %s.", getIp(socket.getInetAddress().getHostAddress())));
+        ChatUtils.infoPrefix("Swarm", "New worker connected on %s.", getIp(socket.getInetAddress().getHostAddress()));
 
         try {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
 
-            try {
-                // take() blocks until a message is available, so this thread does not burn CPU
-                while (!isInterrupted()) {
-                    String message = messagesToSend.take();
-
+            while (!isInterrupted()) {
+                if (messageToSend != null) {
                     try {
-                        out.writeUTF(message);
+                        out.writeUTF(messageToSend);
                         out.flush();
                     } catch (Exception e) {
-                        MeteorClient.mc.execute(() -> ChatUtils.errorPrefix("Swarm", "Encountered error when sending command."));
-                        MeteorClient.LOG.error("Swarm error", e);
+                        ChatUtils.errorPrefix("Swarm", "Encountered error when sending command.");
+                        e.printStackTrace();
                     }
+
+                    messageToSend = null;
                 }
-            } catch (InterruptedException _) {
-                // Interrupted while waiting for messages, connection is closing
             }
 
-            try {
-                out.close();
-            } catch (IOException _) {
-                // Socket already closed on disconnect
-            }
+            out.close();
         } catch (IOException e) {
-            MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Error creating a connection with %s.", getIp(socket.getInetAddress().getHostAddress())));
-            MeteorClient.LOG.error("Swarm error", e);
+            ChatUtils.infoPrefix("Swarm", "Error creating a connection with %s on port %s.", getIp(socket.getInetAddress().getHostAddress()), socket.getPort());
+            e.printStackTrace();
         }
     }
 
     public void disconnect() {
-        interrupt();
-
         try {
             socket.close();
         } catch (IOException e) {
-            MeteorClient.LOG.error("Swarm error", e);
+            e.printStackTrace();
         }
 
-        MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Worker disconnected on ip: %s.", socket.getInetAddress().getHostAddress()));
+        ChatUtils.infoPrefix("Swarm", "Worker disconnected on ip: %s.", socket.getInetAddress().getHostAddress());
+
+        interrupt();
     }
 
     public String getConnection() {

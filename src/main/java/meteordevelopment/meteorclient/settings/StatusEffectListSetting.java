@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -21,7 +19,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class StatusEffectListSetting extends Setting<List<MobEffect>> {
-    public StatusEffectListSetting(String name, String description, List<MobEffect> defaultValue, @Nullable Consumer<List<MobEffect>> onChanged, @Nullable Consumer<Setting<List<MobEffect>>> onModuleActivated, @Nullable IVisible visible) {
+    public StatusEffectListSetting(String name, String description, List<MobEffect> defaultValue, Consumer<List<MobEffect>> onChanged, Consumer<Setting<List<MobEffect>>> onModuleActivated, IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 

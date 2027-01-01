@@ -142,7 +142,6 @@ public class InventoryHud extends HudElement {
         }
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private ItemStack getContainer() {
         if (isInEditor() || mc.player == null) return null;
 

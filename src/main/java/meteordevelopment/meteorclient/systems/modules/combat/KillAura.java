@@ -38,6 +38,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 public class KillAura extends Module {
@@ -115,6 +116,56 @@ public class KillAura extends Module {
         .name("pause-baritone")
         .description("Freezes Baritone temporarily until you are finished attacking the entity.")
         .defaultValue(true)
+        .build()
+    );
+
+    // Humanizer
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
+
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to attacks to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Double> yawJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("yaw-jitter")
+        .description("Random yaw variation in degrees when rotating.")
+        .defaultValue(0.5)
+        .min(0)
+        .sliderMax(3)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> pitchJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("pitch-jitter")
+        .description("Random pitch variation in degrees when rotating.")
+        .defaultValue(0.3)
+        .min(0)
+        .sliderMax(2)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Integer> attackDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("attack-delay")
+        .description("Random delay in ticks between attacks (0 = every tick).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(5)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation for a more natural look (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
         .build()
     );
 
@@ -261,6 +312,10 @@ public class KillAura extends Module {
     public boolean attacking, swapped;
     public static int previousSlot;
 
+    // Humanizer fields
+    private int attackDelayCounter = 0;
+    private final Random random = new Random();
+
     public KillAura() {
         super(Categories.Combat, "kill-aura", "Attacks specified entities around you.");
     }
@@ -269,6 +324,7 @@ public class KillAura extends Module {
     public void onActivate() {
         previousSlot = -1;
         swapped = false;
+        attackDelayCounter = 0;
     }
 
     @Override
@@ -319,6 +375,13 @@ public class KillAura extends Module {
             return;
         }
 
+        // Humanizer attack delay
+        if (humanize.get() && attackDelay.get() > 0) {
+            attackDelayCounter++;
+            if (attackDelayCounter < attackDelay.get()) return;
+            attackDelayCounter = 0;
+        }
+
         Entity primary = targets.getFirst();
 
         if (autoSwitch.get()) {
@@ -354,7 +417,32 @@ public class KillAura extends Module {
         }
 
         if (rotation.get() == RotationMode.Always) {
-            Rotations.rotate(Rotations.getYaw(primary), Rotations.getPitch(primary), 30, this::attackTargets);
+            double yaw = Rotations.getYaw(primary);
+            double pitch = Rotations.getPitch(primary);
+            
+            // Humanizer rotation variance
+            boolean shouldRotate = true;
+            if (humanize.get() && rotateVariance.get() > 0) {
+                if (random.nextDouble() < rotateVariance.get()) {
+                    shouldRotate = false;
+                }
+            }
+            
+            // Humanizer yaw/pitch jitter
+            if (humanize.get()) {
+                if (yawJitter.get() > 0) {
+                    yaw += (random.nextDouble() - 0.5) * yawJitter.get() * 2;
+                }
+                if (pitchJitter.get() > 0) {
+                    pitch += (random.nextDouble() - 0.5) * pitchJitter.get() * 2;
+                }
+            }
+            
+            if (shouldRotate) {
+                Rotations.rotate(yaw, pitch, 30, this::attackTargets);
+            } else {
+                attackTargets();
+            }
         } else {
             attackTargets();
         }

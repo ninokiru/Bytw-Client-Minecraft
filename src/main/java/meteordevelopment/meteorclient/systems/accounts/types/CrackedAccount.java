@@ -36,9 +36,4 @@ public class CrackedAccount extends Account<CrackedAccount> {
         if (!(o instanceof CrackedAccount account)) return false;
         return account.getUsername().equals(this.getUsername());
     }
-
-    @Override
-    public int hashCode() {
-        return getUsername().hashCode();
-    }
 }

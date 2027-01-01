@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.commands;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import meteordevelopment.meteorclient.MeteorClient;
@@ -25,7 +23,6 @@ import java.util.Comparator;
 import java.util.List;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
-import java.util.Objects;
 
 public class Commands {
     public static final List<Command> COMMANDS = new ArrayList<>();
@@ -85,10 +82,10 @@ public class Commands {
     }
 
     public static void dispatch(String message) throws CommandSyntaxException {
-        DISPATCHER.execute(SUGGESTION_BOX.parse(message, Objects.requireNonNull(mc.getConnection(), "A connection must exist").getSuggestionsProvider()).parseResults());
+        DISPATCHER.execute(SUGGESTION_BOX.parse(message, mc.getConnection().getSuggestionsProvider()).parseResults());
     }
 
-    public static @Nullable Command get(String name) {
+    public static Command get(String name) {
         for (Command command : COMMANDS) {
             if (command.getName().equals(name)) {
                 return command;
@@ -116,7 +113,7 @@ public class Commands {
      */
     @EventHandler
     private static void onJoin(GameJoinedEvent event) {
-        ClientPacketListener networkHandler = Objects.requireNonNull(mc.getConnection(), "A connection must exist");
+        ClientPacketListener networkHandler = mc.getConnection();
         Command.REGISTRY_ACCESS = networkHandler.registryAccess();
 
         DISPATCHER = new CommandDispatcher<>();

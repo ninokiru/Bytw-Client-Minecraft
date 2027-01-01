@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.InteractionHand;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class HeldItemRendererEvent {
     private static final HeldItemRendererEvent INSTANCE = new HeldItemRendererEvent();
 

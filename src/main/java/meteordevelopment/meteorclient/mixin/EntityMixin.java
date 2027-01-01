@@ -60,7 +60,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @Inject(method = "isInWater", at = @At("HEAD"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onIsInWater(CallbackInfoReturnable<Boolean> cir) {
         if (meteor$inWater) cir.setReturnValue(true);
 
@@ -72,7 +71,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @Inject(method = "isInLava", at = @At("HEAD"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onIsInLava(CallbackInfoReturnable<Boolean> cir) {
         if ((Object) this != mc.player) return;
 
@@ -82,7 +80,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @Inject(method = {"onAboveBubbleColumn", "onInsideBubbleColumn"}, at = @At("HEAD"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onBubbleColumn(CallbackInfo ci) {
         if ((Object) this != mc.player) return;
 
@@ -94,7 +91,6 @@ public abstract class EntityMixin implements IEntity {
 
     // targeting isSprinting() because it appears in both branches and is simpler than targeting the in fluid calls individually
     @ModifyExpressionValue(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isSprinting()Z"))
-    @SuppressWarnings("ReferenceEquality") // Identity comparison against mc.player is intentional
     private boolean updateSwimming$sprinting(boolean submerged) {
         if ((Object) this != mc.player) return submerged;
 
@@ -104,7 +100,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @ModifyArgs(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;push(DDD)V"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onPushAwayFrom(Args args, Entity entity) {
         Velocity velocity = Modules.get().get(Velocity.class);
 
@@ -122,7 +117,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @ModifyReturnValue(method = "getBlockJumpFactor", at = @At("RETURN"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private float onGetBlockJumpFactor(float original) {
         if ((Object) this == mc.player) {
             JumpVelocityMultiplierEvent event = MeteorClient.EVENT_BUS.post(JumpVelocityMultiplierEvent.get());
@@ -133,7 +127,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @Inject(method = "move", at = @At("HEAD"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onMove(MoverType moverType, Vec3 delta, CallbackInfo ci) {
         if ((Object) this == mc.player) {
             MeteorClient.EVENT_BUS.post(PlayerMoveEvent.get(moverType, delta));
@@ -143,14 +136,12 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @ModifyExpressionValue(method = "moveRelative", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getYRot()F"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private float fixMovementYaw(float original) {
         if ((Object) this == mc.player && Rotations.shouldCorrectMovement()) return Rotations.serverYaw;
         return original;
     }
 
     @ModifyExpressionValue(method = "getBlockSpeedFactor", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getBlock()Lnet/minecraft/world/level/block/Block;"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private Block modifyBlockSpeedFactor(Block original) {
         if ((Object) this != mc.player) return original;
 
@@ -185,7 +176,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @Inject(method = "getPose", at = @At("HEAD"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void getPoseHook(CallbackInfoReturnable<Pose> cir) {
         if ((Object) this != mc.player) return;
 
@@ -195,7 +185,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @ModifyReturnValue(method = "getPose", at = @At("RETURN"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private Pose modifyGetPose(Pose original) {
         if ((Object) this != mc.player) return original;
 
@@ -210,7 +199,6 @@ public abstract class EntityMixin implements IEntity {
     }
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void updateTurn(double xo, double yo, CallbackInfo ci) {
         if ((Object) this != mc.player) return;
 

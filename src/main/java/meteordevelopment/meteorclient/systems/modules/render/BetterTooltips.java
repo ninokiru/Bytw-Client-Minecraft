@@ -245,7 +245,6 @@ public class BetterTooltips extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void appendTooltip(ItemStackTooltipEvent event) {
         // Hide hidden (empty) tooltips unless the tooltip hide flag setting is true.
         if (!tooltip.get() && event.list().isEmpty()) {
@@ -320,7 +319,6 @@ public class BetterTooltips extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void getTooltipData(TooltipDataEvent event) {
         // Container preview
         if (previewShulkers() && Utils.hasItems(event.itemStack)) {
@@ -422,7 +420,6 @@ public class BetterTooltips extends Module {
         }
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void appendPreviewTooltipText(ItemStackTooltipEvent event, boolean spacer) {
         boolean showPreviewText = !isPressed() && (
             shulkers.get() && Utils.hasItems(event.itemStack())
@@ -510,7 +507,6 @@ public class BetterTooltips extends Module {
         return false;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public boolean openContent(ItemStack itemStack) {
         if (!openContents() || itemStack.isEmpty()) return false;
 

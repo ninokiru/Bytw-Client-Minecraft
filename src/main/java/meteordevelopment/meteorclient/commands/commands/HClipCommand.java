@@ -21,14 +21,14 @@ public class HClipCommand extends Command {
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("blocks", DoubleArgument.doubleArg()).executes(context -> {
             double blocks = context.getArgument("blocks", Double.class);
-            Vec3 forward = Vec3.directionFromRotation(0, player().getYRot()).normalize();
+            Vec3 forward = Vec3.directionFromRotation(0, mc.player.getYRot()).normalize();
 
-            if (player().isPassenger()) {
-                Entity vehicle = player().getVehicle();
-                if (vehicle != null) vehicle.setPos(vehicle.getX() + forward.x * blocks, vehicle.getY(), vehicle.getZ() + forward.z * blocks);
+            if (mc.player.isPassenger()) {
+                Entity vehicle = mc.player.getVehicle();
+                vehicle.setPos(vehicle.getX() + forward.x * blocks, vehicle.getY(), vehicle.getZ() + forward.z * blocks);
             }
 
-            player().setPos(player().getX() + forward.x * blocks, player().getY(), player().getZ() + forward.z * blocks);
+            mc.player.setPos(mc.player.getX() + forward.x * blocks, mc.player.getY(), mc.player.getZ() + forward.z * blocks);
 
             return SINGLE_SUCCESS;
         }));

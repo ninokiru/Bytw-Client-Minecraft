@@ -120,9 +120,8 @@ public class Capes {
         private final String name;
         private final Identifier identifier;
 
-        // Written from the executor thread, read from the render thread
-        private volatile boolean downloaded;
-        private volatile boolean downloading;
+        private boolean downloaded;
+        private boolean downloading;
 
         private NativeImage img;
 
@@ -152,18 +151,17 @@ public class Capes {
                         }
                     }
 
-                    try (InputStream in = Http.get(url).sendInputStream()) {
-                        if (in == null) {
-                            synchronized (TO_RETRY) {
-                                TO_RETRY.add(this);
-                                retryTimer = 10 * 20;
-                                downloading = false;
-                                return;
-                            }
+                    InputStream in = Http.get(url).sendInputStream();
+                    if (in == null) {
+                        synchronized (TO_RETRY) {
+                            TO_RETRY.add(this);
+                            retryTimer = 10 * 20;
+                            downloading = false;
+                            return;
                         }
-
-                        img = NativeImage.read(in);
                     }
+
+                    img = NativeImage.read(in);
 
                     synchronized (TO_REGISTER) {
                         TO_REGISTER.add(this);

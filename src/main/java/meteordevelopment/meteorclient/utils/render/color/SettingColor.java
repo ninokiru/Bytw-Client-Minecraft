@@ -102,10 +102,10 @@ public class SettingColor extends Color {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof SettingColor other)) return false;
-        if (!super.equals(other)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
 
-        return rainbow == other.rainbow;
+        return rainbow == ((SettingColor) o).rainbow;
     }
 
     @Override

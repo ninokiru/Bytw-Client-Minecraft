@@ -71,7 +71,6 @@ public class ChestSwap extends Module {
         }
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean equipChestplate() {
         int bestSlot = -1;
         boolean breakLoop = false;

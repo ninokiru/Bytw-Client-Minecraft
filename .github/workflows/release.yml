@@ -1,0 +1,203 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g., 1.2.3)'
+        required: true
+        type: string
+      is_prerelease:
+        description: 'Is this a pre-release?'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  packages: write
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install release tools
+        run: |
+          cd .github/builds
+          npm ci
+
+      - name: Get version from tag
+        id: version
+        run: |
+          if [ "${{ github.event.inputs.version }}" != "" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+            echo "tag=v${{ github.event.inputs.version }}" >> $GITHUB_OUTPUT
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+            echo "version=${TAG#v}" >> $GITHUB_OUTPUT
+            echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate changelog
+        id: changelog
+        uses: mikepenz/release-changelog-builder-action@v4
+        with:
+          configuration: ".github/changelog-config.json"
+          toTag: ${{ steps.version.outputs.tag }}
+          includeTitle: true
+
+      - name: Create Release Notes
+        id: release_notes
+        run: |
+          cat > release-notes.md << 'EOF'
+          # Meteor Client ${{ steps.version.outputs.version }}
+
+          ## 🎮 Minecraft Version
+          Target: **${{ env.MINECRAFT_VERSION }}**
+
+          ## 📦 Download
+          - **Fabric Mod**: \`meteor-client-${{ env.MINECRAFT_VERSION }}-${{ steps.version.outputs.version }}.jar\`
+          - **Sources**: \`meteor-client-${{ env.MINECRAFT_VERSION }}-${{ steps.version.outputs.version }}-sources.jar\`
+
+          ## 📝 Changelog
+          ${{ steps.changelog.outputs.changelog }}
+
+          ---
+          *Built from commit \`${{ github.sha }}\`*
+          EOF
+          cat release-notes.md
+
+      - name: Build Release
+        env:
+          MINECRAFT_VERSION: ${{ fromJson(needs.get_version.outputs.matrix).minecraft_version || '26.4.1' }}
+        run: |
+          ./gradlew build \
+            -Pcommit=${{ github.sha }} \
+            -Pbuild_number=${{ github.run_number }} \
+            -Pversion=${{ steps.version.outputs.version }}
+
+      - name: Verify Build
+        run: |
+          ls -la build/libs/*.jar
+          JAR=$(ls build/libs/meteor-client-*.jar | head -1)
+          echo "jar_path=$JAR" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Meteor Client ${{ steps.version.outputs.version }}
+          body_path: release-notes.md
+          files: |
+            build/libs/meteor-client-*.jar
+            build/libs/meteor-client-*-sources.jar
+          draft: false
+          prerelease: ${{ github.event.inputs.is_prerelease || false }}
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Changelog
+        if: github.ref == 'refs/heads/master' || github.event.inputs.version != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Update CHANGELOG.md with new entry
+          DATE=$(date +%Y-%m-%d)
+          VERSION=${{ steps.version.outputs.version }}
+          
+          # Create temp changelog
+          cat > CHANGELOG.tmp << 'EOF'
+          # Changelog
+          
+          ## [${VERSION}] - ${DATE}
+          
+          ### Added
+          - New features and improvements
+          
+          ### Changed
+          - Changes and improvements
+          
+          ### Fixed
+          - Bug fixes
+          
+          ### Security
+          - Security improvements
+          
+          EOF
+          
+          # Append existing changelog if exists
+          if [ -f CHANGELOG.md ]; then
+            tail -n +2 CHANGELOG.md >> CHANGELOG.tmp
+          fi
+          
+          mv CHANGELOG.tmp CHANGELOG.md
+          
+          git add CHANGELOG.md
+          git commit -m "chore: update changelog for v${VERSION}"
+          git push origin HEAD:${GITHUB_REF#refs/heads/}
+
+      - name: Publish to Maven
+        run: ./gradlew publish -Pcommit=${{ github.sha }} -Pbuild_number=${{ github.run_number }}
+        env:
+          MAVEN_METEOR_ALIAS: ${{ secrets.MAVEN_METEOR_ALIAS }}
+          MAVEN_METEOR_TOKEN: ${{ secrets.MAVEN_METEOR_TOKEN }}
+
+      - name: Discord Notification
+        if: always()
+        run: |
+          cd .github/builds
+          STATUS="${{ job.status }}"
+          npm run webhook -- ${{ github.run_number }} "Release ${{ steps.version.outputs.version }}" ${{ steps.version.outputs.tag }} ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ steps.version.outputs.tag }} "${{ job.status }}"
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}
+
+    env:
+      MINECRAFT_VERSION: "26.4.1"
+
+  # Validation job to run before release
+  validate:
+    name: Validate Release
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: release
+    if: failure()
+    steps:
+      - name: Notify Failure
+        run: |
+          cd .github/builds
+          npm run webhook -- ${{ github.run_number }} "Release Failed" "Release validation failed for ${{ github.ref_name }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "failed"
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}

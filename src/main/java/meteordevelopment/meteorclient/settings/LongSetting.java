@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.function.Consumer;
@@ -14,7 +12,7 @@ import java.util.function.Consumer;
 public class LongSetting extends Setting<Long> {
     public final long min, max;
 
-    private LongSetting(String name, String description, long defaultValue, @Nullable Consumer<Long> onChanged, @Nullable Consumer<Setting<Long>> onModuleActivated, @Nullable IVisible visible, long min, long max) {
+    private LongSetting(String name, String description, long defaultValue, Consumer<Long> onChanged, Consumer<Setting<Long>> onModuleActivated, IVisible visible, long min, long max) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.min = min;
@@ -22,7 +20,7 @@ public class LongSetting extends Setting<Long> {
     }
 
     @Override
-    protected @Nullable Long parseImpl(String str) {
+    protected Long parseImpl(String str) {
         try {
             return Long.parseLong(str.trim());
         } catch (NumberFormatException _) {

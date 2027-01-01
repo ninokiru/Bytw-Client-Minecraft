@@ -36,7 +36,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Random;
-import java.util.Objects;
 
 public class SwarmCommand extends Command {
 
@@ -50,7 +49,7 @@ public class SwarmCommand extends Command {
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(literal("disconnect").executes(_ -> {
-            Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+            Swarm swarm = Modules.get().get(Swarm.class);
             if (swarm.isActive()) {
                 swarm.close();
             } else {
@@ -85,7 +84,7 @@ public class SwarmCommand extends Command {
                     return SINGLE_SUCCESS;
                 }
 
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 swarm.enable();
 
                 swarm.close();
@@ -107,7 +106,7 @@ public class SwarmCommand extends Command {
         );
 
         builder.then(literal("connections").executes(_ -> {
-            Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+            Swarm swarm = Modules.get().get(Swarm.class);
             if (swarm.isActive()) {
                 if (swarm.isHost()) {
                     if (swarm.host.getConnectionCount() > 0) {
@@ -132,10 +131,10 @@ public class SwarmCommand extends Command {
         }));
 
         builder.then(literal("follow").executes(context -> {
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 if (swarm.isActive()) {
                     if (swarm.isHost()) {
-                        swarm.host.sendMessage(context.getInput() + " " + player().getName().getString());
+                        swarm.host.sendMessage(context.getInput() + " " + mc.player.getName().getString());
                     } else if (swarm.isWorker()) {
                         error("The follow host command must be used by the host.");
                     }
@@ -147,7 +146,7 @@ public class SwarmCommand extends Command {
             }).then(argument("player", PlayerArgumentType.create()).executes(context -> {
                 Player playerEntity = PlayerArgumentType.get(context);
 
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 if (swarm.isActive()) {
                     if (swarm.isHost()) {
                         swarm.host.sendMessage(context.getInput());
@@ -164,7 +163,7 @@ public class SwarmCommand extends Command {
         builder.then(literal("goto")
             .then(argument("x", IntegerArgument.integer())
                 .then(argument("z", IntegerArgument.integer()).executes(context -> {
-                    Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                    Swarm swarm = Modules.get().get(Swarm.class);
                     if (swarm.isActive()) {
                         if (swarm.isHost()) {
                             swarm.host.sendMessage(context.getInput());
@@ -183,7 +182,7 @@ public class SwarmCommand extends Command {
         );
 
         builder.then(literal("infinity-miner").executes(context -> {
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 if (swarm.isActive()) {
                     if (swarm.isHost()) {
                         swarm.host.sendMessage(context.getInput());
@@ -196,12 +195,12 @@ public class SwarmCommand extends Command {
                 return SINGLE_SUCCESS;
             })
             .then(argument("target", BlockStateArgument.block()).executes(context -> {
-                    Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                    Swarm swarm = Modules.get().get(Swarm.class);
                     if (swarm.isActive()) {
                         if (swarm.isHost()) {
                             swarm.host.sendMessage(context.getInput());
                         } else if (swarm.isWorker()) {
-                            Objects.requireNonNull(Modules.get().get(InfinityMiner.class)).targetBlocks.set(List.of(context.getArgument("target", BlockInput.class).getState().getBlock()));
+                            Modules.get().get(InfinityMiner.class).targetBlocks.set(List.of(context.getArgument("target", BlockInput.class).getState().getBlock()));
                             runInfinityMiner();
                         }
                     } else {
@@ -210,13 +209,13 @@ public class SwarmCommand extends Command {
                     return SINGLE_SUCCESS;
                 })
                 .then(argument("repair", BlockStateArgument.block()).executes(context -> {
-                    Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                    Swarm swarm = Modules.get().get(Swarm.class);
                     if (swarm.isActive()) {
                         if (swarm.isHost()) {
                             swarm.host.sendMessage(context.getInput());
                         } else if (swarm.isWorker()) {
-                            Objects.requireNonNull(Modules.get().get(InfinityMiner.class)).targetBlocks.set(List.of(context.getArgument("target", BlockInput.class).getState().getBlock()));
-                            Objects.requireNonNull(Modules.get().get(InfinityMiner.class)).repairBlocks.set(List.of(context.getArgument("repair", BlockInput.class).getState().getBlock()));
+                            Modules.get().get(InfinityMiner.class).targetBlocks.set(List.of(context.getArgument("target", BlockInput.class).getState().getBlock()));
+                            Modules.get().get(InfinityMiner.class).repairBlocks.set(List.of(context.getArgument("repair", BlockInput.class).getState().getBlock()));
                             runInfinityMiner();
                         }
                     } else {
@@ -225,12 +224,12 @@ public class SwarmCommand extends Command {
                     return SINGLE_SUCCESS;
                 })))
             .then(literal("logout").then(argument("logout", BooleanArgument.bool()).executes(context -> {
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 if (swarm.isActive()) {
                     if (swarm.isHost()) {
                         swarm.host.sendMessage(context.getInput());
                     } else if (swarm.isWorker()) {
-                        Objects.requireNonNull(Modules.get().get(InfinityMiner.class)).logOut.set(BooleanArgument.getBool(context, "logout"));
+                        Modules.get().get(InfinityMiner.class).logOut.set(BooleanArgument.getBool(context, "logout"));
                     }
                 } else {
                     throw SWARM_NOT_ACTIVE.create();
@@ -238,12 +237,12 @@ public class SwarmCommand extends Command {
                 return SINGLE_SUCCESS;
             })))
             .then(literal("walkhome").then(argument("walkhome", BooleanArgument.bool()).executes(context -> {
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 if (swarm.isActive()) {
                     if (swarm.isHost()) {
                         swarm.host.sendMessage(context.getInput());
                     } else if (swarm.isWorker()) {
-                        Objects.requireNonNull(Modules.get().get(InfinityMiner.class)).walkHome.set(BooleanArgument.getBool(context, "walkhome"));
+                        Modules.get().get(InfinityMiner.class).walkHome.set(BooleanArgument.getBool(context, "walkhome"));
                     }
                 } else {
                     throw SWARM_NOT_ACTIVE.create();
@@ -253,7 +252,7 @@ public class SwarmCommand extends Command {
 
         builder.then(literal("mine")
             .then(argument("block", BlockStateArgument.block()).executes(context -> {
-                Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                Swarm swarm = Modules.get().get(Swarm.class);
                 if (swarm.isActive()) {
                     if (swarm.isHost()) {
                         swarm.host.sendMessage(context.getInput());
@@ -270,7 +269,7 @@ public class SwarmCommand extends Command {
         builder.then(literal("toggle")
             .then(argument("module", ModuleArgumentType.create())
                 .executes(context -> {
-                    Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                    Swarm swarm = Modules.get().get(Swarm.class);
                     if (swarm.isActive()) {
                         if (swarm.isHost()) {
                             swarm.host.sendMessage(context.getInput());
@@ -284,7 +283,7 @@ public class SwarmCommand extends Command {
                     return SINGLE_SUCCESS;
                 }).then(literal("on")
                     .executes(context -> {
-                        Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                        Swarm swarm = Modules.get().get(Swarm.class);
                         if (swarm.isActive()) {
                             if (swarm.isHost()) {
                                 swarm.host.sendMessage(context.getInput());
@@ -298,7 +297,7 @@ public class SwarmCommand extends Command {
                         return SINGLE_SUCCESS;
                     })).then(literal("off")
                     .executes(context -> {
-                        Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+                        Swarm swarm = Modules.get().get(Swarm.class);
                         if (swarm.isActive()) {
                             if (swarm.isHost()) {
                                 swarm.host.sendMessage(context.getInput());
@@ -316,7 +315,7 @@ public class SwarmCommand extends Command {
         );
 
         builder.then(literal("scatter").executes(context -> {
-            Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+            Swarm swarm = Modules.get().get(Swarm.class);
             if (swarm.isActive()) {
                 if (swarm.isHost()) {
                     swarm.host.sendMessage(context.getInput());
@@ -328,7 +327,7 @@ public class SwarmCommand extends Command {
             }
             return SINGLE_SUCCESS;
         }).then(argument("radius", IntegerArgument.integer()).executes(context -> {
-            Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+            Swarm swarm = Modules.get().get(Swarm.class);
             if (swarm.isActive()) {
                 if (swarm.isHost()) {
                     swarm.host.sendMessage(context.getInput());
@@ -342,7 +341,7 @@ public class SwarmCommand extends Command {
         })));
 
         builder.then(literal("stop").executes(context -> {
-            Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+            Swarm swarm = Modules.get().get(Swarm.class);
             if (swarm.isActive()) {
                 if (swarm.isHost()) {
                     swarm.host.sendMessage(context.getInput());
@@ -356,7 +355,7 @@ public class SwarmCommand extends Command {
         }));
 
         builder.then(literal("exec").then(argument("command", StringArgument.greedyString()).executes(context -> {
-            Swarm swarm = Objects.requireNonNull(Modules.get().get(Swarm.class));
+            Swarm swarm = Modules.get().get(Swarm.class);
             if (swarm.isActive()) {
                 if (swarm.isHost()) {
                     swarm.host.sendMessage(context.getInput());
@@ -371,7 +370,7 @@ public class SwarmCommand extends Command {
     }
 
     private void runInfinityMiner() {
-        InfinityMiner infinityMiner = Objects.requireNonNull(Modules.get().get(InfinityMiner.class));
+        InfinityMiner infinityMiner = Modules.get().get(InfinityMiner.class);
         infinityMiner.disable();
 //        infinityMiner.smartModuleToggle.set(true);
         infinityMiner.enable();
@@ -382,8 +381,8 @@ public class SwarmCommand extends Command {
 
         double a = random.nextDouble() * 2 * Math.PI;
         double r = radius * Math.sqrt(random.nextDouble());
-        double x = player().getX() + r * Math.cos(a);
-        double z = player().getZ() + r * Math.sin(a);
+        double x = mc.player.getX() + r * Math.cos(a);
+        double z = mc.player.getZ() + r * Math.sin(a);
 
         PathManagers.get().stop();
         PathManagers.get().moveTo(new BlockPos((int) x, 0, (int) z), true);

@@ -34,9 +34,7 @@ public class NBSSongDecoder extends SongDecoder {
     @Override
     @NonNull
     public Song parse(File songFile) throws Exception {
-        try (InputStream inputStream = new FileInputStream(songFile)) {
-            return parse(inputStream);
-        }
+        return parse(new FileInputStream(songFile));
     }
 
     /**

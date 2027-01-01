@@ -29,9 +29,9 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnder
 
 import org.joml.Vector3d;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class EntityOwner extends Module {
     private static final Color BACKGROUND = new Color(0, 0, 0, 75);
@@ -48,8 +48,7 @@ public class EntityOwner extends Module {
     );
 
     private final Vector3d pos = new Vector3d();
-    // Written from the executor thread, read from the render thread
-    private final Map<UUID, String> uuidToName = new ConcurrentHashMap<>();
+    private final Map<UUID, String> uuidToName = new HashMap<>();
 
     public EntityOwner() {
         super(Categories.Render, "entity-owner", "Displays the name of the player who owns the entity you're looking at.");

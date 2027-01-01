@@ -229,7 +229,6 @@ public class BlockESP extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onPostTick(TickEvent.Post event) {
         DimensionType dimension = mc.level.dimensionType();
 

@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.meteor;
 import meteordevelopment.meteorclient.events.Cancellable;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 
-@SuppressWarnings("NullAway") // Fields are assigned in get() before the event is posted
 public class KeyInputEvent extends Cancellable {
     private static final KeyInputEvent INSTANCE = new KeyInputEvent();
 

@@ -29,7 +29,7 @@ public class DamageCommand extends Command {
         builder.then(argument("damage", IntegerArgument.integer(1, 7)).executes(context -> {
             int amount = IntegerArgument.getInteger(context, "damage");
 
-            if (player().getAbilities().invulnerable) {
+            if (mc.player.getAbilities().invulnerable) {
                 throw INVULNERABLE.create();
             }
 
@@ -41,18 +41,12 @@ public class DamageCommand extends Command {
 
     private void damagePlayer(int amount) {
         boolean noFall = Modules.get().isActive(NoFall.class);
-        if (noFall) {
-            NoFall noFallModule = Modules.get().get(NoFall.class);
-            if (noFallModule != null) noFallModule.toggle();
-        }
+        if (noFall) Modules.get().get(NoFall.class).toggle();
 
         boolean antiHunger = Modules.get().isActive(AntiHunger.class);
-        if (antiHunger) {
-            AntiHunger antiHungerModule = Modules.get().get(AntiHunger.class);
-            if (antiHungerModule != null) antiHungerModule.toggle();
-        }
+        if (antiHunger) Modules.get().get(AntiHunger.class).toggle();
 
-        Vec3 pos = player().position();
+        Vec3 pos = mc.player.position();
 
         for (int i = 0; i < 80; i++) {
             sendPositionPacket(pos.x, pos.y + amount + 2.1, pos.z, false);
@@ -61,17 +55,11 @@ public class DamageCommand extends Command {
 
         sendPositionPacket(pos.x, pos.y, pos.z, true);
 
-        if (noFall) {
-            NoFall noFallModule = Modules.get().get(NoFall.class);
-            if (noFallModule != null) noFallModule.toggle();
-        }
-        if (antiHunger) {
-            AntiHunger antiHungerModule = Modules.get().get(AntiHunger.class);
-            if (antiHungerModule != null) antiHungerModule.toggle();
-        }
+        if (noFall) Modules.get().get(NoFall.class).toggle();
+        if (antiHunger) Modules.get().get(AntiHunger.class).toggle();
     }
 
     private void sendPositionPacket(double x, double y, double z, boolean onGround) {
-        player().connection.send(new ServerboundMovePlayerPacket.Pos(x, y, z, onGround, player().horizontalCollision));
+        mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(x, y, z, onGround, mc.player.horizontalCollision));
     }
 }

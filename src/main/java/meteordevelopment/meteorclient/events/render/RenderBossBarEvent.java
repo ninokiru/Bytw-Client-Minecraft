@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import java.util.Iterator;
 
 public class RenderBossBarEvent {
-    @SuppressWarnings("NullAway") // Fields are assigned in the static get() factory
     public static class BossText {
         private static final BossText INSTANCE = new BossText();
 
@@ -36,7 +35,6 @@ public class RenderBossBarEvent {
         }
     }
 
-    @SuppressWarnings("NullAway") // Fields are assigned in the static get() factory
     public static class BossIterator {
         private static final BossIterator INSTANCE = new BossIterator();
 

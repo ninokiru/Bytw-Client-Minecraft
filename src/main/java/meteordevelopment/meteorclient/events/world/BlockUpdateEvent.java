@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.world;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class BlockUpdateEvent {
     private static final BlockUpdateEvent INSTANCE = new BlockUpdateEvent();
 

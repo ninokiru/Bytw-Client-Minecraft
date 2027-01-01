@@ -144,7 +144,6 @@ public class LiquidFiller extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         // Update timer according to delay
         if (timer < delay.get()) {

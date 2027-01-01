@@ -7,7 +7,6 @@ package meteordevelopment.meteorclient.events.entity.player;
 
 import net.minecraft.world.phys.HitResult;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ItemUseCrosshairTargetEvent {
     private static final ItemUseCrosshairTargetEvent INSTANCE = new ItemUseCrosshairTargetEvent();
 

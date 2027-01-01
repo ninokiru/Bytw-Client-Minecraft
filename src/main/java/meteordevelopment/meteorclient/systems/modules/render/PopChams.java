@@ -102,7 +102,6 @@ public class PopChams extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onReceivePacket(PacketEvent.Receive event) {
         if (!(event.packet instanceof ClientboundEntityEventPacket p)) return;
         if (p.getEventId() != EntityEvent.PROTECTED_FROM_DEATH) return;

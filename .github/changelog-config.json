@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "categories": [
+    {
+      "title": "🚀 Added",
+      "labels": ["added", "feature", "new", "enhancement"],
+      "emoji": "🚀"
+    },
+    {
+      "title": "🔧 Changed",
+      "labels": ["changed", "improvement", "update", "refactor"],
+      "emoji": "🔧"
+    },
+    {
+      "title": "🐛 Fixed",
+      "labels": ["fixed", "bug", "bugfix", "fix"],
+      "emoji": "🐛"
+    },
+    {
+      "title": "🔒 Security",
+      "labels": ["security", "vulnerability", "cve"],
+      "emoji": "🔒"
+    },
+    {
+      "title": "🗑️ Removed",
+      "labels": ["removed", "deprecated", "breaking"],
+      "emoji": "🗑️"
+    },
+    {
+      "title": "⚡ Performance",
+      "labels": ["performance", "optimization", "speed"],
+      "emoji": "⚡"
+    },
+    {
+      "title": "📦 Dependencies",
+      "labels": ["dependencies", "deps", "update"],
+      "emoji": "📦"
+    },
+    {
+      "title": "📝 Documentation",
+      "labels": ["documentation", "docs", "readme"],
+      "emoji": "📝"
+    },
+    {
+      "title": "🧪 Testing",
+      "labels": ["testing", "tests", "ci"],
+      "emoji": "🧪"
+    },
+    {
+      "title": "🎨 UI/UX",
+      "labels": ["ui", "ux", "gui", "interface"],
+      "emoji": "🎨"
+    }
+  ],
+  "includeUnlabeled": true,
+  "unlabeledTitle": "📋 Other Changes",
+  "unlabeledEmoji": "📋",
+  "includeBody": true,
+  "includeLabels": true,
+  "includeIssueUrl": false,
+  "includeAuthor": true,
+  "includeMilestone": false,
+  "groupBy": "label",
+  "sort": "label",
+  "template": "## {{title}}\n\n{{#each commits}}\n- {{this.message}} ([#{{this.number}}]({{this.html_url}})) {{#if this.author}}by @{{this.author.login}}{{/if}}\n{{/each}}\n\n",
+  "outputFile": "CHANGELOG.md",
+  "templateFile": "",
+  "sections": [],
+  "sortCommits": "date",
+  "sortCommitsOrder": "desc",
+  "excludeCommits": [
+    "chore:",
+    "ci:",
+    "build:",
+    "style:",
+    "refactor:",
+    "perf:",
+    "test:",
+    "revert:"
+  ],
+  "excludeAuthors": [
+    "dependabot[bot]",
+    "github-actions[bot]",
+    "renovate[bot]"
+  ],
+  "includeMergeCommits": false,
+  "sortBy": "date",
+  "reverse": true,
+  "maxCommits": 100,
+  "format": "markdown",
+  "headingLevel": 2,
+  "includeCompareLink": true,
+  "compareUrlFormat": "https://github.com/MeteorDevelopment/meteor-client/compare/{{previousTag}}...{{currentTag}}"
+}

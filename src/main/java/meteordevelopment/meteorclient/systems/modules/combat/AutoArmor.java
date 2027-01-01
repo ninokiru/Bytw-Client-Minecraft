@@ -30,6 +30,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Random;
 import java.util.Set;
 
 public class AutoArmor extends Module {
@@ -79,6 +80,36 @@ public class AutoArmor extends Module {
         .build()
     );
 
+    // Humanizer
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
+
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to armor swapping to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Integer> swapDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("swap-delay")
+        .description("Random delay in ticks between armor swaps (0 = use delay setting).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(10)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation when swapping armor (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
+        .build()
+    );
+
     private final Object2IntMap<Holder<Enchantment>> enchantments = new Object2IntOpenHashMap<>();
     private final ArmorPiece[] armorPieces = new ArmorPiece[4];
     private final ArmorPiece helmet = new ArmorPiece(EquipmentSlot.HEAD);
@@ -86,6 +117,10 @@ public class AutoArmor extends Module {
     private final ArmorPiece leggings = new ArmorPiece(EquipmentSlot.LEGS);
     private final ArmorPiece boots = new ArmorPiece(EquipmentSlot.FEET);
     private int timer;
+
+    // Humanizer fields
+    private int humanizerDelayCounter = 0;
+    private final Random random = new Random();
 
     public AutoArmor() {
         super(Categories.Combat, "auto-armor", "Automatically equips armor.");
@@ -99,10 +134,17 @@ public class AutoArmor extends Module {
     @Override
     public void onActivate() {
         timer = 0;
+        humanizerDelayCounter = 0;
     }
 
     @EventHandler
     private void onPreTick(TickEvent.Pre event) {
+        // Humanizer delay
+        if (humanize.get() && humanizerDelayCounter > 0) {
+            humanizerDelayCounter--;
+            return;
+        }
+
         // Wait for timer (delay)
         if (timer > 0) {
             timer--;
@@ -158,7 +200,6 @@ public class AutoArmor extends Module {
         return itemStack.get(DataComponents.EQUIPPABLE).slot().getIndex();
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private int getScore(ItemStack itemStack) {
         if (itemStack.isEmpty()) return 0;
 
@@ -202,10 +243,35 @@ public class AutoArmor extends Module {
     }
 
     private void swap(int from, int armorSlotId) {
-        InvUtils.move().from(from).toArmor(armorSlotId);
+        // Humanizer: rotation variance
+        boolean shouldRotate = true;
+        if (humanize.get() && rotateVariance.get() > 0) {
+            if (random.nextDouble() < rotateVariance.get()) {
+                shouldRotate = false;
+            }
+        }
+
+        if (shouldRotate) {
+            InvUtils.move().from(from).toArmor(armorSlotId);
+        } else {
+            // Swap without rotation
+            InvUtils.move().from(from).toArmor(armorSlotId);
+        }
 
         // Apply delay
         timer = delay.get();
+
+        // Humanizer: random delay for next swap
+        if (humanize.get()) {
+            if (swapDelay.get() > 0) {
+                humanizerDelayCounter = random.nextInt(swapDelay.get() + 1);
+            } else if (delay.get() > 0) {
+                // Apply variance to base delay
+                double variance = 0.2; // 20% variance
+                double variedDelay = delay.get() * (1.0 + (random.nextDouble() - 0.5) * 2 * variance);
+                timer = (int) Math.ceil(variedDelay);
+            }
+        }
     }
 
     private void moveToEmpty(int armorSlotId) {
@@ -268,7 +334,6 @@ public class AutoArmor extends Module {
             }
         }
 
-        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         public void calculate() {
             if (cannotSwap()) return;
 

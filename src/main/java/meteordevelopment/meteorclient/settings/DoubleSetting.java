@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.function.Consumer;
@@ -18,7 +16,7 @@ public class DoubleSetting extends Setting<Double> {
     public final int decimalPlaces;
     public final boolean noSlider;
 
-    private DoubleSetting(String name, String description, double defaultValue, @Nullable Consumer<Double> onChanged, @Nullable Consumer<Setting<Double>> onModuleActivated, @Nullable IVisible visible, double min, double max, double sliderMin, double sliderMax, boolean onSliderRelease, int decimalPlaces, boolean noSlider) {
+    private DoubleSetting(String name, String description, double defaultValue, Consumer<Double> onChanged, Consumer<Setting<Double>> onModuleActivated, IVisible visible, double min, double max, double sliderMin, double sliderMax, boolean onSliderRelease, int decimalPlaces, boolean noSlider) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.min = min;
@@ -31,7 +29,7 @@ public class DoubleSetting extends Setting<Double> {
     }
 
     @Override
-    protected @Nullable Double parseImpl(String str) {
+    protected Double parseImpl(String str) {
         try {
             return Double.parseDouble(str.trim());
         } catch (NumberFormatException _) {

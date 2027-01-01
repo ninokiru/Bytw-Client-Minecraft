@@ -7,7 +7,6 @@ package meteordevelopment.meteorclient.events.entity.player;
 
 import net.minecraft.world.item.ItemStack;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class StoppedUsingItemEvent {
     private static final StoppedUsingItemEvent INSTANCE = new StoppedUsingItemEvent();
 

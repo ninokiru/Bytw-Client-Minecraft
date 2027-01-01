@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.WidgetScreen;
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import java.util.function.Consumer;
 
 public class GenericSetting<T extends IGeneric<T>> extends Setting<T> {
-    public GenericSetting(String name, String description, T defaultValue, @Nullable Consumer<T> onChanged, @Nullable Consumer<Setting<T>> onModuleActivated, @Nullable IVisible visible) {
+    public GenericSetting(String name, String description, T defaultValue, Consumer<T> onChanged, Consumer<Setting<T>> onModuleActivated, IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 

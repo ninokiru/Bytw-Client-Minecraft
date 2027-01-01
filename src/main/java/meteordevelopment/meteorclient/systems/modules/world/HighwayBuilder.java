@@ -746,7 +746,6 @@ public class HighwayBuilder extends Module {
         return text;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void tickDoubleMine() {
         // could add clientside block breaking to speed the system up, but it would probably make it too vulnerable to desyncs
         if (normalMining != null) {
@@ -1126,7 +1125,6 @@ public class HighwayBuilder extends Module {
             }
 
             @Override
-            @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
             protected void tick(HighwayBuilder b) {
                 if (timerEnabled) {
                     if (timer > 0) timer--;
@@ -1247,7 +1245,6 @@ public class HighwayBuilder extends Module {
             }
 
             @Override
-            @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
             protected void tick(HighwayBuilder b) {
                 if (stopTimerEnabled) {
                     if (stopTimer > 0) stopTimer--;
@@ -1390,7 +1387,6 @@ public class HighwayBuilder extends Module {
             private int slot = -1;
 
             @Override
-            @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
             protected void start(HighwayBuilder b) {
                 slot = -1; // :ptsd:
 
@@ -1493,7 +1489,6 @@ public class HighwayBuilder extends Module {
             }
 
             @Override
-            @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
             protected void tick(HighwayBuilder b) {
                 // this should only tick if there's a valid slot we can restock from
                 if (slot == -1) {
@@ -1635,7 +1630,6 @@ public class HighwayBuilder extends Module {
                 }
             }
 
-            @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
             private boolean restockItems(HighwayBuilder b, Container inv) {
                 if (b.restockTask.materials) {
                     // take raw material
@@ -1669,7 +1663,6 @@ public class HighwayBuilder extends Module {
                 return false;
             }
 
-            @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
             private void setShulkerPredicate(HighwayBuilder b) {
                 shulkerPredicate = itemStack -> {
                     if (!Utils.isShulker(itemStack.getItem())) return false;
@@ -2028,7 +2021,6 @@ public class HighwayBuilder extends Module {
             return InvUtils.find(predicate, hotbar ? SlotUtils.HOTBAR_START : SlotUtils.MAIN_START, hotbar ? SlotUtils.HOTBAR_END : SlotUtils.MAIN_END).slot();
         }
 
-        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         protected int findHotbarSlot(HighwayBuilder b, boolean replaceTools) {
             int thrashSlot = -1;
             int slotsWithBlocks = 0;

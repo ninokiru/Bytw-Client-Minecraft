@@ -80,15 +80,14 @@ public class SaveMapCommand extends Command {
         ItemStack map = getMap();
         if (map == null) return null;
 
-        return MapItem.getSavedData(map.get(DataComponents.MAP_ID), level());
+        return MapItem.getSavedData(map.get(DataComponents.MAP_ID), mc.level);
     }
 
-    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private @Nullable ItemStack getMap() {
-        ItemStack itemStack = player().getMainHandItem();
+        ItemStack itemStack = mc.player.getMainHandItem();
         if (itemStack.getItem() == Items.FILLED_MAP) return itemStack;
 
-        itemStack = player().getOffhandItem();
+        itemStack = mc.player.getOffhandItem();
         if (itemStack.getItem() == Items.FILLED_MAP) return itemStack;
 
         return null;

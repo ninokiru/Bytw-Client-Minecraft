@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.commands.commands;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -98,7 +96,7 @@ public class EnchantCommand extends Command {
     private void all(boolean onlyPossible, ToIntFunction<Enchantment> level) throws CommandSyntaxException {
         ItemStack itemStack = tryGetItemStack();
 
-        connection().registryAccess().lookup(Registries.ENCHANTMENT).ifPresent(registry -> {
+        mc.getConnection().registryAccess().lookup(Registries.ENCHANTMENT).ifPresent(registry -> {
             registry.listElements().forEach(enchantment -> {
                 if (!onlyPossible || enchantment.value().isSupportedItem(itemStack)) {
                     Utils.addEnchantment(itemStack, enchantment, level.applyAsInt(enchantment.value()));
@@ -110,12 +108,12 @@ public class EnchantCommand extends Command {
     }
 
     private void syncItem() {
-        mc.gui.setScreen(new InventoryScreen(player()));
+        mc.gui.setScreen(new InventoryScreen(mc.player));
         mc.gui.setScreen(null);
     }
 
     private ItemStack tryGetItemStack() throws CommandSyntaxException {
-        if (!player().isCreative()) throw NOT_IN_CREATIVE.create();
+        if (!mc.player.isCreative()) throw NOT_IN_CREATIVE.create();
 
         ItemStack itemStack = getItemStack();
         if (itemStack == null) throw NOT_HOLDING_ITEM.create();
@@ -123,9 +121,9 @@ public class EnchantCommand extends Command {
         return itemStack;
     }
 
-    private @Nullable ItemStack getItemStack() {
-        ItemStack itemStack = player().getMainHandItem();
-        if (itemStack == null) itemStack = player().getOffhandItem();
+    private ItemStack getItemStack() {
+        ItemStack itemStack = mc.player.getMainHandItem();
+        if (itemStack == null) itemStack = mc.player.getOffhandItem();
         return itemStack.isEmpty() ? null : itemStack;
     }
 }

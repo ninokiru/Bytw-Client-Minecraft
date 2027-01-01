@@ -32,10 +32,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class PacketMine extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgRender = settings.createGroup("Render");
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
 
     // General
 
@@ -73,6 +75,34 @@ public class PacketMine extends Module {
         .name("obscure-breaking-progress")
         .description("Spams abort breaking packets to obscure the block mining progress from other players. Does not hide it perfectly.")
         .defaultValue(false)
+        .build()
+    );
+
+    // Humanizer
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to mining to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Integer> mineDelay = sgHumanizer.add(new IntSetting.Builder()
+        .name("mine-delay")
+        .description("Random delay in ticks between mining blocks (0 = use delay setting).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(10)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation when mining (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
         .build()
     );
 
@@ -125,6 +155,10 @@ public class PacketMine extends Module {
 
     private boolean swapped, shouldUpdateSlot;
 
+    // Humanizer fields
+    private int humanizerDelayCounter = 0;
+    private final Random random = new Random();
+
     public PacketMine() {
         super(Categories.World, "packet-mine", "Sends packets to mine blocks without the mining animation.");
     }
@@ -132,6 +166,7 @@ public class PacketMine extends Module {
     @Override
     public void onActivate() {
         swapped = false;
+        humanizerDelayCounter = 0;
     }
 
     @Override
@@ -167,6 +202,12 @@ public class PacketMine extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Pre event) {
+        // Humanizer delay
+        if (humanize.get() && humanizerDelayCounter > 0) {
+            humanizerDelayCounter--;
+            return;
+        }
+
         blocks.removeIf(MyBlock::shouldRemove);
 
         if (shouldUpdateSlot) {
@@ -185,6 +226,17 @@ public class PacketMine extends Module {
                 mc.player.connection.send(new ServerboundSetCarriedItemPacket(slot.slot()));
                 swapped = true;
                 shouldUpdateSlot = true;
+            }
+        }
+
+        // Humanizer: random delay for next mining action
+        if (humanize.get()) {
+            if (mineDelay.get() > 0) {
+                humanizerDelayCounter = random.nextInt(mineDelay.get() + 1);
+            } else if (delay.get() > 0) {
+                double variance = 0.2;
+                double variedDelay = delay.get() * (1.0 + (random.nextDouble() - 0.5) * 2 * variance);
+                humanizerDelayCounter = (int) Math.ceil(variedDelay);
             }
         }
     }
@@ -221,7 +273,6 @@ public class PacketMine extends Module {
             return this;
         }
 
-        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         public boolean shouldRemove() {
             boolean broken = mc.level.getBlockState(blockPos).getBlock() != block;
             boolean timeout = progress() > 2 && (mc.player.tickCount - startTime > 50);

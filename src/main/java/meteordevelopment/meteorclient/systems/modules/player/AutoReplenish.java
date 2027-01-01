@@ -158,7 +158,6 @@ public class AutoReplenish extends Module {
         InvUtils.move().from(fromSlot).to(slot);
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private int findItem(ItemStack lookForStack, int excludedSlot, int goodEnoughCount, boolean mustCombine) {
         int slot = -1;
         int count = 0;

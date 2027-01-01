@@ -6,15 +6,12 @@
 package meteordevelopment.meteorclient.addons;
 
 import meteordevelopment.meteorclient.utils.render.color.Color;
-import org.jspecify.annotations.Nullable;
 
 public abstract class MeteorAddon {
     /** This field is automatically assigned from fabric.mod.json file. */
-    @SuppressWarnings("NullAway") // Assigned by AddonManager after construction
     public String name;
 
     /** This field is automatically assigned from fabric.mod.json file. */
-    @SuppressWarnings("NullAway") // Assigned by AddonManager after construction
     public String[] authors;
 
     /** This field is automatically assigned from the meteor-client:color property in fabric.mod.json file. */
@@ -26,15 +23,15 @@ public abstract class MeteorAddon {
 
     public abstract String getPackage();
 
-    public @Nullable String getWebsite() {
+    public String getWebsite() {
         return null;
     }
 
-    public @Nullable GithubRepo getRepo() {
+    public GithubRepo getRepo() {
         return null;
     }
 
-    public @Nullable String getCommit() {
+    public String getCommit() {
         return null;
     }
 }

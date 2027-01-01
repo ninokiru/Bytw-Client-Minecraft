@@ -32,6 +32,7 @@ import meteordevelopment.meteorclient.systems.modules.movement.*;
 import meteordevelopment.meteorclient.systems.modules.movement.elytrafly.ElytraFly;
 import meteordevelopment.meteorclient.systems.modules.movement.speed.Speed;
 import meteordevelopment.meteorclient.systems.modules.player.*;
+import meteordevelopment.meteorclient.systems.modules.ptaddon.*;
 import meteordevelopment.meteorclient.systems.modules.render.*;
 import meteordevelopment.meteorclient.systems.modules.render.blockesp.BlockESP;
 import meteordevelopment.meteorclient.systems.modules.render.marker.Marker;
@@ -413,21 +414,16 @@ public class Modules extends System<Modules> {
     }
 
     private void initCombat() {
-        add(new AnchorAura());
         add(new AntiAnvil());
-        add(new AntiBed());
         add(new ArrowDodge());
         add(new AttributeSwap());
-        add(new AutoAnvil());
         add(new AutoArmor());
-        add(new AutoCity());
         add(new AutoEXP());
         add(new AutoLog());
         add(new AutoTotem());
         add(new AutoTrap());
         add(new AutoWeapon());
         add(new AutoWeb());
-        add(new BedAura());
         add(new BowAimbot());
         add(new BowSpam());
         add(new Burrow());
@@ -540,6 +536,12 @@ public class Modules extends System<Modules> {
         add(new NoRender());
         add(new PopChams());
         add(new StorageESP());
+        add(new PTStorageEspPlus());
+        add(new PTBlockEntityESP());
+        add(new BedrockPocketESP());
+        add(new BedrockVoidESP());
+        add(new RotatedDeepslateESP());
+        add(new PTPlayerESP());
         add(new TimeChanger());
         add(new Tracers());
         add(new Trail());
@@ -555,16 +557,8 @@ public class Modules extends System<Modules> {
 
     private void initWorld() {
         add(new Ambience());
-        add(new AutoBreed());
-        add(new AutoBrewer());
-        add(new AutoMount());
-        add(new AutoNametag());
-        add(new AutoShearer());
-        add(new AutoSign());
-        add(new AutoSmelter());
         add(new BuildHeight());
         add(new Collisions());
-        add(new EChestFarmer());
         add(new EndermanLook());
         add(new Flamethrower());
         add(new HighwayBuilder());
@@ -576,6 +570,12 @@ public class Modules extends System<Modules> {
         add(new SpawnProofer());
         add(new Timer());
         add(new VeinMiner());
+
+        // PT Addon - World modules
+        add(new BaseFinderV2());
+        add(new SusChunksEngine());
+        add(new ChunkFinderV2());
+        add(new PTNetheriteFinder());
 
         if (BaritoneUtils.IS_AVAILABLE) {
             add(new Excavator());

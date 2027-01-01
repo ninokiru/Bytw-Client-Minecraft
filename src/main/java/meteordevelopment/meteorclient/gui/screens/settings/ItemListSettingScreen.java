@@ -23,7 +23,6 @@ public class ItemListSettingScreen extends CollectionListSettingScreen<Item> {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     protected boolean includeValue(Item value) {
         Predicate<Item> filter = ((ItemListSetting) setting).filter;
         if (filter != null && !filter.test(value)) return false;

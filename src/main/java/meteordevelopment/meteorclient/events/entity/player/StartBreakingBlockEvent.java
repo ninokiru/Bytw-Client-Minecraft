@@ -9,7 +9,6 @@ import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class StartBreakingBlockEvent extends Cancellable {
     private static final StartBreakingBlockEvent INSTANCE = new StartBreakingBlockEvent();
 

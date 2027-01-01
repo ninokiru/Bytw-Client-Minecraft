@@ -48,7 +48,6 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyReturnValue(method = "canStandOnFluid", at = @At("RETURN"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private boolean onCanWalkOnFluid(boolean original, FluidState fluid) {
         if ((Object) this != mc.player) return original;
         CanWalkOnFluidEvent event = MeteorClient.EVENT_BUS.post(CanWalkOnFluidEvent.get(fluid));
@@ -63,7 +62,6 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyVariable(method = "swing", at = @At("HEAD"), argsOnly = true, name = "hand")
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private InteractionHand setHand(InteractionHand hand) {
         if ((Object) this != mc.player) return hand;
 
@@ -77,7 +75,6 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyReturnValue(method = "isFallFlying", at = @At("RETURN"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private boolean isGlidingHook(boolean original) {
         if ((Object) this != mc.player) return original;
 
@@ -92,7 +89,6 @@ public abstract class LivingEntityMixin extends Entity {
     private boolean previousElytra = false;
 
     @Inject(method = "isFallFlying", at = @At("TAIL"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public void recastOnLand(CallbackInfoReturnable<Boolean> cir) {
         if ((Object) this != mc.player) return;
 
@@ -113,7 +109,6 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyExpressionValue(method = "jumpFromGround", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getYRot()F"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private float modifyGetYaw(float original) {
         if ((Object) this != mc.player) return original;
         if (Rotations.shouldCorrectMovement()) original = Rotations.serverYaw;
@@ -130,7 +125,6 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyConstant(method = "jumpFromGround", constant = @Constant(floatValue = 1.0E-5F))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private float modifyJumpConstant(float original) {
         if ((Object) this != mc.player) return original;
         if (!Modules.get().isActive(HighJump.class)) return original;
@@ -138,7 +132,6 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyExpressionValue(method = "jumpFromGround", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSprinting()Z"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean modifyIsSprinting(boolean original) {
         if ((Object) this != mc.player) return original;
         if (!Modules.get().get(Sprint.class).rageSprint()) return original;
@@ -155,14 +148,12 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @ModifyExpressionValue(method = "updateFallFlyingMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getLookAngle()Lnet/minecraft/world/phys/Vec3;"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private Vec3 fixFallFlyingLookAngle(Vec3 original) {
         if ((Object) this == mc.player && Rotations.shouldCorrectMovement()) return Rotations.getServerDirection();
         return original;
     }
 
     @ModifyExpressionValue(method = "updateFallFlyingMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getXRot()F"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private float fixFallFlyingPitch(float original) {
         if ((Object) this == mc.player && Rotations.shouldCorrectMovement()) return Rotations.serverPitch;
         return original;

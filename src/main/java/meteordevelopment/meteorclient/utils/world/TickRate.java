@@ -34,10 +34,6 @@ public class TickRate {
         if (event.packet instanceof ClientboundSetTimePacket) {
             long now = System.currentTimeMillis();
             float timeElapsed = (now - timeLastTimeUpdate) / 1000.0F;
-
-            // Guard against divide by zero when packets arrive back to back
-            if (timeElapsed <= 0) return;
-
             tickRates[nextIndex] = Math.clamp(20.0f / timeElapsed, 0.0f, 20.0f);
             nextIndex = (nextIndex + 1) % tickRates.length;
             timeLastTimeUpdate = now;
@@ -63,10 +59,6 @@ public class TickRate {
                 numTicks++;
             }
         }
-
-        // No time packets received yet - assume normal tick rate instead of returning NaN
-        if (numTicks == 0) return 20;
-
         return sumTickRates / numTicks;
     }
 

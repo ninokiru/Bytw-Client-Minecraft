@@ -5,7 +5,6 @@
 
 package meteordevelopment.meteorclient.commands.commands;
 
-import net.minecraft.world.entity.Entity;
 import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
@@ -37,27 +36,24 @@ public class VClipCommand extends Command {
                 packetsRequired = 1;
             }
 
-            if (player().isPassenger()) {
+            if (mc.player.isPassenger()) {
                 // Vehicle version
                 // For each 10 blocks, send a vehicle move packet with no delta
-                Entity vehicle = player().getVehicle();
-                if (vehicle != null) {
-                    for (int packetNumber = 0; packetNumber < (packetsRequired - 1); packetNumber++) {
-                        player().connection.send(ServerboundMoveVehiclePacket.fromEntity(vehicle));
-                    }
-                    // Now send the final vehicle move packet
-                    vehicle.setPos(vehicle.getX(), vehicle.getY() + blocks, vehicle.getZ());
-                    player().connection.send(ServerboundMoveVehiclePacket.fromEntity(vehicle));
+                for (int packetNumber = 0; packetNumber < (packetsRequired - 1); packetNumber++) {
+                    mc.player.connection.send(ServerboundMoveVehiclePacket.fromEntity(mc.player.getVehicle()));
                 }
+                // Now send the final vehicle move packet
+                mc.player.getVehicle().setPos(mc.player.getVehicle().getX(), mc.player.getVehicle().getY() + blocks, mc.player.getVehicle().getZ());
+                mc.player.connection.send(ServerboundMoveVehiclePacket.fromEntity(mc.player.getVehicle()));
             } else {
                 // No vehicle version
                 // For each 10 blocks, send a player move packet with no delta
                 for (int packetNumber = 0; packetNumber < (packetsRequired - 1); packetNumber++) {
-                    player().connection.send(new ServerboundMovePlayerPacket.StatusOnly(true, player().horizontalCollision));
+                    mc.player.connection.send(new ServerboundMovePlayerPacket.StatusOnly(true, mc.player.horizontalCollision));
                 }
                 // Now send the final player move packet
-                player().connection.send(new ServerboundMovePlayerPacket.Pos(player().getX(), player().getY() + blocks, player().getZ(), true, player().horizontalCollision));
-                player().setPos(player().getX(), player().getY() + blocks, player().getZ());
+                mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(mc.player.getX(), mc.player.getY() + blocks, mc.player.getZ(), true, mc.player.horizontalCollision));
+                mc.player.setPos(mc.player.getX(), mc.player.getY() + blocks, mc.player.getZ());
             }
 
             return SINGLE_SUCCESS;

@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 import org.joml.Vector3d;
 
@@ -19,7 +17,7 @@ public class Vector3dSetting extends Setting<Vector3d> {
     public final int decimalPlaces;
     public final boolean noSlider;
 
-    public Vector3dSetting(String name, String description, Vector3d defaultValue, @Nullable Consumer<Vector3d> onChanged, @Nullable Consumer<Setting<Vector3d>> onModuleActivated, @Nullable IVisible visible, double min, double max, double sliderMin, double sliderMax, boolean onSliderRelease, int decimalPlaces, boolean noSlider) {
+    public Vector3dSetting(String name, String description, Vector3d defaultValue, Consumer<Vector3d> onChanged, Consumer<Setting<Vector3d>> onModuleActivated, IVisible visible, double min, double max, double sliderMin, double sliderMax, boolean onSliderRelease, int decimalPlaces, boolean noSlider) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.min = min;
@@ -43,7 +41,7 @@ public class Vector3dSetting extends Setting<Vector3d> {
     }
 
     @Override
-    protected @Nullable Vector3d parseImpl(String str) {
+    protected Vector3d parseImpl(String str) {
         try {
             String[] strs = str.split(" ");
             return new Vector3d(Double.parseDouble(strs[0]), Double.parseDouble(strs[1]), Double.parseDouble(strs[2]));

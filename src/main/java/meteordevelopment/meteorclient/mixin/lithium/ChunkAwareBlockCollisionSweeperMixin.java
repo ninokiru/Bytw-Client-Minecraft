@@ -29,7 +29,6 @@ public abstract class ChunkAwareBlockCollisionSweeperMixin extends ChunkAwareBlo
     }
 
     @ModifyExpressionValue(method = "computeNext()Lnet/minecraft/world/phys/shapes/VoxelShape;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/shapes/CollisionContext;getCollisionShape(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/CollisionGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private VoxelShape modifyCollisionShape(VoxelShape original, @Local(name = "state") BlockState state) {
         if (world != Minecraft.getInstance().level) return original;
 

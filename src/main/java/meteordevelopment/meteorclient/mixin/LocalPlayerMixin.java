@@ -145,7 +145,6 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
     }
 
     @Inject(method = "displayItemActivation", at = @At("HEAD"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onDisplayItemActivation(ItemStack itemStack, CallbackInfo ci) {
         if (itemStack.getItem() == Items.TOTEM_OF_UNDYING && Modules.get().get(NoRender.class).noTotemAnimation()) {
             ci.cancel();

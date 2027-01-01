@@ -54,23 +54,21 @@ public class NotebotUtils {
 
         static {
             for (OptionalInstrument optionalInstrument : values()) {
-                if (optionalInstrument.minecraftInstrument != null) {
-                    BY_MINECRAFT_INSTRUMENT.put(optionalInstrument.minecraftInstrument, optionalInstrument);
-                }
+                BY_MINECRAFT_INSTRUMENT.put(optionalInstrument.minecraftInstrument, optionalInstrument);
             }
         }
 
-        private final @Nullable NoteBlockInstrument minecraftInstrument;
+        private final NoteBlockInstrument minecraftInstrument;
 
         OptionalInstrument(@Nullable NoteBlockInstrument minecraftInstrument) {
             this.minecraftInstrument = minecraftInstrument;
         }
 
-        public @Nullable NoteBlockInstrument toMinecraftInstrument() {
+        public NoteBlockInstrument toMinecraftInstrument() {
             return minecraftInstrument;
         }
 
-        public static @Nullable OptionalInstrument fromMinecraftInstrument(@Nullable NoteBlockInstrument instrument) {
+        public static OptionalInstrument fromMinecraftInstrument(NoteBlockInstrument instrument) {
             if (instrument != null) {
                 return BY_MINECRAFT_INSTRUMENT.get(instrument);
             } else {

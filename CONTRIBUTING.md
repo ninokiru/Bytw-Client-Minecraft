@@ -123,7 +123,7 @@ Name the tool/model and what it was used for. Trivial editor autocomplete and sp
 - **No autonomous submissions.** PRs must not be opened or driven by agents or bot accounts.
 - **Review replies are yours.** Do not paste model output as responses to review comments, and do not use a model to
   "address" feedback you have not understood.
-- **Licensing.** You certify you may submit the code under LGPL-3.0. Do not submit output you suspect reproduces code
+- **Licensing.** You certify you may submit the code under GPL-3.0. Do not submit output you suspect reproduces code
   under an incompatible license.
 
 ### Enforcement
@@ -145,7 +145,7 @@ Repeated violations may result in contributors being blocked from the repository
 
 ## Licensing
 
-Contributions are licensed under [LGPL-3.0](LICENSE). Do not submit code copied from projects with incompatible licenses.
+Contributions are licensed under [GPL-3.0](LICENSE). Do not submit code copied from projects with incompatible licenses.
 
 ## Questions
 

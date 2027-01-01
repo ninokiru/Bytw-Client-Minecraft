@@ -18,7 +18,6 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 @Mixin(LivingEntity.SwingState.class)
 public abstract class LivingEntitySwingStateMixin {
     @ModifyExpressionValue(method = "getAnimation", at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/LivingEntity$SwingState;animation:F", opcode = Opcodes.GETFIELD))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private float getHandSwingDuration(float original) {
         if ((Object) this != mc.player) return original;
 

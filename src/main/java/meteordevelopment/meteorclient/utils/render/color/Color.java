@@ -355,7 +355,9 @@ public class Color implements ICopyable<Color>, ISerializable<Color> {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Color color)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Color color = (Color) o;
 
         return r == color.r && g == color.g && b == color.b && a == color.a;
     }

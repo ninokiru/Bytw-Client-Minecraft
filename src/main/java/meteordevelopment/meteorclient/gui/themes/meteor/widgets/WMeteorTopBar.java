@@ -19,19 +19,4 @@ public class WMeteorTopBar extends WTopBar implements MeteorWidget {
     protected Color getNameColor() {
         return theme().textColor.get();
     }
-
-    @Override
-    protected Color getActiveButtonColor(boolean hovered) {
-        return theme().backgroundColor.get(false, hovered);
-    }
-
-    @Override
-    protected Color getActiveNameColor() {
-        return theme().accentColor.get();
-    }
-
-    @Override
-    protected Color getAccentColor() {
-        return theme().accentColor.get();
-    }
 }

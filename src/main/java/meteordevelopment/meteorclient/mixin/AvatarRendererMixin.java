@@ -34,7 +34,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 @Mixin(AvatarRenderer.class)
-@SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
 public abstract class AvatarRendererMixin
     extends LivingEntityRenderer<Avatar, AvatarRenderState, PlayerModel> {
     // Chams

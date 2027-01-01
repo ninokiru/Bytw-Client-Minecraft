@@ -7,7 +7,6 @@ package meteordevelopment.meteorclient.events.world;
 
 import java.net.InetSocketAddress;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class ServerConnectEndEvent {
     private static final ServerConnectEndEvent INSTANCE = new ServerConnectEndEvent();
     public InetSocketAddress address;

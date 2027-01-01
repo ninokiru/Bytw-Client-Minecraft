@@ -408,7 +408,6 @@ public class Surround extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onPacketReceive(PacketEvent.Receive event) {
         if (event.packet instanceof ClientboundPlayerCombatKillPacket packet) {
             Entity entity = mc.level.getEntity(packet.playerId());
@@ -453,7 +452,6 @@ public class Surround extends Module {
         return true;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean blockFilter(Block block) {
         return block.getExplosionResistance() >= 600 && block.defaultDestroyTime() >= 0 && block != Blocks.REINFORCED_DEEPSLATE;
     }

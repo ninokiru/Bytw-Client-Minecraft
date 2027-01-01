@@ -87,7 +87,6 @@ public class SlotUtils {
         return i;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private static int creativeInventory(int i) {
         if (CreativeModeInventoryScreenAccessor.meteor$getSelectedTab() != BuiltInRegistries.CREATIVE_MODE_TAB.getValue(CreativeModeTabsAccessor.meteor$getInventory()))
             return -1;

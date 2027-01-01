@@ -98,7 +98,6 @@ public class ProjectileEntitySimulator {
 
     // held items
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public boolean set(Entity user, ItemStack itemStack, double angleOffset, boolean accurate, float tickDelta) {
         Item item = itemStack.getItem();
 
@@ -142,7 +141,6 @@ public class ProjectileEntitySimulator {
         return true;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void set(Entity user, double angleOffset, boolean accurate, float tickDelta, MotionData data) {
         // I lost my mind for an hour trying to figure out why arrows and tridents were spawning lower than expected,
         // and it was because no slow air strict was silently causing the player to crouch AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -190,7 +188,6 @@ public class ProjectileEntitySimulator {
         setSimulationData((Projectile) data.entity().create(mc.level, EntitySpawnReason.NATURAL), data);
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void setFishingBobber(Entity user, float tickDelta, MotionData data) {
         double yaw;
         double pitch;
@@ -354,7 +351,6 @@ public class ProjectileEntitySimulator {
      * simulated projectile may move from its start position through a block, only running the collision check afterwards.
      * The vanilla game has other code to deal with this but this is the easiest way for us to fix it.
      */
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private SimulationStep getCollision() {
         HitResult blockCollision = mc.level.clipIncludingBorder(new ClipContext(
             prevPos3d,
@@ -427,7 +423,6 @@ public class ProjectileEntitySimulator {
      * {@link Projectile#onHit(HitResult)}
      * {@link ProjectileDeflection}
      */
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean hitOrDeflect(HitResult hitResult) {
         if (hitResult instanceof EntityHitResult entityHitResult) {
             Entity entity = entityHitResult.getEntity();

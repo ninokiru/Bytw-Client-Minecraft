@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui.widgets;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.gui.widgets.containers.WHorizontalList;
 import meteordevelopment.meteorclient.utils.misc.Names;
 import net.minecraft.core.component.DataComponents;
@@ -22,12 +20,12 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public class WItemWithLabel extends WHorizontalList {
     private ItemStack itemStack;
-    private @Nullable String name;
+    private String name;
 
-    private @Nullable WItem item;
-    private @Nullable WLabel label;
+    private WItem item;
+    private WLabel label;
 
-    public WItemWithLabel(ItemStack itemStack, @Nullable String name) {
+    public WItemWithLabel(ItemStack itemStack, String name) {
         this.itemStack = itemStack;
         this.name = name;
     }
@@ -35,10 +33,9 @@ public class WItemWithLabel extends WHorizontalList {
     @Override
     public void init() {
         item = add(theme.item(itemStack)).widget();
-        label = add(theme.label((name != null ? name : "") + getStringToAppend())).widget();
+        label = add(theme.label(name + getStringToAppend())).widget();
     }
 
-    @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
     private String getStringToAppend() {
         String str = "";
 
@@ -62,13 +59,13 @@ public class WItemWithLabel extends WHorizontalList {
 
     public void set(ItemStack itemStack) {
         this.itemStack = itemStack;
-        if (item != null) item.itemStack = itemStack;
+        item.itemStack = itemStack;
 
         name = Names.get(itemStack);
-        if (label != null) label.set(name + getStringToAppend());
+        label.set(name + getStringToAppend());
     }
 
     public String getLabelText() {
-        return label == null ? (name != null ? name : "") : label.get();
+        return label == null ? name : label.get();
     }
 }

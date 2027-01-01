@@ -371,7 +371,6 @@ public class ElytraFly extends Module {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onActivate() {
         currentMode.onActivate();
         if ((chestSwap.get() == ChestSwapMode.Always || chestSwap.get() == ChestSwapMode.WaitForGround)
@@ -381,7 +380,6 @@ public class ElytraFly extends Module {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void onDeactivate() {
         if (autoPilot.get()) mc.options.keyUp.setDown(false);
 
@@ -526,7 +524,6 @@ public class ElytraFly extends Module {
     //Ground
     private class StaticGroundListener {
         @EventHandler
-        @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
         private void chestSwapGroundListener(PlayerMoveEvent event) {
             if (mc.player != null && mc.player.onGround()) {
                 if (mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA) {

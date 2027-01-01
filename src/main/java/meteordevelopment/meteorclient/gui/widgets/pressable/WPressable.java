@@ -7,13 +7,12 @@ package meteordevelopment.meteorclient.gui.widgets.pressable;
 
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import net.minecraft.client.input.MouseButtonEvent;
-import org.jspecify.annotations.Nullable;
 
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
 
 public abstract class WPressable extends WWidget {
-    public @Nullable Runnable action;
+    public Runnable action;
 
     protected boolean pressed;
 

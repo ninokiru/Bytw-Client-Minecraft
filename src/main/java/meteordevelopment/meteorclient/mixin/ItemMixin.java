@@ -36,7 +36,6 @@ public abstract class ItemMixin {
     }
 
     @ModifyExpressionValue(method = "getPlayerPOVHitResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;calculateViewVector(FF)Lnet/minecraft/world/phys/Vec3;"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private static Vec3 fixRotation(Vec3 original, Level level, Player player, ClipContext.Fluid fluid) {
         if (player == mc.player && Rotations.rotating) return Rotations.getServerDirection();
         return original;

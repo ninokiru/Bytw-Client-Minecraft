@@ -56,7 +56,6 @@ public class PathFinder {
         return getBlockStateAtPos(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ()).isAir();
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public Vec3 getNextStraightPos() {
         Vec3 nextPos = new Vec3(mc.player.getX(), mc.player.getY(), mc.player.getZ());
         double multiplier = 1.0;
@@ -121,12 +120,10 @@ public class PathFinder {
         return isAir(getBlockAtPos(blockPos));
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public boolean isAir(Block block) {
         return block == Blocks.AIR;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public boolean isWater(Block block) {
         return block == Blocks.WATER;
     }

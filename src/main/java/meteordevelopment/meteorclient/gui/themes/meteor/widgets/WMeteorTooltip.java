@@ -17,7 +17,6 @@ public class WMeteorTooltip extends WTooltip implements MeteorWidget {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         if (TextRenderer.get() == VanillaTextRenderer.INSTANCE) {
             renderer.fill(this, theme().backgroundColor.get());

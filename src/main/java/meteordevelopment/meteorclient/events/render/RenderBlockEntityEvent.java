@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.render;
 import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class RenderBlockEntityEvent extends Cancellable {
     private static final RenderBlockEntityEvent INSTANCE = new RenderBlockEntityEvent();
 

@@ -41,7 +41,7 @@ What it was used for (if any):
 
 - [ ] I have read every line of this diff and can explain and justify each change without the model's help.
 - [ ] I wrote this description myself.
-- [ ] I am entitled to submit this code under LGPL-3.0 and it was not copied from an incompatible source.
+- [ ] I am entitled to submit this code under GPL-3.0 and it was not copied from an incompatible source.
 
 ## Testing and checks (required)
 

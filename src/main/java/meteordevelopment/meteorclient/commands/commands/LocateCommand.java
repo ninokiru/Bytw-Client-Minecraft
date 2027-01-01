@@ -38,10 +38,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public class LocateCommand extends Command {
-    @SuppressWarnings("NullAway") // Assigned while scanning structures
-    private @Nullable Vec3 firstStart, firstEnd;
-    @SuppressWarnings("NullAway") // Assigned while scanning structures
-    private @Nullable Vec3 secondStart, secondEnd;
+    private Vec3 firstStart, firstEnd;
+    private Vec3 secondStart, secondEnd;
 
     private final List<Block> netherFortressBlocks = List.of(
         Blocks.NETHER_BRICKS,
@@ -73,16 +71,14 @@ public class LocateCommand extends Command {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         // Overworld structures
 
         builder.then(literal("buried_treasure").executes(_ -> {
-            ItemStack stack = player().getInventory().getSelectedItem();
-            Component nameComponent = stack.get(DataComponents.ITEM_NAME);
+            ItemStack stack = mc.player.getInventory().getSelectedItem();
             if (stack.getItem() != Items.FILLED_MAP
-                || nameComponent == null
-                || !nameComponent.getString().equals(Component.translatable("item.minecraft.buried_treasure_map").getString())) {
+                || stack.get(DataComponents.ITEM_NAME) == null
+                || !stack.get(DataComponents.ITEM_NAME).getString().equals(Component.translatable("item.minecraft.buried_treasure_map").getString())) {
                 error("You need to hold a (highlight)buried treasure map(default)!");
                 return SINGLE_SUCCESS;
             }
@@ -109,11 +105,10 @@ public class LocateCommand extends Command {
         }));
 
         builder.then(literal("mansion").executes(_ -> {
-            ItemStack stack = player().getInventory().getSelectedItem();
-            Component nameComponent = stack.get(DataComponents.ITEM_NAME);
+            ItemStack stack = mc.player.getInventory().getSelectedItem();
             if (stack.getItem() != Items.FILLED_MAP
-                || nameComponent == null
-                || !nameComponent.getString().equals(Component.translatable("item.minecraft.woodland_mansion_map").getString())) {
+                || stack.get(DataComponents.ITEM_NAME) == null
+                || !stack.get(DataComponents.ITEM_NAME).getString().equals(Component.translatable("item.minecraft.woodland_mansion_map").getString())) {
                 error("You need to hold a (highlight)woodland mansion map(default)!");
                 return SINGLE_SUCCESS;
             }
@@ -140,11 +135,10 @@ public class LocateCommand extends Command {
         }));
 
         builder.then(literal("monument").executes(_ -> {
-            ItemStack stack = player().getInventory().getSelectedItem();
-            Component nameComponent = stack.get(DataComponents.ITEM_NAME);
+            ItemStack stack = mc.player.getInventory().getSelectedItem();
             if (stack.getItem() == Items.FILLED_MAP
-                && nameComponent != null
-                && nameComponent.getString().equals(Component.translatable("item.minecraft.ocean_monument_map").getString())) {
+                && stack.get(DataComponents.ITEM_NAME) != null
+                && stack.get(DataComponents.ITEM_NAME).getString().equals(Component.translatable("item.minecraft.ocean_monument_map").getString())) {
 
                 MapDecorations mapDecorationsComponent = stack.get(DataComponents.MAP_DECORATIONS);
                 if (mapDecorationsComponent == null) {
@@ -216,7 +210,7 @@ public class LocateCommand extends Command {
         // Nether structures
 
         builder.then(literal("nether_fortress").executes(_ -> {
-            if (level().dimension() != Level.NETHER) {
+            if (mc.level.dimension() != Level.NETHER) {
                 error("You need to be in the nether to locate a nether fortress.");
                 return SINGLE_SUCCESS;
             }
@@ -241,7 +235,7 @@ public class LocateCommand extends Command {
         // End structures
 
         builder.then(literal("end_city").executes(_ -> {
-            if (level().dimension() != Level.END) {
+            if (mc.level.dimension() != Level.END) {
                 error("You need to be in the end to locate an end city.");
                 return SINGLE_SUCCESS;
             }
@@ -266,7 +260,7 @@ public class LocateCommand extends Command {
         // Misc structures
 
         builder.then(literal("lodestone").executes(_ -> {
-            ItemStack stack = player().getInventory().getSelectedItem();
+            ItemStack stack = mc.player.getInventory().getSelectedItem();
             if (stack.getItem() != Items.COMPASS) {
                 error("You need to hold a (highlight)lodestone(default) compass!");
                 return SINGLE_SUCCESS;
@@ -318,7 +312,6 @@ public class LocateCommand extends Command {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void onReadPacket(PacketEvent.Receive event) {
         if (event.packet instanceof ClientboundAddEntityPacket packet && packet.getType() == EntityTypes.EYE_OF_ENDER) {
             firstPosition(packet.getX(), packet.getY(), packet.getZ());
@@ -362,12 +355,8 @@ public class LocateCommand extends Command {
             return;
         }
 
-        Vec3 firstStart = this.firstStart;
-        Vec3 firstEnd = this.firstEnd;
-        Vec3 secondStart = this.secondStart;
-        Vec3 secondEnd = this.secondEnd;
-        final double[] start = new double[]{secondStart.x, secondStart.z, secondEnd.x, secondEnd.z};
-        final double[] end = new double[]{firstStart.x, firstStart.z, firstEnd.x, firstEnd.z};
+        final double[] start = new double[]{this.secondStart.x, this.secondStart.z, this.secondEnd.x, this.secondEnd.z};
+        final double[] end = new double[]{this.firstStart.x, this.firstStart.z, this.firstEnd.x, this.firstEnd.z};
         final double[] intersection = calcIntersection(start, end);
         if (Double.isNaN(intersection[0]) || Double.isNaN(intersection[1]) || Double.isInfinite(intersection[0]) || Double.isInfinite(intersection[1])) {
             error("Unable to calculate intersection.");

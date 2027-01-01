@@ -14,37 +14,16 @@ import meteordevelopment.meteorclient.systems.config.Config;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
-import java.util.Objects;
 
 public abstract class Command {
     protected static RegistryAccess REGISTRY_ACCESS = RegistryAccess.EMPTY;
     protected static final int SINGLE_SUCCESS = com.mojang.brigadier.Command.SINGLE_SUCCESS;
     protected static final Minecraft mc = MeteorClient.mc;
-
-    protected static LocalPlayer player() {
-        return Objects.requireNonNull(mc.player, "This command can only be used in-game.");
-    }
-
-    protected static ClientLevel level() {
-        return Objects.requireNonNull(mc.level, "This command can only be used in-game.");
-    }
-
-    protected static ClientPacketListener connection() {
-        return Objects.requireNonNull(mc.getConnection(), "This command requires a server connection.");
-    }
-
-    protected static MultiPlayerGameMode gameMode() {
-        return Objects.requireNonNull(mc.gameMode, "This command can only be used in-game.");
-    }
 
     private final String name;
     private final String title;

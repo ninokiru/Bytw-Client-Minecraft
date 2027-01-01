@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.blaze3d.platform.InputConstants;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.meteor.KeyInputEvent;
@@ -24,7 +22,7 @@ public class KeybindSetting extends Setting<Keybind> {
     private final Runnable action;
     public WKeybind widget;
 
-    public KeybindSetting(String name, String description, Keybind defaultValue, @Nullable Consumer<Keybind> onChanged, @Nullable Consumer<Setting<Keybind>> onModuleActivated, @Nullable IVisible visible, Runnable action) {
+    public KeybindSetting(String name, String description, Keybind defaultValue, Consumer<Keybind> onChanged, Consumer<Setting<Keybind>> onModuleActivated, IVisible visible, Runnable action) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.action = action;
@@ -68,7 +66,7 @@ public class KeybindSetting extends Setting<Keybind> {
     }
 
     @Override
-    protected @Nullable Keybind parseImpl(String str) {
+    protected Keybind parseImpl(String str) {
         try {
             return Keybind.fromKey(Integer.parseInt(str.trim()));
         } catch (NumberFormatException _) {

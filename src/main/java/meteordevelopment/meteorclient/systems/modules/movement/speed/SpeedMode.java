@@ -11,13 +11,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
-public class SpeedMode {
+public abstract class SpeedMode {
     protected final Minecraft mc;
     protected final Speed settings;
     private final SpeedModes type;
 
     protected int stage;
     protected double distance, speed;
+    protected long timer;
 
     public SpeedMode(SpeedModes type) {
         this.settings = Modules.get().get(Speed.class);
@@ -29,14 +30,14 @@ public class SpeedMode {
     public void onTick() {
     }
 
-    public void onMove(PlayerMoveEvent event) {
-    }
+    public abstract void onMove(PlayerMoveEvent event);
 
     public void onRubberband() {
         reset();
     }
 
     public void onActivate() {
+        reset();
     }
 
     public void onDeactivate() {
@@ -59,6 +60,7 @@ public class SpeedMode {
         stage = 0;
         distance = 0;
         speed = 0.2873;
+        timer = 0;
     }
 
     protected double getHop(double height) {
@@ -67,7 +69,15 @@ public class SpeedMode {
         return height;
     }
 
+    protected double getMoveSpeed() {
+        return settings.getMoveSpeed();
+    }
+
     public String getHudString() {
         return type.name();
+    }
+
+    public SpeedModes getType() {
+        return type;
     }
 }

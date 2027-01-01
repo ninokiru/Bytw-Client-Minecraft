@@ -43,14 +43,12 @@ public class PlayerHeadTexture extends Texture {
                 IntBuffer comp = stack.mallocInt(1);
 
                 ByteBuffer image = STBImage.stbi_load_from_memory(data, width, height, comp, 4);
-                if (image == null) return;
-
                 upload(image);
                 STBImage.stbi_image_free(image);
             }
             MemoryUtil.memFree(data);
         } catch (IOException e) {
-            MeteorClient.LOG.error("Failed to load player head texture", e);
+            e.printStackTrace();
         }
     }
 

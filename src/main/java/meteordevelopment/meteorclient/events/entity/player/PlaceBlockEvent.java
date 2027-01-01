@@ -9,7 +9,6 @@ import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class PlaceBlockEvent extends Cancellable {
     private static final PlaceBlockEvent INSTANCE = new PlaceBlockEvent();
 

@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.renderer.GuiDebugRenderer;
@@ -44,10 +42,10 @@ public abstract class WidgetScreen extends Screen {
     private static final GuiRenderer RENDERER = new GuiRenderer();
     private static final GuiDebugRenderer DEBUG_RENDERER = new GuiDebugRenderer();
 
-    public @Nullable Runnable taskAfterRender;
-    protected @Nullable Runnable enterAction;
+    public Runnable taskAfterRender;
+    protected Runnable enterAction;
 
-    public @Nullable Screen parent;
+    public Screen parent;
     private final WContainer root;
 
     protected final GuiTheme theme;
@@ -63,7 +61,7 @@ public abstract class WidgetScreen extends Screen {
 
     public double animProgress;
 
-    private @Nullable List<Runnable> onClosed;
+    private List<Runnable> onClosed;
 
     protected boolean firstInit = true;
 
@@ -214,7 +212,7 @@ public abstract class WidgetScreen extends Screen {
 
         // Select next text box if TAB was pressed
         if (input.key() == KEY_TAB) {
-            AtomicReference<WTextBox> firstTextBox = new AtomicReference<>();
+            AtomicReference<WTextBox> firstTextBox = new AtomicReference<>(null);
             AtomicBoolean done = new AtomicBoolean(false);
             AtomicBoolean foundFocused = new AtomicBoolean(false);
 
@@ -295,9 +293,7 @@ public abstract class WidgetScreen extends Screen {
         theme.beforeRender();
 
         RENDERER.begin(graphics);
-        // Smoothstep easing so opening/closing decelerates instead of moving linearly
-        double eased = animProgress * animProgress * (3 - 2 * animProgress);
-        RENDERER.setAlpha(eased);
+        RENDERER.setAlpha(animProgress);
         root.render(RENDERER, mouseX, mouseY, delta / 20);
         RENDERER.setAlpha(1);
         RENDERER.end();

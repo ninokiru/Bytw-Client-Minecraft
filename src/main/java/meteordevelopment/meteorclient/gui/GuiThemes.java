@@ -6,8 +6,6 @@
 package meteordevelopment.meteorclient.gui;
 
 import meteordevelopment.meteorclient.MeteorClient;
-import meteordevelopment.meteorclient.gui.themes.bytw.BytwGuiTheme;
-import meteordevelopment.meteorclient.gui.themes.bytw.BytwLightGuiTheme;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.utils.PostInit;
 import meteordevelopment.meteorclient.utils.PreInit;
@@ -33,8 +31,6 @@ public class GuiThemes {
 
     @PreInit
     public static void init() {
-        add(new BytwGuiTheme());
-        add(new BytwLightGuiTheme());
         add(new MeteorGuiTheme());
     }
 
@@ -46,12 +42,11 @@ public class GuiThemes {
 
                 if (tag != null) select(tag.getStringOr("currentTheme", ""));
             } catch (IOException e) {
-                MeteorClient.LOG.error("Error reading themes", e);
+                e.printStackTrace();
             }
         }
 
-        // Migrate to the new default theme once (existing installs still keep their choice if they reselect Meteor)
-        if (theme == null || theme.name.equals("Meteor")) select("Bytw");
+        if (theme == null) select("Meteor");
     }
 
     public static void add(GuiTheme theme) {
@@ -95,7 +90,7 @@ public class GuiThemes {
                     if (tag != null) get().fromTag(tag);
                 }
             } catch (IOException e) {
-                MeteorClient.LOG.error("Error reading themes", e);
+                e.printStackTrace();
             }
 
             // Save global gui settings with the new theme
@@ -127,7 +122,7 @@ public class GuiThemes {
                 THEMES_FOLDER.mkdirs();
                 NbtIo.write(tag, new File(THEMES_FOLDER, get().name + ".nbt").toPath());
             } catch (IOException e) {
-                MeteorClient.LOG.error("Error reading themes", e);
+                e.printStackTrace();
             }
         }
     }
@@ -140,7 +135,7 @@ public class GuiThemes {
             FOLDER.mkdirs();
             NbtIo.write(tag, FILE.toPath());
         } catch (IOException e) {
-            MeteorClient.LOG.error("Error saving current theme", e);
+            e.printStackTrace();
         }
     }
 

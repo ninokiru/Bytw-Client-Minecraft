@@ -312,7 +312,6 @@ public class StorageESP extends Module {
     }
 
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void renderBox(Render3DEvent event, BlockEntity blockEntity) {
         double x1 = blockEntity.getBlockPos().getX();
         double y1 = blockEntity.getBlockPos().getY();

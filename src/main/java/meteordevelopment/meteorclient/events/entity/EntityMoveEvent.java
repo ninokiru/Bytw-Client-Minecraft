@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.entity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class EntityMoveEvent {
     private static final EntityMoveEvent INSTANCE = new EntityMoveEvent();
 

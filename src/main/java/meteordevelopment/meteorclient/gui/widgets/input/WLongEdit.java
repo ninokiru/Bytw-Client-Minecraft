@@ -5,12 +5,9 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.gui.widgets.containers.WHorizontalList;
 
-@SuppressWarnings("NullAway") // Widget fields are assigned in init() before first render
-public class WLongEdit extends WHorizontalList  {
+public class WLongEdit extends WHorizontalList {
     private long value;
 
     public final long min, max;

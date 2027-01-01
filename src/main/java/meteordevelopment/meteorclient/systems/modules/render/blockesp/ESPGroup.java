@@ -16,7 +16,6 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.Set;
 
-@SuppressWarnings("LabelledBreakTarget") // Labelled block is the clearest way to exit nested scans here
 public class ESPGroup {
     private static final BlockESP blockEsp = Modules.get().get(BlockESP.class);
 

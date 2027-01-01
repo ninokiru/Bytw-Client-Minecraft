@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 
 import java.util.function.Consumer;
@@ -16,7 +14,7 @@ public class IntSetting extends Setting<Integer> {
     public final int sliderMin, sliderMax;
     public final boolean noSlider;
 
-    private IntSetting(String name, String description, int defaultValue, @Nullable Consumer<Integer> onChanged, @Nullable Consumer<Setting<Integer>> onModuleActivated, @Nullable IVisible visible, int min, int max, int sliderMin, int sliderMax, boolean noSlider) {
+    private IntSetting(String name, String description, int defaultValue, Consumer<Integer> onChanged, Consumer<Setting<Integer>> onModuleActivated, IVisible visible, int min, int max, int sliderMin, int sliderMax, boolean noSlider) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.min = min;
@@ -27,7 +25,7 @@ public class IntSetting extends Setting<Integer> {
     }
 
     @Override
-    protected @Nullable Integer parseImpl(String str) {
+    protected Integer parseImpl(String str) {
         try {
             return Integer.parseInt(str.trim());
         } catch (NumberFormatException _) {

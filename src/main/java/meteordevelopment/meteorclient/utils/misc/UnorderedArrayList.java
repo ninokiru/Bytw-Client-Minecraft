@@ -113,7 +113,6 @@ public class UnorderedArrayList<T> extends AbstractList<T> {
         return size;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public void ensureCapacity(int minCapacity) {
         if (minCapacity > items.length
             && !(items == DEFAULTCAPACITY_EMPTY_ELEMENTDATA
@@ -127,7 +126,6 @@ public class UnorderedArrayList<T> extends AbstractList<T> {
         items = Arrays.copyOf(items, newCapacity(minCapacity));
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private int newCapacity(int minCapacity) {
         // overflow-conscious code
         int oldCapacity = items.length;

@@ -9,7 +9,6 @@ import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class InteractBlockEvent extends Cancellable {
     private static final InteractBlockEvent INSTANCE = new InteractBlockEvent();
 

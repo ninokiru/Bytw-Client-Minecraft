@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui.renderer.packer;
 
-import org.jspecify.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +15,7 @@ public class GuiTexture {
         regions.add(region);
     }
 
-    public @Nullable TextureRegion get(double width, double height) {
+    public TextureRegion get(double width, double height) {
         double targetDiagonal = Math.sqrt(width * width + height * height);
 
         double closestDifference = Double.MAX_VALUE;

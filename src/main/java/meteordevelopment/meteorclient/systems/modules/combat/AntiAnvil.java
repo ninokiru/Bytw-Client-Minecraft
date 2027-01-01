@@ -40,7 +40,6 @@ public class AntiAnvil extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Pre event) {
         for (int i = 0; i <= mc.player.blockInteractionRange(); i++) {
             BlockPos pos = mc.player.blockPosition().offset(0, i + 3, 0);

@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui.widgets;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.tabs.Tab;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
@@ -24,20 +22,6 @@ public abstract class WTopBar extends WHorizontalList {
 
     protected abstract Color getNameColor();
 
-    // Active tab styling hooks
-    protected Color getActiveButtonColor(boolean hovered) {
-        return getButtonColor(false, hovered);
-    }
-
-    protected Color getActiveNameColor() {
-        return getNameColor();
-    }
-
-    // Accent underline under the active tab, or null for none
-    protected @Nullable Color getAccentColor() {
-        return null;
-    }
-
     public WTopBar() {
         spacing = 0;
     }
@@ -45,7 +29,7 @@ public abstract class WTopBar extends WHorizontalList {
     @Override
     public void init() {
         for (Tab tab : Tabs.get()) {
-            add(new WTopBarButton(tab)).expandCellX();
+            add(new WTopBarButton(tab));
         }
     }
 
@@ -65,7 +49,6 @@ public abstract class WTopBar extends WHorizontalList {
         }
 
         @Override
-        @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
         protected void onPressed(int button) {
             Screen screen = mc.gui.screen();
 
@@ -82,23 +65,12 @@ public abstract class WTopBar extends WHorizontalList {
         }
 
         @Override
-        @SuppressWarnings("ReferenceEquality") // Registry singletons: identity comparison is intentional
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
             double pad = pad();
-            boolean active = mc.gui.screen() instanceof TabScreen tabScreen && tabScreen.tab == tab;
+            Color color = getButtonColor(pressed || (mc.gui.screen() instanceof TabScreen tabScreen && tabScreen.tab == tab), mouseOver);
 
-            Color color = active ? getActiveButtonColor(mouseOver) : getButtonColor(pressed, mouseOver);
             renderer.quad(x, y, width, height, color);
-
-            if (active) {
-                Color accent = getAccentColor();
-                if (accent != null) {
-                    double s = theme.scale(2);
-                    renderer.quad(x, y + height - s, width, s, accent);
-                }
-            }
-
-            renderer.text(tab.name, x + width / 2 - theme.textWidth(tab.name) / 2, y + pad, active ? getActiveNameColor() : getNameColor(), false);
+            renderer.text(tab.name, x + pad, y + pad, getNameColor(), false);
         }
     }
 }

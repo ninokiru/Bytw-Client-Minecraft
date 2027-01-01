@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.entity;
 import meteordevelopment.meteorclient.events.Cancellable;
 import net.minecraft.world.item.ItemStack;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class DropItemsEvent extends Cancellable {
     private static final DropItemsEvent INSTANCE = new DropItemsEvent();
 

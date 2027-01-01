@@ -7,10 +7,7 @@ package meteordevelopment.meteorclient.systems.config;
 
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.renderer.Fonts;
-import meteordevelopment.meteorclient.renderer.text.BuiltinFontFace;
 import meteordevelopment.meteorclient.renderer.text.FontFace;
-import meteordevelopment.meteorclient.renderer.text.FontInfo;
-import meteordevelopment.meteorclient.utils.render.FontUtils;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.System;
 import meteordevelopment.meteorclient.systems.Systems;
@@ -48,16 +45,10 @@ public class Config extends System<Config> {
     public final Setting<FontFace> font = sgVisual.add(new FontFaceSetting.Builder()
         .name("font")
         .description("Custom font to use.")
-        .defaultValue(interFont())
         .visible(customFont::get)
         .onChanged(Fonts::load)
         .build()
     );
-
-    private static FontFace interFont() {
-        FontInfo info = FontUtils.getBuiltinFontInfo("Inter-Regular");
-        return info != null ? new BuiltinFontFace(info, "Inter-Regular") : Fonts.DEFAULT_FONT;
-    }
 
     public final Setting<Double> rainbowSpeed = sgVisual.add(new DoubleSetting.Builder()
         .name("rainbow-speed")
@@ -239,10 +230,6 @@ public class Config extends System<Config> {
     public Config fromTag(CompoundTag tag) {
         if (tag.contains("settings")) settings.fromTag(tag.getCompoundOrEmpty("settings"));
         if (tag.contains("dontShowAgainPrompts")) dontShowAgainPrompts = listFromTag(tag, "dontShowAgainPrompts");
-
-        // One-time migration: old configs default to the bundled Pixelation font;
-        // move anything still on it to Inter so existing installs get the new look.
-        if (font.get().info.family().equals("Pixelation")) font.set(interFont());
 
         return this;
     }

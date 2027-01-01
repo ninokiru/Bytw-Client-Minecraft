@@ -32,7 +32,7 @@ public class DropCommand extends Command {
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         // Main Hand
-        builder.then(literal("hand").executes(_ -> drop(player -> gameMode().dropItem(player, true))));
+        builder.then(literal("hand").executes(_ -> drop(player -> mc.gameMode.dropItem(player, true))));
 
         // Offhand
         builder.then(literal("offhand").executes(_ -> drop(_ -> InvUtils.drop().slotOffhand())));
@@ -56,7 +56,7 @@ public class DropCommand extends Command {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 InvUtils.drop().slot(i);
             }
-            if (!player().getOffhandItem().isEmpty()) InvUtils.drop().slotOffhand();
+            if (!mc.player.getOffhandItem().isEmpty()) InvUtils.drop().slotOffhand();
         })));
 
         // Armor
@@ -79,7 +79,6 @@ public class DropCommand extends Command {
         );
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     private void dropItem(LocalPlayer player, CommandContext<SuggestionContext> context, int amount) throws CommandSyntaxException {
         ItemStack stack = ItemArgument.getItem(context, "item").createItemStack(1);
         if (stack.getItem() == Items.AIR) throw NO_SUCH_ITEM.create();
@@ -103,8 +102,8 @@ public class DropCommand extends Command {
     }
 
     private int drop(PlayerConsumer consumer) throws CommandSyntaxException {
-        if (player().isSpectator()) throw NOT_SPECTATOR.create();
-        consumer.accept(player());
+        if (mc.player.isSpectator()) throw NOT_SPECTATOR.create();
+        consumer.accept(mc.player);
         return SINGLE_SUCCESS;
     }
 

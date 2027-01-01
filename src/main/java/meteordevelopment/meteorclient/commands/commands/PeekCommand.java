@@ -25,8 +25,8 @@ public class PeekCommand extends Command {
     @Override
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
-            if (Utils.openContainer(player().getMainHandItem(), ITEMS, true)) return SINGLE_SUCCESS;
-            else if (Utils.openContainer(player().getOffhandItem(), ITEMS, true)) return SINGLE_SUCCESS;
+            if (Utils.openContainer(mc.player.getMainHandItem(), ITEMS, true)) return SINGLE_SUCCESS;
+            else if (Utils.openContainer(mc.player.getOffhandItem(), ITEMS, true)) return SINGLE_SUCCESS;
             else if (mc.crosshairPickEntity instanceof ItemFrame itemFrame && Utils.openContainer(itemFrame.getItem(), ITEMS, true))
                 return SINGLE_SUCCESS;
             else throw CANT_PEEK.create();

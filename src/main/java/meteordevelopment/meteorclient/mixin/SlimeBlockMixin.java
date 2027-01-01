@@ -22,7 +22,6 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 @Mixin(SlimeBlock.class)
 public abstract class SlimeBlockMixin {
     @Inject(method = "stepOn", at = @At("HEAD"), cancellable = true)
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onStepOn(Level level, BlockPos pos, BlockState onState, Entity entity, CallbackInfo ci) {
         if (Modules.get().get(NoSlow.class).slimeBlock() && entity == mc.player) ci.cancel();
     }

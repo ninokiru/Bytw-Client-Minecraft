@@ -51,7 +51,7 @@ public class HelpCommand extends Command {
     }
 
     private MutableComponent getUsageText(Command cmd) {
-        SuggestionContext source = connection().getSuggestionsProvider();
+        SuggestionContext source = mc.getConnection().getSuggestionsProvider();
         CommandNode<SuggestionContext> root = Commands.DISPATCHER.getRoot();
         CommandNode<SuggestionContext> node = root.getChild(cmd.getName());
 

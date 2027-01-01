@@ -223,12 +223,7 @@ tasks {
 
         if (runErrorProne) {
             options.errorprone {
-                // The codebase is still being migrated to full null-safety: NullAway findings are
-                // reported as warnings and fixed incrementally. These two are enforced as errors
-                // because they can hide real logic bugs:
-                check("NullAway", net.ltgt.gradle.errorprone.CheckSeverity.WARN)
-                check("ReferenceEquality", net.ltgt.gradle.errorprone.CheckSeverity.ERROR)
-                check("EqualsGetClass", net.ltgt.gradle.errorprone.CheckSeverity.ERROR)
+                check("NullAway", net.ltgt.gradle.errorprone.CheckSeverity.ERROR)
                 option("NullAway:AnnotatedPackages", "meteordevelopment.meteorclient")
                 option("NullAway:JSpecifyMode", "true")
                 // Event handlers are discovered reflectively by Orbit.

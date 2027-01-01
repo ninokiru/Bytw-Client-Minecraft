@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 
 import java.io.File;
@@ -16,7 +14,7 @@ public class FileSetting extends Setting<File> {
     /** SDL filter extensions, e.g. {@code "txt"}, {@code "txt;json"} or {@code "*"} */
     public final String filter;
 
-    public FileSetting(String name, String description, File defaultValue, @Nullable Consumer<File> onChanged, @Nullable Consumer<Setting<File>> onModuleActivated, @Nullable IVisible visible, String filter) {
+    public FileSetting(String name, String description, File defaultValue, Consumer<File> onChanged, Consumer<Setting<File>> onModuleActivated, IVisible visible, String filter) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         this.filter = filter;

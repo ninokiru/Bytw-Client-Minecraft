@@ -19,7 +19,6 @@ import net.minecraft.world.level.material.FluidState;
  * again and leading to a stack overflow crash. Introduced in
  * <a href="https://github.com/MeteorDevelopment/meteor-client/pull/5449">this pull request</a>
  */
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class CanWalkOnFluidEvent {
     private static final CanWalkOnFluidEvent INSTANCE = new CanWalkOnFluidEvent();
 

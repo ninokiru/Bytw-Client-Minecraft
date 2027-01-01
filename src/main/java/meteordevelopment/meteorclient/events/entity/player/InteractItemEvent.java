@@ -8,7 +8,6 @@ package meteordevelopment.meteorclient.events.entity.player;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 
-@SuppressWarnings("NullAway") // Fields are assigned in the static get() factory before the event is posted
 public class InteractItemEvent {
     private static final InteractItemEvent INSTANCE = new InteractItemEvent();
 

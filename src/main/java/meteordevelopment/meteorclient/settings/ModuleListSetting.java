@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +19,7 @@ import java.util.function.Consumer;
 public class ModuleListSetting extends Setting<List<Module>> {
     private static List<String> suggestions;
 
-    public ModuleListSetting(String name, String description, List<Module> defaultValue, @Nullable Consumer<List<Module>> onChanged, @Nullable Consumer<Setting<List<Module>>> onModuleActivated, @Nullable IVisible visible) {
+    public ModuleListSetting(String name, String description, List<Module> defaultValue, Consumer<List<Module>> onChanged, Consumer<Setting<List<Module>>> onModuleActivated, IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
     }
 

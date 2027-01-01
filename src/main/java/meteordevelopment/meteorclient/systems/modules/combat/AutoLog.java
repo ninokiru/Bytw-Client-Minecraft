@@ -175,7 +175,6 @@ public class AutoLog extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onTick(TickEvent.Post event) {
         float playerHealth = mc.player.getHealth();
         if (playerHealth <= 0) {

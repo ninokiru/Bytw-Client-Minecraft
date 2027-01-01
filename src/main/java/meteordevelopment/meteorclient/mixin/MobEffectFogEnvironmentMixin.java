@@ -22,7 +22,6 @@ public abstract class MobEffectFogEnvironmentMixin {
     public abstract Holder<MobEffect> getMobEffect();
 
     @ModifyReturnValue(method = "isApplicable", at = @At("RETURN"))
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean modifyShouldApply(boolean original) {
         NoRender noRender = Modules.get().get(NoRender.class);
         if (getMobEffect() == MobEffects.BLINDNESS) return original && !noRender.noBlindness();

@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui.screens;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.WindowScreen;
@@ -24,8 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@SuppressWarnings("NullAway") // Widget fields are assigned in init() before first render
-public class NotebotSongsScreen extends WindowScreen  {
+public class NotebotSongsScreen extends WindowScreen {
     private static final Notebot notebot = Modules.get().get(Notebot.class);
 
     private WTextBox filter;

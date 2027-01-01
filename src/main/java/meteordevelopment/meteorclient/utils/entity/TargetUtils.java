@@ -57,7 +57,6 @@ public class TargetUtils {
     }
 
     @Nullable
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static Player getPlayerTarget(double range, SortPriority priority) {
         if (!Utils.canUpdate()) return null;
         return (Player) get(entity -> {

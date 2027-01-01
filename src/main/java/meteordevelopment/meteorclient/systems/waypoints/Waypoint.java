@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.systems.waypoints;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
 import meteordevelopment.meteorclient.settings.*;
@@ -150,7 +148,7 @@ public class Waypoint implements ISerializable<Waypoint> {
         color.get().a = preA;
     }
 
-    public @Nullable BlockPos getPos() {
+    public BlockPos getPos() {
         Dimension dim = dimension.get();
         BlockPos pos = this.pos.get();
 
@@ -237,7 +235,6 @@ public class Waypoint implements ISerializable<Waypoint> {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;

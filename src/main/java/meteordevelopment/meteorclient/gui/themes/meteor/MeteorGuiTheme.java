@@ -170,11 +170,7 @@ public class MeteorGuiTheme extends GuiTheme {
     private final Setting<SettingColor> starscriptAccessedObjects = color(sgStarscript, "starscript-accessed-objects", "Color of accessed objects (before a dot) in Starscript code.", new SettingColor(152, 118, 170));
 
     public MeteorGuiTheme() {
-        this("Meteor");
-    }
-
-    public MeteorGuiTheme(String name) {
-        super(name);
+        super("Meteor");
 
         settingsFactory = new DefaultSettingsWidgetFactory(this);
     }
@@ -292,11 +288,6 @@ public class MeteorGuiTheme extends GuiTheme {
     @Override
     public WQuad quad(Color color) {
         return w(new WMeteorQuad(color));
-    }
-
-    @Override
-    public WCard card(String title, String description) {
-        return w(new WMeteorCard(title, description));
     }
 
     @Override

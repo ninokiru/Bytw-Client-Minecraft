@@ -22,8 +22,6 @@ public class Tabs {
 
     @PreInit(dependencies = PathManagers.class)
     public static void init() {
-        add(new HomeTab());
-
         add(new ModulesTab());
         add(new ConfigTab());
         add(new GuiTab());

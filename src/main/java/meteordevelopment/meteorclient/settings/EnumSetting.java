@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.settings;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.utils.world.Dimension;
 import net.minecraft.nbt.CompoundTag;
 
@@ -20,7 +18,7 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     private final List<String> suggestions;
 
     @SuppressWarnings("unchecked")
-    public EnumSetting(String name, String description, T defaultValue, @Nullable Consumer<T> onChanged, @Nullable Consumer<Setting<T>> onModuleActivated, @Nullable IVisible visible) {
+    public EnumSetting(String name, String description, T defaultValue, Consumer<T> onChanged, Consumer<Setting<T>> onModuleActivated, IVisible visible) {
         super(name, description, defaultValue, onChanged, onModuleActivated, visible);
 
         values = (T[]) defaultValue.getDeclaringClass().getEnumConstants();
@@ -29,7 +27,7 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     }
 
     @Override
-    protected @Nullable T parseImpl(String str) {
+    protected T parseImpl(String str) {
         for (T possibleValue : values) {
             if (str.equalsIgnoreCase(possibleValue.toString())) return possibleValue;
         }

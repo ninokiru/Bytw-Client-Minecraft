@@ -5,8 +5,6 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
-import org.jspecify.annotations.Nullable;
-
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import meteordevelopment.meteorclient.gui.GuiKeyEvents;
@@ -31,11 +29,11 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 public abstract class WTextBox extends WWidget {
     private static final Renderer DEFAULT_RENDERER = (renderer, x, y, text, color) -> renderer.text(text, x, y, color, false);
 
-    public @Nullable Runnable action;
-    public @Nullable Runnable actionOnUnfocused;
+    public Runnable action;
+    public Runnable actionOnUnfocused;
 
     protected String text;
-    protected @Nullable String placeholder;
+    protected String placeholder;
     protected CharFilter filter;
 
     protected final Renderer renderer;
@@ -49,15 +47,15 @@ public abstract class WTextBox extends WWidget {
     protected int selectionStart, selectionEnd;
     private int preSelectionCursor;
 
-    private @Nullable List<String> completions;
+    private List<String> completions;
     private int completionsStart;
-    private @Nullable WContainer completionsW;
+    private WContainer completionsW;
 
     public WTextBox(String text, CharFilter filter, Class<? extends Renderer> renderer) {
         this(text, null, filter, renderer);
     }
 
-    public WTextBox(String text, @Nullable String placeholder, CharFilter filter, @Nullable Class<? extends Renderer> renderer) {
+    public WTextBox(String text, String placeholder, CharFilter filter, Class<? extends Renderer> renderer) {
         this.text = text;
         this.placeholder = placeholder;
         this.filter = filter;
@@ -512,9 +510,7 @@ public abstract class WTextBox extends WWidget {
             }
 
             return true;
-        } else if (input.key() == KEY_DOWN && completionsW != null && completions != null) {
-            WContainer completionsW = this.completionsW;
-            List<String> completions = this.completions;
+        } else if (input.key() == KEY_DOWN && completionsW != null) {
             int currentI = getSelectedCompletion();
 
             if (currentI == Math.min(5, completions.size() - 1)) {
@@ -529,7 +525,6 @@ public abstract class WTextBox extends WWidget {
 
             return true;
         } else if (input.key() == KEY_UP && completionsW != null) {
-            WContainer completionsW = this.completionsW;
             int currentI = getSelectedCompletion();
 
             if (currentI == 0) {
@@ -549,8 +544,6 @@ public abstract class WTextBox extends WWidget {
     }
 
     private int getSelectedCompletion() {
-        if (completionsW == null) return -1;
-
         for (int i = 0; i < completionsW.cells.size(); i++) {
             ICompletionItem item = (ICompletionItem) completionsW.cells.get(i).widget();
             if (!item.isSelected()) continue;
@@ -585,7 +578,6 @@ public abstract class WTextBox extends WWidget {
         if (isFocused()) GuiKeyEvents.canUseKeys = false;
 
         if (completionsW != null && focused) {
-            WContainer completionsW = this.completionsW;
             renderer.absolutePost(() -> {
                 renderer.beginRender();
                 completionsW.render(renderer, mouseX, mouseY, delta);
@@ -683,8 +675,6 @@ public abstract class WTextBox extends WWidget {
     }
 
     private void createCompletions(int selected) {
-        if (completions == null) return;
-
         completionsW = createCompletionsRootWidget();
         completionsW.theme = theme;
 
@@ -755,7 +745,7 @@ public abstract class WTextBox extends WWidget {
     public interface Renderer {
         void render(GuiRenderer renderer, double x, double y, String text, Color color);
 
-        default @Nullable List<String> getCompletions(String text, int position) {
+        default List<String> getCompletions(String text, int position) {
             return null;
         }
     }

@@ -186,7 +186,6 @@ public class NoFall extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onReceivePacket(PacketEvent.Receive event) {
         if (event.packet instanceof ClientboundBlockChangedAckPacket(int sequence)) {
             mc.execute(() -> {
@@ -257,7 +256,6 @@ public class NoFall extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onPlaceTick(TickEvent.Pre event) {
         if (!Utils.canUpdate() || mode.get() != Mode.Place) return;
         if (placementWorld != mc.level) {
@@ -393,7 +391,6 @@ public class NoFall extends Module {
         return null;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void queueBucketUse(FindItemResult item, BlockHitResult hit, PlacedItem placedItem, boolean pickup) {
         if (!item.found()) return;
         ClientLevel world = mc.level;

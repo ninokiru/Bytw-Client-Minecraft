@@ -62,6 +62,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.Random;
 
 public class CrystalAura extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
@@ -150,6 +151,66 @@ public class CrystalAura extends Module {
         .description("Entities to attack.")
         .onlyAttackable()
         .defaultValue(EntityTypes.PLAYER, EntityTypes.WARDEN, EntityTypes.WITHER)
+        .build()
+    );
+
+    // Humanizer
+    private final SettingGroup sgHumanizer = settings.createGroup("Humanizer");
+
+    private final Setting<Boolean> humanize = sgHumanizer.add(new BoolSetting.Builder()
+        .name("humanize")
+        .description("Adds small random variations to placement/breaking to appear more human.")
+        .defaultValue(true)
+        .build()
+    );
+
+    private final Setting<Double> yawJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("yaw-jitter")
+        .description("Random yaw variation in degrees when rotating.")
+        .defaultValue(0.5)
+        .min(0)
+        .sliderMax(3)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> pitchJitter = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("pitch-jitter")
+        .description("Random pitch variation in degrees when rotating.")
+        .defaultValue(0.3)
+        .min(0)
+        .sliderMax(2)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Integer> placeDelayHumanizer = sgHumanizer.add(new IntSetting.Builder()
+        .name("place-delay")
+        .description("Random delay in ticks between placements (0 = every tick).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(5)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Integer> breakDelayHumanizer = sgHumanizer.add(new IntSetting.Builder()
+        .name("break-delay")
+        .description("Random delay in ticks between breaks (0 = every tick).")
+        .defaultValue(0)
+        .min(0)
+        .sliderMax(5)
+        .visible(humanize::get)
+        .build()
+    );
+
+    private final Setting<Double> rotateVariance = sgHumanizer.add(new DoubleSetting.Builder()
+        .name("rotate-variance")
+        .description("Chance to skip rotation for a more natural look (0-1).")
+        .defaultValue(0.1)
+        .min(0)
+        .sliderMax(0.5)
+        .visible(humanize::get)
         .build()
     );
 
@@ -406,7 +467,7 @@ public class CrystalAura extends Module {
     public final Setting<List<Module>> pauseModules = sgPause.add(new ModuleListSetting.Builder()
         .name("pause-modules")
         .description("Pauses while any of the selected modules are active.")
-        .defaultValue(BedAura.class)
+        .defaultValue()
         .build()
     );
 
@@ -597,6 +658,11 @@ public class CrystalAura extends Module {
 
     private double renderDamage;
 
+    // Humanizer fields
+    private int placeDelayCounter = 0;
+    private int breakDelayCounter = 0;
+    private final Random random = new Random();
+
     public CrystalAura() {
         super(Categories.Combat, "crystal-aura", "Automatically places and attacks crystals.");
     }
@@ -606,6 +672,8 @@ public class CrystalAura extends Module {
         breakTimer = 0;
         placeTimer = 0;
         ticksPassed = 0;
+        placeDelayCounter = 0;
+        breakDelayCounter = 0;
 
         clipContext = new ClipContext(new Vec3(0, 0, 0), new Vec3(0, 0, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player);
 
@@ -709,7 +777,15 @@ public class CrystalAura extends Module {
     private void onPreTickLast(TickEvent.Pre event) {
         // Rotate to last rotation
         if (rotate.get() && lastRotationTimer < getLastRotationStopDelay() && !didRotateThisTick) {
-            Rotations.rotate(isLastRotationPos ? Rotations.getYaw(lastRotationPos) : lastYaw, isLastRotationPos ? Rotations.getPitch(lastRotationPos) : lastPitch, -100, null);
+            double yaw = isLastRotationPos ? Rotations.getYaw(lastRotationPos) : lastYaw;
+            double pitch = isLastRotationPos ? Rotations.getPitch(lastRotationPos) : lastPitch;
+            
+            // Humanizer pitch jitter on return rotation
+            if (humanize.get() && pitchJitter.get() > 0) {
+                pitch += (random.nextDouble() - 0.5) * pitchJitter.get() * 2;
+            }
+            
+            Rotations.rotate(yaw, pitch, -100, null);
         }
     }
 
@@ -756,6 +832,13 @@ public class CrystalAura extends Module {
     private void doBreak() {
         if (!doBreak.get() || breakTimer > 0 || switchTimer > 0 || attacks >= attackFrequency.get()) return;
         if (shouldPause(PauseMode.Break)) return;
+
+        // Humanizer break delay
+        if (humanize.get() && breakDelayHumanizer.get() > 0) {
+            breakDelayCounter++;
+            if (breakDelayCounter < breakDelayHumanizer.get()) return;
+            breakDelayCounter = 0;
+        }
 
         float bestDamage = 0;
         Entity crystal = null;
@@ -831,9 +914,26 @@ public class CrystalAura extends Module {
         // Rotate and attack
         boolean attacked = true;
 
-        if (rotate.get()) {
+        boolean shouldRotate = rotate.get();
+        if (humanize.get() && rotateVariance.get() > 0) {
+            if (random.nextDouble() < rotateVariance.get()) {
+                shouldRotate = false;
+            }
+        }
+
+        if (shouldRotate) {
             double yaw = Rotations.getYaw(crystal);
             double pitch = Rotations.getPitch(crystal, Target.Feet);
+
+            // Humanizer yaw/pitch jitter
+            if (humanize.get()) {
+                if (yawJitter.get() > 0) {
+                    yaw += (random.nextDouble() - 0.5) * yawJitter.get() * 2;
+                }
+                if (pitchJitter.get() > 0) {
+                    pitch += (random.nextDouble() - 0.5) * pitchJitter.get() * 2;
+                }
+            }
 
             if (doYawSteps(yaw, pitch)) {
                 setRotation(true, crystal.position(), 0, 0);
@@ -882,10 +982,16 @@ public class CrystalAura extends Module {
 
     // Place
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void doPlace() {
         if (!doPlace.get() || placeTimer > 0) return;
         if (shouldPause(PauseMode.Place)) return;
+
+        // Humanizer place delay
+        if (humanize.get() && placeDelayHumanizer.get() > 0) {
+            placeDelayCounter++;
+            if (placeDelayCounter < placeDelayHumanizer.get()) return;
+            placeDelayCounter = 0;
+        }
 
         // Return if there are no crystals in hotbar or offhand
         if (!InvUtils.testInHotbar(Items.END_CRYSTAL)) return;
@@ -973,9 +1079,26 @@ public class CrystalAura extends Module {
                 result.getBlockPos().getZ() + 0.5 + result.getDirection().getUnitVec3i().getZ() * 1.0 / 2.0
             );
 
-            if (rotate.get()) {
+            boolean shouldRotate = rotate.get();
+            if (humanize.get() && rotateVariance.get() > 0) {
+                if (random.nextDouble() < rotateVariance.get()) {
+                    shouldRotate = false;
+                }
+            }
+
+            if (shouldRotate) {
                 double yaw = Rotations.getYaw(vec3d);
                 double pitch = Rotations.getPitch(vec3d);
+
+                // Humanizer yaw/pitch jitter
+                if (humanize.get()) {
+                    if (yawJitter.get() > 0) {
+                        yaw += (random.nextDouble() - 0.5) * yawJitter.get() * 2;
+                    }
+                    if (pitchJitter.get() > 0) {
+                        pitch += (random.nextDouble() - 0.5) * pitchJitter.get() * 2;
+                    }
+                }
 
                 if (yawStepMode.get() == YawStepMode.Break || doYawSteps(yaw, pitch)) {
                     setRotation(true, vec3d, 0, 0);
@@ -1199,7 +1322,6 @@ public class CrystalAura extends Module {
         return bestTarget != null && bestTargetTimer > 0 ? EntityUtils.getName(bestTarget) : null;
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void findTargets() {
         targets.clear();
 

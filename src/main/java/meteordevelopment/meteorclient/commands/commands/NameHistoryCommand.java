@@ -51,7 +51,7 @@ public class NameHistoryCommand extends Command {
                 MutableComponent initial = Component.literal(name);
                 initial.append(Component.literal(name.endsWith("s") ? "'" : "'s"));
 
-                Color nameColor = PlayerUtils.getPlayerColor(level().getPlayerByUUID(uuid), Utils.WHITE);
+                Color nameColor = PlayerUtils.getPlayerColor(mc.level.getPlayerByUUID(uuid), Utils.WHITE);
 
                 initial.setStyle(initial.getStyle()
                     .withColor(TextColor.fromRgb(nameColor.getPacked()))
@@ -98,12 +98,10 @@ public class NameHistoryCommand extends Command {
         }));
     }
 
-    @SuppressWarnings("NullAway") // Populated reflectively by Gson
     private static class NameHistory {
         public Name[] username_history;
     }
 
-    @SuppressWarnings("NullAway") // Populated reflectively by Gson
     private static class Name {
         public String name;
         public Date changed_at;

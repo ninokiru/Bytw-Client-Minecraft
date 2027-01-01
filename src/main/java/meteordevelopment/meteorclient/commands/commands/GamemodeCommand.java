@@ -19,7 +19,7 @@ public class GamemodeCommand extends Command {
     public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         for (GameType gameMode : GameType.values()) {
             builder.then(literal(gameMode.getName()).executes(_ -> {
-                gameMode().setLocalMode(gameMode);
+                mc.gameMode.setLocalMode(gameMode);
                 return SINGLE_SUCCESS;
             }));
         }

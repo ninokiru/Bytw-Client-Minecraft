@@ -126,16 +126,10 @@ public class Profile implements ISerializable<Profile> {
     }
 
     @Override
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons / value-based equals: identity or instanceof-safe comparison is intentional here
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Profile profile = (Profile) o;
         return Objects.equals(profile.name.get(), this.name.get());
-    }
-
-    @Override
-    public int hashCode() {
-        return name.get().hashCode();
     }
 }

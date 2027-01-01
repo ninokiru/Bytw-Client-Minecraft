@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.Block;
 public class DisplayItemUtils {
     private DisplayItemUtils() {}
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static ItemStack toStack(Item item) {
         if (item == Items.AIR) return ItemStack.EMPTY;
         return new ItemStack(directHolder(item));
@@ -31,7 +30,6 @@ public class DisplayItemUtils {
         return toStack(block.asItem());
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     public static ItemStack toStack(Item item, int count) {
         if (item == Items.AIR) return ItemStack.EMPTY;
         return new ItemStack(directHolder(item), count);

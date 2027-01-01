@@ -23,7 +23,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -37,7 +36,7 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
     public final String[] aliases;
     public final Color color;
 
-    public final @Nullable MeteorAddon addon;
+    public final MeteorAddon addon;
     public final Settings settings = new Settings();
 
     private boolean active;
@@ -78,7 +77,7 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
         this(category, name, desc, new String[0]);
     }
 
-    public @Nullable WWidget getWidget(GuiTheme theme) {
+    public WWidget getWidget(GuiTheme theme) {
         return null;
     }
 
@@ -151,12 +150,11 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
         return active;
     }
 
-    public @Nullable String getInfoString() {
+    public String getInfoString() {
         return null;
     }
 
     @Override
-    @SuppressWarnings("NullAway") // Callers (e.g. Modules#toTag) check the serialize flag or the result for null
     public CompoundTag toTag() {
         if (!serialize) return null;
         CompoundTag tag = new CompoundTag();
@@ -193,7 +191,8 @@ public abstract class Module implements ISerializable<Module>, Comparable<Module
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Module module)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
+        Module module = (Module) o;
         return Objects.equals(name, module.name);
     }
 

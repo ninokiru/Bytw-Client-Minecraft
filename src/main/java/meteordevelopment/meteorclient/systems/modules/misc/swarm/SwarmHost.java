@@ -5,7 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.modules.misc.swarm;
 
-import meteordevelopment.meteorclient.MeteorClient;
+import meteordevelopment.meteorclient.utils.network.MeteorExecutor;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 
 import java.io.IOException;
@@ -22,7 +22,7 @@ public class SwarmHost extends Thread {
         } catch (IOException e) {
             socket = null;
             ChatUtils.errorPrefix("Swarm", "Couldn't start a server on port %s.", port);
-            MeteorClient.LOG.error("Swarm error", e);
+            e.printStackTrace();
         }
 
         if (socket != null) start();
@@ -30,17 +30,15 @@ public class SwarmHost extends Thread {
 
     @Override
     public void run() {
-        MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Listening for incoming connections on port %s.", socket.getLocalPort()));
+        ChatUtils.infoPrefix("Swarm", "Listening for incoming connections on port %s.", socket.getLocalPort());
 
         while (!isInterrupted()) {
             try {
                 Socket connection = socket.accept();
                 assignConnectionToSubServer(connection);
             } catch (IOException e) {
-                if (isInterrupted()) break; // Socket closed while disconnecting, expected
-
-                MeteorClient.mc.execute(() -> ChatUtils.errorPrefix("Swarm", "Error making a connection to worker."));
-                MeteorClient.LOG.error("Swarm error", e);
+                ChatUtils.errorPrefix("Swarm", "Error making a connection to worker.");
+                e.printStackTrace();
             }
         }
     }
@@ -55,29 +53,29 @@ public class SwarmHost extends Thread {
     }
 
     public void disconnect() {
-        if (socket == null) return;
-
         for (SwarmConnection connection : clientConnections) {
             if (connection != null) connection.disconnect();
         }
 
-        interrupt();
-
         try {
             socket.close();
         } catch (IOException e) {
-            MeteorClient.LOG.error("Swarm error", e);
+            e.printStackTrace();
         }
 
-        MeteorClient.mc.execute(() -> ChatUtils.infoPrefix("Swarm", "Server closed on port %s.", socket.getLocalPort()));
+        ChatUtils.infoPrefix("Swarm", "Server closed on port %s.", socket.getLocalPort());
+
+        interrupt();
     }
 
     public void sendMessage(String s) {
-        for (SwarmConnection connection : clientConnections) {
-            if (connection != null) {
-                connection.sendMessage(s);
+        MeteorExecutor.execute(() -> {
+            for (SwarmConnection connection : clientConnections) {
+                if (connection != null) {
+                    connection.messageToSend = s;
+                }
             }
-        }
+        });
     }
 
     public SwarmConnection[] getConnections() {

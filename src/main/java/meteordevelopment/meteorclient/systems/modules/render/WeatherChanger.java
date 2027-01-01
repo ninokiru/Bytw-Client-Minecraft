@@ -58,7 +58,6 @@ public class WeatherChanger extends Module {
     }
 
     @EventHandler
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private void onPacketReceive(PacketEvent.Receive event) {
         if (!(event.packet instanceof ClientboundGameEventPacket packet)) return;
 
@@ -74,7 +73,6 @@ public class WeatherChanger extends Module {
         event.cancel();
     }
 
-    @SuppressWarnings({"ReferenceEquality", "EqualsGetClass"}) // Registry singletons: identity comparison is intentional here
     private boolean isWeatherPacket(ClientboundGameEventPacket.Type type) {
         return type == ClientboundGameEventPacket.START_RAINING
             || type == ClientboundGameEventPacket.STOP_RAINING

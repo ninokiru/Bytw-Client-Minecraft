@@ -5,12 +5,9 @@
 
 package meteordevelopment.meteorclient.gui.renderer;
 
-import org.jspecify.annotations.Nullable;
-
 import meteordevelopment.meteorclient.utils.misc.Pool;
 import meteordevelopment.meteorclient.utils.render.color.Color;
 
-@SuppressWarnings("NullAway") // Pooled: fields are assigned via set() before rendering
 public abstract class GuiRenderOperation<T extends GuiRenderOperation<T>> {
     protected double x, y;
     protected Color color;

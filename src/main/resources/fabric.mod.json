@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "name": "Meteor Client",
+  "name": "Bytw Client",
   "id": "meteor-client",
   "version": "${version}",
-  "description": "Based utility mod.",
+  "description": "Bytw Client - a Minecraft Fabric utility mod.",
   "authors": [
     "MineGame159",
     "squidoodly",
@@ -15,7 +15,6 @@
     "sources": "https://github.com/MeteorDevelopment/meteor-client",
     "discord": "https://meteorclient.com/discord"
   },
-  "license": "GPL-3.0",
   "icon": "assets/meteor-client/icon.png",
   "environment": "client",
   "entrypoints": {
@@ -37,7 +36,7 @@
   "accessWidener": "meteor-client.classtweaker",
   "custom": {
     "meteor-client:build_number": "${build_number}",
-    "meteor-client:color": "145,61,226",
+    "meteor-client:color": "255,255,255",
     "meteor-client:commit": "${commit}",
     "modmenu": {
       "links": {

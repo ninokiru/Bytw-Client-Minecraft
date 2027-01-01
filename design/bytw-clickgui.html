@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>Bytw ClickGUI — module browser (own design)</title>
+<style>
+  /* ============================================================
+     Bytw module browser — design mockup (own build)
+     Structure echoes modern MC clients (sidebar + search + cards
+     with inline settings), identity is Bytw:
+       - palette straight from BytwGuiTheme / BytwLightGuiTheme
+       - flat surface ladder, no gradients, separation by contrast
+       - one violet accent (#7c5cff dark / #634ade light)
+       - real Bytw modules, real descriptions, real setting names
+     ============================================================ */
+
+  :root {
+    --accent: #7c5cff;
+    --accent-wash: rgba(124, 92, 255, .16);
+    --accent-soft: rgba(124, 92, 255, .10);
+    --bg-window: rgba(13, 14, 18, .93);
+    --surface-0: #0d0e12;
+    --surface-1: #13151b;
+    --surface-2: #191b23;
+    --surface-3: #1f2230;
+    --inset: #0f1015;
+    --card-on: #1a1a2e;
+    --text: #ebeef2;
+    --text-2: #c2c5cf;
+    --text-muted: #8c909c;
+    --line: rgba(235, 238, 242, .06);
+    --line-2: rgba(235, 238, 242, .10);
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 36px 90px rgba(0, 0, 0, .55);
+    --radius-window: 20px;
+    --radius-card: 12px;
+  }
+
+  :root[data-theme="light"] {
+    --accent: #634ade;
+    --accent-wash: rgba(99, 74, 222, .14);
+    --accent-soft: rgba(99, 74, 222, .08);
+    --bg-window: rgba(249, 249, 252, .95);
+    --surface-0: #f9f9fc;
+    --surface-1: #f1f2f7;
+    --surface-2: #e6e7ef;
+    --surface-3: #dcdeea;
+    --inset: #e9eaf3;
+    --card-on: #e7e2fb;
+    --text: #181920;
+    --text-2: #3c3e4a;
+    --text-muted: #65677a;
+    --line: rgba(24, 25, 32, .08);
+    --line-2: rgba(24, 25, 32, .14);
+    --good: #169454;
+    --warn: #b45309;
+    --danger: #dc2626;
+    --shadow: 0 36px 90px rgba(24, 25, 32, .28);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    background:
+      radial-gradient(900px 480px at 12% -5%, #a9d3f2 0%, transparent 58%),
+      radial-gradient(700px 420px at 105% 10%, #cfe6f7 0%, transparent 55%),
+      linear-gradient(180deg, #86bce8 0%, #b3d6ef 40%, #5f8f45 41%, #4f7d3a 100%);
+  }
+
+  /* ============================ window ============================ */
+  .app {
+    width: min(1180px, calc(100vw - 24px));
+    height: min(720px, calc(100vh - 24px));
+    background: var(--bg-window);
+    backdrop-filter: blur(24px) saturate(1.08);
+    border-radius: var(--radius-window);
+    box-shadow: var(--shadow);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ============================ sidebar ============================ */
+  .side {
+    width: 214px;
+    flex-shrink: 0;
+    background: var(--surface-1);
+    padding: 22px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .brand {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 0 10px;
+  }
+  .brand-mark {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: var(--accent);
+    color: #fff; font-weight: 800; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center;
+    align-self: center;
+  }
+  .brand-name {
+    font-size: 21px; font-weight: 800; letter-spacing: -.4px;
+    color: var(--text);
+  }
+  .brand-ver {
+    font-size: 10px; font-weight: 600; color: var(--text-muted);
+    margin-left: auto; align-self: center;
+    background: var(--surface-2);
+    padding: 2px 7px; border-radius: 999px;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: background .12s, color .12s;
+  }
+  .nav-item svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+  .nav-item:hover { color: var(--text-2); background: var(--surface-2); }
+  .nav-item.active { color: var(--text); background: var(--accent-wash); font-weight: 600; }
+  .nav-item.active::before {
+    content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px;
+    width: 3px; border-radius: 0 3px 3px 0; background: var(--accent);
+  }
+  .nav-item .count {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+  }
+  .nav-item.active .count { color: var(--accent); }
+
+  .side-spacer { flex: 1; }
+
+  .theme-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px; color: var(--text-2);
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .theme-toggle svg { width: 15px; height: 15px; fill: var(--text-muted); }
+  .theme-toggle .switch {
+    width: 32px; height: 18px; border-radius: 999px;
+    background: var(--surface-3); position: relative; flex-shrink: 0;
+  }
+  .theme-toggle .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--text-muted); transition: transform .15s, background .15s;
+  }
+  :root[data-theme="light"] .theme-toggle .switch { background: var(--accent); }
+  :root[data-theme="light"] .theme-toggle .switch::after { transform: translateX(14px); background: #fff; }
+
+  .profile {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px 2px;
+    border-top: 1px solid var(--line);
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-wash);
+    color: var(--accent);
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .profile .who { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.25; }
+  .profile .server {
+    font-size: 10.5px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .profile .server::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good);
+  }
+
+  /* ============================ main ============================ */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 18px 18px 16px 16px; gap: 12px; }
+
+  .top { display: flex; align-items: center; gap: 10px; }
+  .search {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    background: var(--surface-1);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: background .12s;
+  }
+  .search:focus-within { background: var(--surface-2); }
+  .search svg { width: 16px; height: 16px; fill: var(--text-muted); flex-shrink: 0; }
+  .search input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font: inherit; font-size: 13.5px;
+  }
+  .search input::placeholder { color: var(--text-muted); }
+  .search kbd {
+    font: 600 10.5px "Inter", sans-serif;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 3px 7px; border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .top-btn {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--surface-1);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: background .12s;
+  }
+  .top-btn:hover { background: var(--surface-2); }
+  .top-btn svg { width: 17px; height: 17px; fill: var(--text-muted); }
+  .top-btn.on { background: var(--accent-wash); }
+  .top-btn.on svg { fill: var(--accent); }
+
+  /* underline tabs */
+  .tabs {
+    display: flex; gap: 4px;
+    border-bottom: 1px solid var(--line);
+    padding: 0 2px;
+  }
+  .tab {
+    padding: 9px 12px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: color .12s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text-2); }
+  .tab.active { color: var(--text); font-weight: 600; }
+  .tab.active::after {
+    content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px;
+    height: 2px; border-radius: 2px 2px 0 0;
+    background: var(--accent);
+  }
+  .tab .n { font-size: 10.5px; color: var(--text-muted); margin-left: 4px; }
+  .tab.active .n { color: var(--accent); }
+
+  .subhead {
+    display: flex; align-items: baseline; gap: 8px;
+    font-size: 11.5px; color: var(--text-muted);
+    padding: 2px 2px 0;
+    letter-spacing: .2px;
+  }
+  .subhead b { color: var(--text-2); font-weight: 600; }
+  .subhead .dot-on { color: var(--accent); }
+
+  .list {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 2px 4px 4px 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-3) transparent;
+  }
+  .list::-webkit-scrollbar { width: 6px; }
+  .list::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
+  .list::-webkit-scrollbar-track { background: transparent; }
+
+  /* ============================ cards ============================ */
+  .card {
+    background: var(--surface-1);
+    border-radius: var(--radius-card);
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: background .12s;
+  }
+  .card:hover { background: var(--surface-2); }
+  .card.on { background: var(--card-on); }
+
+  .card-head {
+    display: flex; align-items: center; gap: 13px;
+    padding: 12px 12px 12px 14px;
+    cursor: pointer;
+  }
+  .icon-tile {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--surface-2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background .12s;
+  }
+  .card.on .icon-tile { background: var(--accent); }
+  .card:hover .icon-tile { background: var(--surface-3); }
+  .card.on:hover .icon-tile { background: var(--accent); }
+  .icon-tile svg { width: 19px; height: 19px; fill: var(--text-muted); }
+  .card.on .icon-tile svg { fill: #fff; }
+
+  .titles { flex: 1; min-width: 0; }
+  .name-line { display: flex; align-items: center; gap: 8px; }
+  .name {
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card.on .name { color: var(--accent); }
+  .badge {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--accent); background: var(--accent-wash);
+    padding: 2px 6px; border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .desc {
+    font-size: 12px; color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .card-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .tool-btn {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .tool-btn:hover { background: var(--surface-3); }
+  .card.on .tool-btn:hover { background: rgba(255,255,255,.08); }
+  .tool-btn svg { width: 15px; height: 15px; fill: var(--text-muted); }
+  .tool-btn.starred svg { fill: var(--warn); }
+  .tool-btn.chev svg { transition: transform .15s; }
+  .card.open .tool-btn.chev svg { transform: rotate(180deg); fill: var(--text-2); }
+
+  .toggle {
+    width: 36px; height: 20px; border-radius: 999px;
+    background: var(--surface-3);
+    position: relative; cursor: pointer; flex-shrink: 0;
+    transition: background .15s;
+    margin: 0 4px;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--text-muted);
+    transition: transform .15s, background .15s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(16px); background: #fff; }
+
+  /* ============================ inline settings ============================ */
+  .settings {
+    display: none;
+    margin: 0 10px 10px;
+    background: var(--inset);
+    border-radius: 10px;
+    padding: 6px 12px 10px;
+  }
+  .card.open .settings { display: block; }
+
+  .card.on .settings { background: rgba(13, 14, 18, .35); }
+  :root[data-theme="light"] .card.on .settings { background: rgba(255, 255, 255, .55); }
+
+  .group-title {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 9px 2px 4px;
+  }
+  .group-title:first-child { padding-top: 4px; }
+
+  .srow {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 34px;
+    padding: 3px 2px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    border-top: 1px solid var(--line);
+  }
+  .group-title + .srow, .settings > .srow:first-child { border-top: none; }
+  .srow .label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  .srow.dim { opacity: .45; }
+  .srow.indent { padding-left: 14px; }
+
+  .info-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 1px solid var(--line-2);
+    color: var(--text-muted);
+    font-size: 8.5px; font-weight: 700; font-style: normal;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* toggle (small) */
+  .srow .toggle { margin: 0; }
+
+  /* dropdown */
+  .dropdown {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px; font-weight: 500; color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .12s;
+  }
+  .dropdown:hover { background: var(--surface-3); }
+  .dropdown svg { width: 11px; height: 11px; fill: var(--text-muted); }
+
+  /* slider */
+  .slider-wrap { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .slider-wrap input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 138px; height: 4px; border-radius: 999px;
+    background: var(--surface-3);
+    outline: none; cursor: pointer;
+  }
+  .slider-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+  .slider-val {
+    min-width: 42px; text-align: right;
+    font-size: 12px; font-weight: 600; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* keybind chips */
+  .keys { display: flex; gap: 5px; flex-shrink: 0; }
+  .key {
+    min-width: 28px; padding: 4px 9px;
+    background: var(--accent); color: #fff;
+    border-radius: 7px;
+    font-size: 11px; font-weight: 700; text-align: center;
+    cursor: pointer;
+  }
+
+  /* segmented */
+  .seg {
+    display: flex; gap: 3px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .seg span {
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .seg span:hover { color: var(--text-2); }
+  .seg span.sel { background: var(--accent); color: #fff; }
+
+  /* chips list (multi value like weapon types) */
+  .chips { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  .chip {
+    padding: 4px 9px;
+    background: var(--surface-2);
+    border-radius: 7px;
+    font-size: 11px; font-weight: 500; color: var(--text-2);
+  }
+  .chip.more { color: var(--accent); background: var(--accent-wash); cursor: pointer; }
+
+  /* ============================ empty / placeholder ============================ */
+  .empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px; color: var(--text-muted);
+    text-align: center;
+    padding: 40px 0;
+  }
+  .empty svg { width: 28px; height: 28px; fill: var(--surface-3); }
+  .empty .t { font-size: 14px; font-weight: 600; color: var(--text-2); }
+  .empty .s { font-size: 12px; }
+
+  .page-placeholder {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 13px;
+  }
+  .page-card {
+    background: var(--surface-1); border-radius: 14px;
+    padding: 26px 36px; text-align: center;
+  }
+  .page-card svg { width: 26px; height: 26px; fill: var(--text-muted); margin-bottom: 10px; }
+  .page-card .t { font-size: 14px; font-weight: 600; color: var(--text); }
+  .page-card .s { font-size: 12px; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-mark">b</span>
+      <span class="brand-name">bytw</span>
+      <span class="brand-ver">1.21.4</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-spacer"></div>
+    <div class="theme-toggle" id="themeToggle" title="Switch Bytw Dark / Bytw Light">
+      <span id="themeLabel">Bytw Dark</span>
+      <span class="switch"></span>
+    </div>
+    <div class="profile">
+      <div class="avatar">b</div>
+      <div>
+        <div class="who">bytw</div>
+        <div class="server">KingMC.vn</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="searchInput" placeholder="Search modules..." autocomplete="off" spellcheck="false">
+        <kbd>RShift</kbd>
+      </div>
+      <div class="top-btn" id="favBtn" title="Show favorites">
+        <svg viewBox="0 0 24 24"><path d="M12 17.3 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9L12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4z"/></svg>
+      </div>
+      <div class="top-btn" id="enableOnlyBtn" title="Show enabled only">
+        <svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs"></nav>
+    <div class="subhead" id="subhead"></div>
+
+    <div class="list" id="list"></div>
+  </main>
+</div>
+
+<script>
+  /* ----------------------------------------------------------------
+     Icons
+     ---------------------------------------------------------------- */
+  const PATH = {
+    home: "M12 3 3 11h2.5v9h5v-5.5h3V20h5v-9H21z",
+    star: "M12 17.3 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9L12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4z",
+    starO: "M12 5.7l1.9 3.8 4.2.6-3 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3-3 4.2-.6zM12 2.6l-2.9 5.9-6.5.9 4.7 4.6-1.1 6.4L12 17.3l5.8 3.1-1.1-6.4 4.7-4.6-6.5-.9z",
+    binds: "M4 5h16v4H4V5zm0 6h16v4H4v-4zm0 6h10v3H4v-3z",
+    configs: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 11h2v2H3v-2zm16 0h2v2h-2v-2z",
+    themes: "M12 3a9 9 0 1 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.3-1-.2-.2-.3-.5-.3-.8 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM7 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5-4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
+    client: "M12 8.5 3.5 12 12 15.5 20.5 12 12 8.5zM6.5 13.9 12 16.3l5.5-2.4v2.4L12 19l-5.5-2.7v-2.4z",
+    chevron: "M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z",
+    chevUp: "M7.4 14.6 12 10l4.6 4.6L18 13.2l-6-6-6 6z",
+    sword: "M6.9 2.3 2.3 6.9l3.2 3.2 1.4-1.4-1.7-1.7 1.9-1.9 1.7 1.7 1.4-1.4L6.9 2.3zM17.1 2.3l-3.3 3.3 1.4 1.4 1.7-1.7 1.9 1.9-1.7 1.7 1.4 1.4 3.2-3.2-4.6-4.6zM12 9l3 3-8 8-3-3 8-8z",
+    target: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+    shield: "M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
+    bolt: "M13 2 4 14h6l-1 8 9-12h-6l1-8z",
+    feather: "M20 4c-4 0-9 2-12 6l-2 4-3 6 6-3 4-2c4-3 6-8 7-11z",
+    eye: "M12 5c-5 0-9 3.5-10 7 1 3.5 5 7 10 7s9-3.5 10-7c-1-3.5-5-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z",
+    diamond: "M6 3h12l4 6-10 12L2 9l4-6zm1.2 2L5 8h4l-1-3H7.2zm5.4 0-1 3h1.8l-1-3h.2zm3.2 0-1 3h4l-1.8-3h-1.2zM4.6 10l5.6 7-2-7H4.6zm5.1 0 2.3 8 2.3-8h-4.6zm7.7 0-2 7 5.6-7h-3.6z",
+    gear: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 11h2v2H3v-2zm16 0h2v2h-2v-2z",
+    cube: "M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.2L18.6 8 12 11.8 5.4 8 12 4.2zM5 9.6l6 3.3v7.2l-6-3.3V9.6zm8 10.5v-7.2l6-3.3v7.2l-6 3.3z",
+    person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2.2-7 5v1h14v-1c0-2.8-3-5-7-5z",
+    dots: "M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+    flame: "M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-1 .5-2 1-2.5C9 10 7 11 7 14a5 5 0 0 0 10 0c0-4.5-3-9-5-12z",
+    bow: "M5 3c6 0 12 6 12 12M5 3l2 2M17 15l2 2M8 18l5-5m-5 5-3 3",
+    emptySearch: "M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+  };
+
+  const svg = (key) => `<svg viewBox="0 0 24 24"><path d="${PATH[key] || PATH.cube}"/></svg>`;
+
+  /* ----------------------------------------------------------------
+     Data — real Bytw/Meteor modules + real settings
+     ---------------------------------------------------------------- */
+  const CATS = ["All", "Combat", "Movement", "Render", "World", "Player", "Misc"];
+
+  const S = (o) => o; // readability
+
+  const MODULES = [
+    /* ---------------- COMBAT ---------------- */
+    {
+      id: "kill-aura", name: "KillAura", cat: "Combat", icon: "target",
+      desc: "Attacks specified entities around you.",
+      on: true, fav: true, open: true,
+      settings: [
+        { group: "General" },
+        { t: "keybind", label: "Keybind", keys: ["R", "+"] },
+        { t: "dropdown", label: "Rotate", options: ["Always", "On Hit", "None"], sel: 0 },
+        { t: "dropdown", label: "Attack When Holding", options: ["Weapons", "Any", "None"], sel: 0 },
+        { t: "toggle", label: "Auto Switch", on: false },
+        { t: "toggle", label: "Swap Back", on: false, dim: true },
+        { t: "toggle", label: "Only On Click", on: false },
+        { t: "toggle", label: "Only On Look", on: false },
+        { t: "toggle", label: "Pause Baritone", on: true },
+        { group: "Targeting" },
+        { t: "chips", label: "Entities", items: ["Players", "Hostile"], more: "+3" },
+        { t: "dropdown", label: "Priority", options: ["Lowest Health", "Distance", "Angle"], sel: 0 },
+        { t: "slider", label: "Max Targets", min: 1, max: 10, step: 1, val: 1, unit: "" },
+        { t: "slider", label: "Range", min: 0.5, max: 6.5, step: 0.1, val: 3.0, unit: "" },
+        { t: "slider", label: "Walls Range", min: 0, max: 6.5, step: 0.1, val: 3.0, unit: "" },
+        { t: "toggle", label: "Ignore Passive", on: true },
+        { group: "Timing" },
+        { t: "toggle", label: "Pause On Lag", on: true },
+        { t: "toggle", label: "Pause On Use", on: false },
+        { t: "toggle", label: "TPS Sync", on: true },
+        { t: "toggle", label: "Custom Delay", on: true },
+        { t: "slider", label: "Hit Delay", min: 0, max: 500, step: 5, val: 110, unit: "ms" },
+        { group: "Humanizer" },
+        { t: "toggle", label: "Humanize", on: true, info: true },
+        { t: "slider", label: "Yaw Jitter", min: 0, max: 15, step: 0.1, val: 2.5, unit: "°" },
+        { t: "slider", label: "Pitch Jitter", min: 0, max: 15, step: 0.1, val: 1.8, unit: "°" },
+        { t: "slider", label: "Attack Delay", min: 0, max: 300, step: 5, val: 45, unit: "ms" },
+        { t: "slider", label: "Rotate Variance", min: 0, max: 20, step: 0.1, val: 4.0, unit: "°" }
+      ]
+    },
+    {
+      id: "criticals", name: "Criticals", cat: "Combat", icon: "sword",
+      desc: "Performs critical attacks when you hit your target.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Packet", "Jump", "Mini Jump"], sel: 0 }
+      ]
+    },
+    {
+      id: "auto-totem", name: "AutoTotem", cat: "Combat", icon: "shield",
+      desc: "Automatically equips a totem in your offhand.",
+      on: true, fav: true, open: false,
+      settings: [
+        { group: "General" },
+        { t: "slider", label: "Delay", min: 0, max: 20, step: 1, val: 2, unit: "t" },
+        { t: "toggle", label: "Totem Pop Notify", on: true },
+        { group: "Health" },
+        { t: "slider", label: "Health", min: 0, max: 20, step: 0.5, val: 8.0, unit: "hp" },
+        { t: "toggle", label: "Strict Health", on: false }
+      ]
+    },
+    {
+      id: "surround", name: "Surround", cat: "Combat", icon: "cube",
+      desc: "Surrounds you in blocks to prevent massive crystal damage.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Range", min: 0, max: 10, step: 0.1, val: 5.0, unit: "" },
+        { t: "toggle", label: "Center Player", on: true }
+      ]
+    },
+    {
+      id: "auto-trap", name: "AutoTrap", cat: "Combat", icon: "cube",
+      desc: "Traps people in a box to prevent them from moving.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Range", min: 0, max: 10, step: 0.1, val: 5.0, unit: "" },
+        { t: "slider", label: "Delay", min: 0, max: 10, step: 1, val: 2, unit: "t" }
+      ]
+    },
+    {
+      id: "crystal-aura", name: "CrystalAura", cat: "Combat", icon: "flame",
+      desc: "Automatically places and attacks crystals.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Break Range", min: 0, max: 6, step: 0.1, val: 4.5, unit: "" },
+        { t: "slider", label: "Place Range", min: 0, max: 6, step: 0.1, val: 4.5, unit: "" },
+        { t: "toggle", label: "Anti Suicide", on: true }
+      ]
+    },
+    {
+      id: "bow-aimbot", name: "BowAimbot", cat: "Combat", icon: "bow",
+      desc: "Automatically aims your bow for you.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Range", min: 0, max: 100, step: 1, val: 45, unit: "m" },
+        { t: "toggle", label: "Only On Look", on: false }
+      ]
+    },
+    {
+      id: "offhand", name: "Offhand", cat: "Combat", icon: "shield",
+      desc: "Allows you to hold specified items in your offhand.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "chips", label: "Items", items: ["Totem", "Crystal"], more: "+2" }
+      ]
+    },
+
+    /* ---------------- MOVEMENT ---------------- */
+    {
+      id: "velocity", name: "Velocity", cat: "Movement", icon: "feather",
+      desc: "Prevents you from being moved by external forces.",
+      on: true, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Cancel", "Grim", "Vanilla"], sel: 0 },
+        { t: "slider", label: "Horizontal", min: 0, max: 100, step: 1, val: 0, unit: "%" },
+        { t: "slider", label: "Vertical", min: 0, max: 100, step: 1, val: 0, unit: "%" }
+      ]
+    },
+    {
+      id: "sprint", name: "Sprint", cat: "Movement", icon: "bolt",
+      desc: "Automatically sprints.",
+      on: true, fav: false, open: false,
+      settings: [
+        { t: "toggle", label: "Only On Input", on: true }
+      ]
+    },
+    {
+      id: "flight", name: "Flight", cat: "Movement", icon: "feather",
+      desc: "Allows you to fly in survival mode.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Vanilla", "Velocity", "Jetpack"], sel: 1 },
+        { t: "slider", label: "Speed", min: 0.1, max: 10, step: 0.1, val: 1.2, unit: "" }
+      ]
+    },
+    {
+      id: "scaffold", name: "Scaffold", cat: "Movement", icon: "cube",
+      desc: "Automatically places blocks under you.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "toggle", label: "Tower", on: true },
+        { t: "slider", label: "Range", min: 0, max: 6, step: 0.1, val: 4.5, unit: "" },
+        { t: "toggle", label: "Rotate", on: true },
+        { t: "toggle", label: "Humanize", on: true, info: true }
+      ]
+    },
+    {
+      id: "step", name: "Step", cat: "Movement", icon: "bolt",
+      desc: "Allows you to walk up full blocks instantly.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Vanilla", "Packet"], sel: 0 },
+        { t: "slider", label: "Height", min: 1, max: 2.5, step: 0.5, val: 1.5, unit: "b" }
+      ]
+    },
+    {
+      id: "no-fall", name: "NoFall", cat: "Movement", icon: "feather",
+      desc: "Attempts to prevent you from taking fall damage.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Packet", "Bucket", "Void"], sel: 0 }
+      ]
+    },
+
+    /* ---------------- RENDER ---------------- */
+    {
+      id: "xray", name: "Xray", cat: "Render", icon: "diamond",
+      desc: "Only renders specified blocks. Good for mining.",
+      on: true, fav: true, open: false,
+      settings: [
+        { group: "General" },
+        { t: "dropdown", label: "Preset", options: ["Xray Default", "Nerd", "Nether", "Bed Wars", "Custom"], sel: 0 },
+        { t: "chips", label: "Blocks", items: ["Diamond", "Gold", "Netherite"], more: "+12" },
+        { t: "slider", label: "Opacity", min: 0, max: 255, step: 1, val: 180, unit: "" },
+        { t: "dropdown", label: "Fluid Opacity", options: ["Normal", "Hidden", "Low"], sel: 0 },
+        { t: "toggle", label: "Exposed Only", on: true },
+        { group: "Anti-Xray Bypass" },
+        { t: "toggle", label: "Update Reveal", on: true, info: true },
+        { t: "toggle", label: "Reveal Notify", on: true },
+        { t: "slider", label: "Reveal Timeout", min: 1, max: 30, step: 1, val: 8, unit: "s" },
+        { t: "slider", label: "Max Reveals", min: 1, max: 64, step: 1, val: 16, unit: "" },
+        { t: "toggle", label: "Chunk Refresh", on: true },
+        { t: "slider", label: "Refresh Interval", min: 10, max: 200, step: 5, val: 40, unit: "t" },
+        { t: "toggle", label: "Distance Based Opacity", on: true },
+        { t: "slider", label: "Fade Start", min: 0, max: 128, step: 1, val: 32, unit: "m" },
+        { t: "slider", label: "Max Distance", min: 16, max: 256, step: 1, val: 96, unit: "m" }
+      ]
+    },
+    {
+      id: "esp", name: "ESP", cat: "Render", icon: "eye",
+      desc: "Renders entities through walls.",
+      on: false, fav: false, open: false,
+      settings: [
+        { group: "General" },
+        { t: "dropdown", label: "Mode", options: ["Box", "Outline", "Glow", "2D"], sel: 0 },
+        { t: "toggle", label: "Tracers", on: false },
+        { group: "Colors" },
+        { t: "keybind", label: "Players", keys: ["#4ADE80"], color: true },
+        { t: "keybind", label: "Hostile", keys: ["#F87171"], color: true }
+      ]
+    },
+    {
+      id: "storage-esp", name: "StorageESP", cat: "Render", icon: "cube",
+      desc: "Renders all specified storage blocks.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Box", "Outline", "Glow"], sel: 0 },
+        { t: "slider", label: "Range", min: 8, max: 128, step: 1, val: 48, unit: "m" }
+      ]
+    },
+    {
+      id: "fullbright", name: "Fullbright", cat: "Render", icon: "eye",
+      desc: "Lights up your world!",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Gamma", "Night Vision"], sel: 0 }
+      ]
+    },
+    {
+      id: "nametags", name: "Nametags", cat: "Render", icon: "person",
+      desc: "Displays customizable nametags above players, items and other entities.",
+      on: true, fav: false, open: false,
+      settings: [
+        { t: "toggle", label: "Show Health", on: true },
+        { t: "toggle", label: "Show Items", on: true },
+        { t: "slider", label: "Scale", min: 0.5, max: 2, step: 0.1, val: 1.0, unit: "x" }
+      ]
+    },
+    {
+      id: "tracers", name: "Tracers", cat: "Render", icon: "eye",
+      desc: "Displays tracer lines to specified entities.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "toggle", label: "Stem", on: false },
+        { t: "slider", label: "Distance", min: 10, max: 500, step: 5, val: 120, unit: "m" }
+      ]
+    },
+    {
+      id: "zoom", name: "Zoom", cat: "Render", icon: "eye",
+      desc: "Zooms your view.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Level", min: 2, max: 30, step: 1, val: 8, unit: "x" }
+      ]
+    },
+    {
+      id: "freecam", name: "Freecam", cat: "Render", icon: "eye",
+      desc: "Allows the camera to move away from the player.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Speed", min: 0.1, max: 5, step: 0.1, val: 1.0, unit: "" },
+        { t: "toggle", label: "Tracer", on: false }
+      ]
+    },
+
+    /* ---------------- WORLD ---------------- */
+    {
+      id: "nuker", name: "Nuker", cat: "World", icon: "cube",
+      desc: "Breaks blocks around you.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "dropdown", label: "Mode", options: ["Flat", "Cube", "Smash"], sel: 0 },
+        { t: "slider", label: "Range", min: 1, max: 6, step: 0.1, val: 4.5, unit: "" }
+      ]
+    },
+    {
+      id: "packet-mine", name: "PacketMine", cat: "World", icon: "cube",
+      desc: "Sends packets to mine blocks without the mining animation.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Delay", min: 0, max: 10, step: 1, val: 2, unit: "t" }
+      ]
+    },
+    {
+      id: "vein-miner", name: "VeinMiner", cat: "World", icon: "cube",
+      desc: "Mines all nearby blocks with this type",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Range", min: 1, max: 10, step: 0.5, val: 4.5, unit: "" }
+      ]
+    },
+
+    /* ---------------- PLAYER ---------------- */
+    {
+      id: "auto-eat", name: "AutoEat", cat: "Player", icon: "person",
+      desc: "Automatically eats food when health or hunger is low.",
+      on: true, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Hunger", min: 0, max: 20, step: 1, val: 10, unit: "hp" },
+        { t: "slider", label: "Health", min: 0, max: 20, step: 1, val: 0, unit: "hp" },
+        { t: "toggle", label: "Crappy Food", on: false }
+      ]
+    },
+    {
+      id: "auto-tool", name: "AutoTool", cat: "Player", icon: "sword",
+      desc: "Automatically switches to the most effective tool when performing an action.",
+      on: true, fav: false, open: false,
+      settings: [
+        { t: "toggle", label: "Only On Sneak", on: false },
+        { t: "slider", label: "Switch Back Delay", min: 0, max: 100, step: 5, val: 20, unit: "t" }
+      ]
+    },
+    {
+      id: "auto-clicker", name: "AutoClicker", cat: "Player", icon: "target",
+      desc: "Automatically clicks.",
+      on: false, fav: false, open: false,
+      settings: [
+        { group: "Timing" },
+        { t: "slider", label: "CPS", min: 1, max: 20, step: 0.5, val: 8.0, unit: "" },
+        { t: "slider", label: "Randomization", min: 0, max: 5, step: 0.5, val: 1.0, unit: "" },
+        { group: "Humanizer" },
+        { t: "toggle", label: "Humanize", on: true, info: true }
+      ]
+    },
+    {
+      id: "reach", name: "Reach", cat: "Player", icon: "target",
+      desc: "Gives you super long arms.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Extra Reach", min: 0.1, max: 4, step: 0.1, val: 0.5, unit: "b" }
+      ]
+    },
+
+    /* ---------------- MISC ---------------- */
+    {
+      id: "better-chat", name: "BetterChat", cat: "Misc", icon: "dots",
+      desc: "Improves your chat experience in various ways.",
+      on: true, fav: false, open: false,
+      settings: [
+        { t: "toggle", label: "Anti Spam", on: true },
+        { t: "toggle", label: "Longer Chat History", on: true }
+      ]
+    },
+    {
+      id: "auto-reconnect", name: "AutoReconnect", cat: "Misc", icon: "dots",
+      desc: "Automatically reconnects when disconnected from a server.",
+      on: false, fav: false, open: false,
+      settings: [
+        { t: "slider", label: "Delay", min: 1, max: 30, step: 1, val: 5, unit: "s" }
+      ]
+    }
+  ];
+
+  /* ----------------------------------------------------------------
+     State
+     ---------------------------------------------------------------- */
+  let state = {
+    page: "home",       // home | favorites | binds | configs | themes | client
+    cat: "All",
+    query: "",
+    favOnly: false,
+    enableOnly: false,
+    pendingSearchFocus: false
+  };
+
+  const navEl = document.getElementById("nav");
+  const tabsEl = document.getElementById("tabs");
+  const subheadEl = document.getElementById("subhead");
+  const listEl = document.getElementById("list");
+  const searchInput = document.getElementById("searchInput");
+  const favBtn = document.getElementById("favBtn");
+  const enableOnlyBtn = document.getElementById("enableOnlyBtn");
+  const themeToggle = document.getElementById("themeToggle");
+  const themeLabel = document.getElementById("themeLabel");
+
+  /* ----------------------------------------------------------------
+     Sidebar
+     ---------------------------------------------------------------- */
+  const PAGES = [
+    { key: "home", label: "Home", icon: "home" },
+    { key: "favorites", label: "Favorites", icon: "star" },
+    { key: "binds", label: "Binds", icon: "binds" },
+    { key: "configs", label: "Configs", icon: "configs" },
+    { key: "themes", label: "Themes", icon: "themes" },
+    { key: "client", label: "Client", icon: "client" },
+  ];
+
+  function renderNav() {
+    navEl.innerHTML = "";
+    for (const p of PAGES) {
+      const d = document.createElement("div");
+      d.className = "nav-item" + (state.page === p.key ? " active" : "");
+      const count = p.key === "favorites"
+        ? `<span class="count">${MODULES.filter(m => m.fav).length}</span>` : "";
+      d.innerHTML = svg(p.icon) + `<span>${p.label}</span>` + count;
+      d.addEventListener("click", () => {
+        state.page = p.key;
+        if (p.key === "favorites") state.cat = "All";
+        renderAll();
+      });
+      navEl.appendChild(d);
+    }
+  }
+
+  /* ----------------------------------------------------------------
+     Cards
+     ---------------------------------------------------------------- */
+  function cardMatches(m) {
+    if (state.enableOnly && !m.on) return false;
+    if (state.favOnly && !m.fav) return false;
+    if (state.page === "favorites" && !m.fav) return false;
+    if (state.cat !== "All" && m.cat !== state.cat) return false;
+    if (state.query) {
+      const q = state.query.toLowerCase();
+      if (!(m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }
+
+  const fmtNum = (v, step) => {
+    if (step >= 1) return String(Math.round(v));
+    return v.toFixed(1);
+  };
+
+  function settingRow(s) {
+    const row = document.createElement("div");
+    row.className = "srow" + (s.dim ? " dim" : "") + (s.indent ? " indent" : "");
+
+    const label = document.createElement("span");
+    label.className = "label";
+    label.innerHTML = `<span>${s.label}</span>` + (s.info ? `<i class="info-dot">?</i>` : "");
+    row.appendChild(label);
+
+    if (s.t === "toggle") {
+      const t = document.createElement("span");
+      t.className = "toggle" + (s.on ? " on" : "");
+      t.addEventListener("click", (e) => { e.stopPropagation(); s.on = !s.on; t.classList.toggle("on", s.on); });
+      row.appendChild(t);
+
+    } else if (s.t === "dropdown") {
+      const d = document.createElement("span");
+      d.className = "dropdown";
+      const set = () => d.innerHTML = `<span>${s.options[s.sel]}</span>` + svg("chevron");
+      set();
+      d.addEventListener("click", (e) => {
+        e.stopPropagation();
+        s.sel = (s.sel + 1) % s.options.length;
+        set();
+      });
+      row.appendChild(d);
+
+    } else if (s.t === "slider") {
+      const wrap = document.createElement("span");
+      wrap.className = "slider-wrap";
+      const input = document.createElement("input");
+      input.type = "range";
+      input.min = s.min; input.max = s.max; input.step = s.step; input.value = s.val;
+      const val = document.createElement("span");
+      val.className = "slider-val";
+      const paint = () => {
+        const p = (input.value - s.min) / (s.max - s.min) * 100;
+        input.style.background =
+          `linear-gradient(90deg, var(--accent) ${p}%, var(--surface-3) ${p}%)`;
+        val.textContent = fmtNum(Number(input.value), s.step) + (s.unit ? " " + s.unit : "");
+      };
+      input.addEventListener("input", paint);
+      input.addEventListener("click", (e) => e.stopPropagation());
+      paint();
+      wrap.append(input, val);
+      row.appendChild(wrap);
+
+    } else if (s.t === "keybind") {
+      const k = document.createElement("span");
+      k.className = "keys";
+      k.innerHTML = s.keys.map(key =>
+        `<span class="key"${s.color ? ` style="background:${key}"` : ""}>${s.color ? "●" : key}</span>`
+      ).join("");
+      row.appendChild(k);
+
+    } else if (s.t === "seg") {
+      const seg = document.createElement("span");
+      seg.className = "seg";
+      s.options.forEach((o, i) => {
+        const el = document.createElement("span");
+        el.textContent = o;
+        if (i === s.sel) el.className = "sel";
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          s.sel = i;
+          [...seg.children].forEach((c, j) => c.className = j === i ? "sel" : "");
+        });
+        seg.appendChild(el);
+      });
+      row.appendChild(seg);
+
+    } else if (s.t === "chips") {
+      const c = document.createElement("span");
+      c.className = "chips";
+      c.innerHTML = s.items.map(i => `<span class="chip">${i}</span>`).join("") +
+        (s.more ? `<span class="chip more">${s.more}</span>` : "");
+      row.appendChild(c);
+    }
+    return row;
+  }
+
+  function makeCard(m) {
+    const card = document.createElement("div");
+    card.className = "card" + (m.on ? " on" : "") + (m.open ? " open" : "");
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    head.innerHTML = `
+      <div class="icon-tile">${svg(m.icon)}</div>
+      <div class="titles">
+        <div class="name-line">
+          <span class="name">${m.name}</span>
+          ${m.on ? '<span class="badge">on</span>' : ""}
+        </div>
+        <div class="desc">${m.desc}</div>
+      </div>`;
+
+    const tools = document.createElement("div");
+    tools.className = "card-tools";
+
+    const star = document.createElement("div");
+    star.className = "tool-btn" + (m.fav ? " starred" : "");
+    star.innerHTML = svg(m.fav ? "star" : "starO");
+    star.title = "Favorite";
+    star.addEventListener("click", (e) => {
+      e.stopPropagation();
+      m.fav = !m.fav;
+      star.classList.toggle("starred", m.fav);
+      star.innerHTML = svg(m.fav ? "star" : "starO");
+      renderNav();
+      if (state.page === "favorites") renderAll();
+    });
+
+    const toggle = document.createElement("span");
+    toggle.className = "toggle" + (m.on ? " on" : "");
+    toggle.title = "Toggle module";
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      m.on = !m.on;
+      card.classList.toggle("on", m.on);
+      toggle.classList.toggle("on", m.on);
+      const nameLine = head.querySelector(".name-line");
+      nameLine.querySelector(".badge")?.remove();
+      if (m.on) nameLine.insertAdjacentHTML("beforeend", '<span class="badge">on</span>');
+      updateSubhead();
+    });
+
+    tools.append(star, toggle);
+
+    if (m.settings && m.settings.length) {
+      const chev = document.createElement("div");
+      chev.className = "tool-btn chev";
+      chev.innerHTML = svg("chevron");
+      chev.addEventListener("click", (e) => {
+        e.stopPropagation();
+        m.open = !m.open;
+        card.classList.toggle("open", m.open);
+      });
+      tools.appendChild(chev);
+    }
+    head.appendChild(tools);
+
+    head.addEventListener("click", () => {
+      if (m.settings && m.settings.length) {
+        m.open = !m.open;
+        card.classList.toggle("open", m.open);
+      } else {
+        toggle.click();
+      }
+    });
+
+    card.appendChild(head);
+
+    if (m.settings && m.settings.length) {
+      const st = document.createElement("div");
+      st.className = "settings";
+      for (const s of m.settings) {
+        if (s.group) {
+          const g = document.createElement("div");
+          g.className = "group-title";
+          g.textContent = s.group;
+          st.appendChild(g);
+        } else {
+          st.appendChild(settingRow(s));
+        }
+      }
+      st.addEventListener("click", (e) => e.stopPropagation());
+      card.appendChild(st);
+    }
+    return card;
+  }
+
+  /* ----------------------------------------------------------------
+     Render
+     ---------------------------------------------------------------- */
+  function visibleModules() {
+    return MODULES.filter(cardMatches);
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    const scope = (state.page === "favorites")
+      ? MODULES.filter(m => m.fav && (state.enableOnly ? m.on : true))
+      : MODULES.filter(m => (state.enableOnly ? m.on : true) && (state.favOnly ? m.fav : true));
+
+    for (const c of CATS) {
+      const count = c === "All" ? scope.length : scope.filter(m => m.cat === c).length;
+      const d = document.createElement("div");
+      d.className = "tab" + (state.cat === c ? " active" : "");
+      d.innerHTML = `${c}<span class="n">${count}</span>`;
+      d.addEventListener("click", () => { state.cat = c; renderTabs(); renderList(); });
+      tabsEl.appendChild(d);
+    }
+  }
+
+  function updateSubhead() {
+    if (state.page !== "home" && state.page !== "favorites") return;
+    const vis = visibleModules();
+    const on = vis.filter(m => m.on).length;
+    const catLabel = state.cat === "All"
+      ? (state.page === "favorites" ? "Favorites" : "All modules")
+      : state.cat;
+    subheadEl.innerHTML =
+      `<b>${catLabel}</b><span>·</span><span>${vis.length} modules</span>` +
+      `<span>·</span><span class="dot-on">${on} enabled</span>` +
+      (state.query ? `<span>·</span><span>search: “${state.query}”</span>` : "");
+  }
+
+  function renderList() {
+    listEl.innerHTML = "";
+
+    if (state.page !== "home" && state.page !== "favorites") {
+      const info = PAGES.find(p => p.key === state.page);
+      const ph = document.createElement("div");
+      ph.className = "page-placeholder";
+      ph.innerHTML = `
+        <div class="page-card">
+          ${svg(info.icon)}
+          <div class="t">${info.label}</div>
+          <div class="s">${info.label} screen — out of scope for this module-browser mockup.</div>
+        </div>`;
+      listEl.appendChild(ph);
+      tabsEl.innerHTML = "";
+      subheadEl.innerHTML = "";
+      return;
+    }
+
+    renderTabs();
+
+    const vis = visibleModules();
+    if (vis.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      if (state.query) {
+        empty.innerHTML = `${svg("emptySearch")}
+          <div class="t">No modules match “${state.query}”</div>
+          <div class="s">Try a different keyword — name, category or description.</div>`;
+      } else {
+        empty.innerHTML = `${svg("emptySearch")}
+          <div class="t">Nothing here</div>
+          <div class="s">${state.page === "favorites" ? "Star a module to pin it here." : "No module in this view."}</div>`;
+      }
+      listEl.appendChild(empty);
+      updateSubhead();
+      return;
+    }
+
+    for (const m of vis) listEl.appendChild(makeCard(m));
+    updateSubhead();
+  }
+
+  function renderAll() {
+    renderNav();
+    renderList();
+  }
+
+  /* ----------------------------------------------------------------
+     Events
+     ---------------------------------------------------------------- */
+  searchInput.addEventListener("input", () => {
+    state.query = searchInput.value.trim();
+    if (state.page !== "home" && state.page !== "favorites") state.page = "home";
+    renderNav();
+    renderList();
+  });
+
+  favBtn.addEventListener("click", () => {
+    state.favOnly = !state.favOnly;
+    favBtn.classList.toggle("on", state.favOnly);
+    if (state.page !== "home" && state.page !== "favorites") state.page = "home";
+    state.cat = "All";
+    renderAll();
+  });
+
+  enableOnlyBtn.addEventListener("click", () => {
+    state.enableOnly = !state.enableOnly;
+    enableOnlyBtn.classList.toggle("on", state.enableOnly);
+    renderAll();
+  });
+
+  themeToggle.addEventListener("click", () => {
+    const root = document.documentElement;
+    const light = root.dataset.theme === "light";
+    root.dataset.theme = light ? "dark" : "light";
+    themeLabel.textContent = light ? "Bytw Dark" : "Bytw Light";
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if (e.key === "Escape" && document.activeElement === searchInput) {
+      searchInput.blur();
+    }
+  });
+
+  renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "protocol": 769,
+  "version": "1.21.4",
+  "names": {
+    "handshake_c2s": {
+      "0x00": "Handshake"
+    },
+    "status_c2s": {
+      "0x00": "Status Request",
+      "0x01": "Ping Request"
+    },
+    "status_s2c": {
+      "0x00": "Status Response",
+      "0x01": "Pong Response"
+    },
+    "login_c2s": {
+      "0x00": "Login Start",
+      "0x02": "Encryption Response",
+      "0x03": "Login Acknowledged"
+    },
+    "login_s2c": {
+      "0x00": "Disconnect",
+      "0x01": "Encryption Request",
+      "0x02": "Login Success",
+      "0x03": "Set Compression"
+    },
+    "configuration_c2s": {
+      "0x09": "Finish Configuration"
+    },
+    "configuration_s2c": {},
+    "play_c2s": {},
+    "play_s2c": {
+      "0x27": "Level Chunk With Light"
+    }
+  },
+  "watch_play_s2c": ["0x27"]
+}

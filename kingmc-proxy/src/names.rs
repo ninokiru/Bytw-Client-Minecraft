@@ -17,8 +17,8 @@ pub struct PacketNames {
 
 impl PacketNames {
     pub fn load(path: &Path) -> Result<Self> {
-        let raw = std::fs::read_to_string(path)
-            .with_context(|| format!("reading {}", path.display()))?;
+        let raw =
+            std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
         let table: PacketNames =
             serde_json::from_str(&raw).with_context(|| format!("parsing {}", path.display()))?;
         Ok(table)

@@ -6,6 +6,8 @@
 package meteordevelopment.meteorclient.gui;
 
 import meteordevelopment.meteorclient.MeteorClient;
+import meteordevelopment.meteorclient.gui.themes.bytw.BytwGuiTheme;
+import meteordevelopment.meteorclient.gui.themes.bytw.BytwLightGuiTheme;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.utils.PostInit;
 import meteordevelopment.meteorclient.utils.PreInit;
@@ -31,6 +33,8 @@ public class GuiThemes {
 
     @PreInit
     public static void init() {
+        add(new BytwGuiTheme());
+        add(new BytwLightGuiTheme());
         add(new MeteorGuiTheme());
     }
 
@@ -46,7 +50,7 @@ public class GuiThemes {
             }
         }
 
-        if (theme == null) select("Meteor");
+        if (theme == null) select("Bytw");
     }
 
     public static void add(GuiTheme theme) {

@@ -46,9 +46,7 @@ fn parse_args() -> Result<Args> {
             "--chunks" => {
                 args.chunks = Some(PathBuf::from(it.next().context("--chunks needs dir")?))
             }
-            "--names" => {
-                args.names_path = PathBuf::from(it.next().context("--names needs path")?)
-            }
+            "--names" => args.names_path = PathBuf::from(it.next().context("--names needs path")?),
             "--hex" => args.hex = true,
             "--verbose" | "-v" => args.verbose = true,
             "--help" | "-h" => {
@@ -90,13 +88,10 @@ Point the Minecraft client at the --listen address; connect as usual."
 async fn main() -> Result<()> {
     let args = parse_args()?;
 
-    let table = names::PacketNames::load(&args.names_path)
-        .context("loading packet name table")?;
+    let table = names::PacketNames::load(&args.names_path).context("loading packet name table")?;
     println!(
         "protocol {} ({}) - watch list: {:?}",
-        table.protocol,
-        table.version,
-        table.watch_play_s2c
+        table.protocol, table.version, table.watch_play_s2c
     );
 
     let watch = Arc::new(table.watch_ids());

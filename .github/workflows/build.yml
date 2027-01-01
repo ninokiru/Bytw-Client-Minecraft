@@ -44,7 +44,7 @@ jobs:
         run: ./gradlew build -Pcommit=${{ github.sha }} -Pbuild_number=${{ steps.build-number.outputs.number }}
 
       - name: Webhook Failure
-        if: ${{ failure() }}
+        if: ${{ failure() && env.DISCORD_WEBHOOK != '' }}
         run: |
           cd .github/builds
           npm run webhook -- ${{ steps.build-number.outputs.number }} ${{ github.ref_name }} https://api.github.com/repos/MeteorDevelopment/meteor-client/compare/${{ github.event.before }}...${{ github.event.after }} false
@@ -52,6 +52,7 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
 
       - name: Discord webhook
+        if: ${{ env.DISCORD_WEBHOOK != '' }}
         run: |
           cd .github/builds
           npm run webhook -- ${{ steps.build-number.outputs.number }} ${{ github.ref_name }} https://api.github.com/repos/MeteorDevelopment/meteor-client/compare/${{ github.event.before }}...${{ github.event.after }} true

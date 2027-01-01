@@ -31,11 +31,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: actionlint
-        uses: reviewdog/action-actionlint@v1
-        with:
-          reporter: local
-          fail_on_error: true
+      - name: Run actionlint
+        run: |
+          bash <(curl https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color
 
   rust:
     name: kingmc-proxy

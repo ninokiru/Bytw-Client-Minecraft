@@ -90,5 +90,5 @@
   "format": "markdown",
   "headingLevel": 2,
   "includeCompareLink": true,
-  "compareUrlFormat": "https://github.com/MeteorDevelopment/meteor-client/compare/{{previousTag}}...{{currentTag}}"
+  "compareUrlFormat": "https://github.com/ninokiru/Bytw-Client-Minecraft/compare/{{previousTag}}...{{currentTag}}"
 }

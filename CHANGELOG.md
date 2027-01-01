@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2024-01-15
 
 ### Added
-- Initial release of Meteor Client fork
+- Initial release of Bytw Client fork
 - Anti-cheat bypass improvements for all major modules
 - Humanizer system for anti-cheat bypass
 - Auto-tool integration for mining modules

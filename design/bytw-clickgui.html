@@ -1,170 +1,149 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<title>Bytw ClickGUI — module browser (own design)</title>
+<title>Bytw Client — module browser</title>
 <style>
+  /* ---- local Geist / Geist Mono (SIL OFL 1.1) — no network, CSP-safe ---- */
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url("fonts/geist-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url("fonts/geist-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-024F, U+1E00-1EFF, U+2020, U+20A0-20AB; }
+  @font-face { font-family: "Geist"; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url("fonts/geist-vietnamese.woff2") format("woff2");
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400 600; font-display: swap;
+    src: url("fonts/geistmono-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400 600; font-display: swap;
+    src: url("fonts/geistmono-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400 600; font-display: swap;
+    src: url("fonts/geistmono-vietnamese.woff2") format("woff2");
+    unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB; }
+
   /* ============================================================
-     Bytw module browser — design mockup (own build)
-     Structure echoes modern MC clients (sidebar + search + cards
-     with inline settings), identity is Bytw:
-       - palette straight from BytwGuiTheme / BytwLightGuiTheme
-       - flat surface ladder, no gradients, separation by contrast
-       - one violet accent (#7c5cff dark / #634ade light)
-       - real Bytw modules, real descriptions, real setting names
+     Bytw Client — module browser mockup
+     Light only. Black/white. Geist + line icon set.
      ============================================================ */
 
   :root {
-    --accent: #7c5cff;
-    --accent-wash: rgba(124, 92, 255, .16);
-    --accent-soft: rgba(124, 92, 255, .10);
-    --bg-window: rgba(13, 14, 18, .93);
-    --surface-0: #0d0e12;
-    --surface-1: #13151b;
-    --surface-2: #191b23;
-    --surface-3: #1f2230;
-    --inset: #0f1015;
-    --card-on: #1a1a2e;
-    --text: #ebeef2;
-    --text-2: #c2c5cf;
-    --text-muted: #8c909c;
-    --line: rgba(235, 238, 242, .06);
-    --line-2: rgba(235, 238, 242, .10);
-    --good: #4ade80;
-    --warn: #fbbf24;
-    --danger: #f87171;
-    --shadow: 0 36px 90px rgba(0, 0, 0, .55);
-    --radius-window: 20px;
-    --radius-card: 12px;
-  }
+    --accent: #0f0f11;
+    --accent-contrast: #ffffff;
+    --accent-wash: rgba(15, 15, 17, .055);
+    --accent-wash-2: rgba(15, 15, 17, .10);
+    --win: rgba(252, 252, 253, .97);
+    --s0: #f7f7f8;
+    --s1: #f2f2f4;
+    --s2: #e8e8ec;
+    --s3: #dcdde3;
+    --inset: #ededf1;
+    --card-on: #e3e4e9;
+    --text: #0b0b0d;
+    --text2: #3c3c43;
+    --muted: #6c6c76;
+    --line: rgba(11, 11, 13, .08);
+    --line2: rgba(11, 11, 13, .15);
+    --good: #17924f;
+    --shadow: 0 40px 100px rgba(11, 11, 13, .28);
 
-  :root[data-theme="light"] {
-    --accent: #634ade;
-    --accent-wash: rgba(99, 74, 222, .14);
-    --accent-soft: rgba(99, 74, 222, .08);
-    --bg-window: rgba(249, 249, 252, .95);
-    --surface-0: #f9f9fc;
-    --surface-1: #f1f2f7;
-    --surface-2: #e6e7ef;
-    --surface-3: #dcdeea;
-    --inset: #e9eaf3;
-    --card-on: #e7e2fb;
-    --text: #181920;
-    --text-2: #3c3e4a;
-    --text-muted: #65677a;
-    --line: rgba(24, 25, 32, .08);
-    --line-2: rgba(24, 25, 32, .14);
-    --good: #169454;
-    --warn: #b45309;
-    --danger: #dc2626;
-    --shadow: 0 36px 90px rgba(24, 25, 32, .28);
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+    --fast: .14s;
+    --med: .26s;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-family: "Geist", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "ss01", "cv01";
     color: var(--text);
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
     user-select: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background:
-      radial-gradient(900px 480px at 12% -5%, #a9d3f2 0%, transparent 58%),
-      radial-gradient(700px 420px at 105% 10%, #cfe6f7 0%, transparent 55%),
-      linear-gradient(180deg, #86bce8 0%, #b3d6ef 40%, #5f8f45 41%, #4f7d3a 100%);
+      radial-gradient(900px 480px at 12% -5%, #9ecbe9 0%, transparent 58%),
+      radial-gradient(700px 420px at 105% 10%, #c9e2f3 0%, transparent 55%),
+      linear-gradient(180deg, #82b7e3 0%, #aed3ee 40%, #5c8c43 41%, #4c7a38 100%);
   }
+
+  svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  svg.fill { fill: currentColor; stroke: none; }
 
   /* ============================ window ============================ */
   .app {
     width: min(1180px, calc(100vw - 24px));
     height: min(720px, calc(100vh - 24px));
-    background: var(--bg-window);
-    backdrop-filter: blur(24px) saturate(1.08);
-    border-radius: var(--radius-window);
+    background: var(--win);
+    backdrop-filter: blur(26px) saturate(1.05);
+    border-radius: 18px;
     box-shadow: var(--shadow);
     display: flex;
     overflow: hidden;
+    animation: windowIn .42s var(--ease-out) both;
+  }
+  @keyframes windowIn {
+    from { opacity: 0; transform: translateY(8px) scale(.985); }
+    to   { opacity: 1; transform: none; }
   }
 
   /* ============================ sidebar ============================ */
   .side {
-    width: 214px;
+    width: 216px;
     flex-shrink: 0;
-    background: var(--surface-1);
-    padding: 22px 12px 14px;
+    background: var(--s1);
+    padding: 20px 12px 12px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
-  .brand {
-    display: flex; align-items: baseline; gap: 8px;
-    padding: 0 10px;
-  }
-  .brand-mark {
-    width: 26px; height: 26px; border-radius: 8px;
-    background: var(--accent);
-    color: #fff; font-weight: 800; font-size: 15px;
-    display: inline-flex; align-items: center; justify-content: center;
-    align-self: center;
-  }
-  .brand-name {
-    font-size: 21px; font-weight: 800; letter-spacing: -.4px;
-    color: var(--text);
-  }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 0 10px; }
+  .brand-mark { width: 27px; height: 27px; display: block; flex: none; object-fit: contain; }
+  .brand-text { display: flex; align-items: baseline; gap: 5px; }
+  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -.35px; color: var(--text); }
+  .brand-sub { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: -.1px; }
   .brand-ver {
-    font-size: 10px; font-weight: 600; color: var(--text-muted);
-    margin-left: auto; align-self: center;
-    background: var(--surface-2);
-    padding: 2px 7px; border-radius: 999px;
+    margin-left: auto;
+    font-family: "Geist Mono", monospace;
+    font-size: 9.5px; font-weight: 500; letter-spacing: .2px;
+    color: var(--muted);
+    background: var(--s2);
+    padding: 3px 6px; border-radius: 5px;
   }
 
-  .nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav { position: relative; display: flex; flex-direction: column; gap: 2px; }
+  .nav-ind {
+    position: absolute; left: -12px; width: 3px; border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    transition: top var(--med) var(--ease-out), height var(--med) var(--ease-out);
+    pointer-events: none;
+    opacity: 0;
+  }
   .nav-item {
     display: flex; align-items: center; gap: 11px;
     padding: 9px 11px;
-    border-radius: 9px;
+    border-radius: 8px;
     font-size: 13px; font-weight: 500;
-    color: var(--text-muted);
+    color: var(--muted);
     cursor: pointer;
-    position: relative;
-    transition: background .12s, color .12s;
+    transition: background var(--fast) ease, color var(--fast) ease;
   }
-  .nav-item svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
-  .nav-item:hover { color: var(--text-2); background: var(--surface-2); }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; transition: transform var(--med) var(--ease-spring); }
+  .nav-item:hover { color: var(--text2); }
+  .nav-item:hover svg { transform: translateX(1px); }
   .nav-item.active { color: var(--text); background: var(--accent-wash); font-weight: 600; }
-  .nav-item.active::before {
-    content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px;
-    width: 3px; border-radius: 0 3px 3px 0; background: var(--accent);
-  }
   .nav-item .count {
-    margin-left: auto; font-size: 11px; font-weight: 600;
-    color: var(--text-muted);
+    margin-left: auto; font-family: "Geist Mono", monospace;
+    font-size: 10.5px; font-weight: 500; color: var(--muted);
   }
-  .nav-item.active .count { color: var(--accent); }
+  .nav-item.active .count { color: var(--text); }
 
   .side-spacer { flex: 1; }
-
-  .theme-toggle {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--surface-2);
-    border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 12px; color: var(--text-2);
-    cursor: pointer;
-    margin-bottom: 10px;
-  }
-  .theme-toggle svg { width: 15px; height: 15px; fill: var(--text-muted); }
-  .theme-toggle .switch {
-    width: 32px; height: 18px; border-radius: 999px;
-    background: var(--surface-3); position: relative; flex-shrink: 0;
-  }
-  .theme-toggle .switch::after {
-    content: ""; position: absolute; top: 2px; left: 2px;
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--text-muted); transition: transform .15s, background .15s;
-  }
-  :root[data-theme="light"] .theme-toggle .switch { background: var(--accent); }
-  :root[data-theme="light"] .theme-toggle .switch::after { transform: translateX(14px); background: #fff; }
 
   .profile {
     display: flex; align-items: center; gap: 10px;
@@ -173,90 +152,117 @@
   }
   .avatar {
     width: 32px; height: 32px; border-radius: 50%;
-    background: var(--accent-wash);
+    background: var(--accent-wash-2);
     color: var(--accent);
     font-size: 13px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
   }
   .profile .who { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.25; }
   .profile .server {
-    font-size: 10.5px; color: var(--text-muted);
+    font-size: 10.5px; color: var(--muted);
     display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 140px;
   }
   .profile .server::before {
     content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good);
+    flex-shrink: 0;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
   }
 
   /* ============================ main ============================ */
-  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 18px 18px 16px 16px; gap: 12px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 18px 18px 14px 16px; gap: 12px; }
 
-  .top { display: flex; align-items: center; gap: 10px; }
+  .top { display: flex; align-items: center; gap: 8px; }
   .search {
     flex: 1; display: flex; align-items: center; gap: 10px;
-    background: var(--surface-1);
-    border-radius: 12px;
-    padding: 10px 14px;
-    transition: background .12s;
+    background: var(--s1);
+    border-radius: 10px;
+    padding: 10px 12px 10px 13px;
+    transition: background var(--fast) ease;
   }
-  .search:focus-within { background: var(--surface-2); }
-  .search svg { width: 16px; height: 16px; fill: var(--text-muted); flex-shrink: 0; }
+  .search:focus-within { background: var(--s2); }
+  .search > svg { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
   .search input {
     flex: 1; background: transparent; border: none; outline: none;
-    color: var(--text); font: inherit; font-size: 13.5px;
+    color: var(--text); font: inherit; font-size: 13px; min-width: 0;
+    letter-spacing: -.1px;
   }
-  .search input::placeholder { color: var(--text-muted); }
+  .search input::placeholder { color: var(--muted); }
   .search kbd {
-    font: 600 10.5px "Inter", sans-serif;
-    color: var(--text-muted);
-    background: var(--surface-2);
-    padding: 3px 7px; border-radius: 6px;
-    flex-shrink: 0;
+    font-family: "Geist Mono", monospace; font-size: 9.5px; font-weight: 500;
+    color: var(--muted);
+    background: var(--s2);
+    padding: 3px 6px; border-radius: 5px;
+    transition: opacity var(--fast) ease;
   }
+  .search:focus-within kbd { opacity: 0; }
+  .search .clear {
+    display: none; width: 18px; height: 18px; border-radius: 5px;
+    align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    background: var(--s3);
+    color: var(--text2);
+  }
+  .search .clear svg { width: 10px; height: 10px; stroke-width: 2.2; }
+  .search.has-value .clear { display: flex; }
+  .search.has-value kbd { display: none; }
+
   .top-btn {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: var(--surface-1);
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--s1);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; flex-shrink: 0;
-    transition: background .12s;
+    color: var(--muted);
+    transition: background var(--fast) ease, transform var(--fast) ease, color var(--fast) ease;
   }
-  .top-btn:hover { background: var(--surface-2); }
-  .top-btn svg { width: 17px; height: 17px; fill: var(--text-muted); }
-  .top-btn.on { background: var(--accent-wash); }
-  .top-btn.on svg { fill: var(--accent); }
+  .top-btn:hover { background: var(--s2); }
+  .top-btn:active { transform: scale(.94); }
+  .top-btn svg { width: 16px; height: 16px; }
+  .top-btn.on { background: var(--accent); color: var(--accent-contrast); }
 
-  /* underline tabs */
+  /* underline tabs with sliding indicator */
   .tabs {
-    display: flex; gap: 4px;
+    position: relative;
+    display: flex; gap: 2px;
     border-bottom: 1px solid var(--line);
     padding: 0 2px;
   }
   .tab {
-    padding: 9px 12px;
+    padding: 9px 11px;
     font-size: 12.5px; font-weight: 500;
-    color: var(--text-muted);
+    color: var(--muted);
     cursor: pointer;
-    position: relative;
-    transition: color .12s;
+    transition: color var(--fast) ease;
     white-space: nowrap;
+    letter-spacing: -.1px;
   }
-  .tab:hover { color: var(--text-2); }
+  .tab:hover { color: var(--text2); }
   .tab.active { color: var(--text); font-weight: 600; }
-  .tab.active::after {
-    content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px;
-    height: 2px; border-radius: 2px 2px 0 0;
-    background: var(--accent);
+  .tab .n {
+    font-family: "Geist Mono", monospace; font-size: 10px; margin-left: 4px;
+    color: var(--muted); font-weight: 400;
   }
-  .tab .n { font-size: 10.5px; color: var(--text-muted); margin-left: 4px; }
-  .tab.active .n { color: var(--accent); }
+  .tab.active .n { color: var(--text2); }
+  .tab-ind {
+    position: absolute; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0;
+    background: var(--accent);
+    transition: left var(--med) var(--ease-out), width var(--med) var(--ease-out);
+    pointer-events: none;
+  }
 
   .subhead {
-    display: flex; align-items: baseline; gap: 8px;
-    font-size: 11.5px; color: var(--text-muted);
-    padding: 2px 2px 0;
-    letter-spacing: .2px;
+    display: flex; align-items: baseline; gap: 7px;
+    font-size: 11.5px; color: var(--muted);
+    padding: 0 2px;
   }
-  .subhead b { color: var(--text-2); font-weight: 600; }
-  .subhead .dot-on { color: var(--accent); }
+  .subhead b { color: var(--text2); font-weight: 600; }
+  .subhead .sep { opacity: .45; }
+  .subhead .on-n { color: var(--text); font-weight: 600; font-family: "Geist Mono", monospace; font-size: 11px; }
 
   .list {
     flex: 1; min-height: 0;
@@ -264,232 +270,310 @@
     display: flex; flex-direction: column; gap: 8px;
     padding: 2px 4px 4px 2px;
     scrollbar-width: thin;
-    scrollbar-color: var(--surface-3) transparent;
+    scrollbar-color: var(--s3) transparent;
   }
   .list::-webkit-scrollbar { width: 6px; }
-  .list::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; }
+  .list::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 999px; }
   .list::-webkit-scrollbar-track { background: transparent; }
 
   /* ============================ cards ============================ */
   .card {
-    background: var(--surface-1);
-    border-radius: var(--radius-card);
+    background: var(--s1);
+    border-radius: 11px;
     flex-shrink: 0;
     overflow: hidden;
-    transition: background .12s;
+    transition: background var(--fast) ease;
+    animation: cardIn .3s var(--ease-out) both;
   }
-  .card:hover { background: var(--surface-2); }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .card:hover { background: var(--s2); }
   .card.on { background: var(--card-on); }
 
   .card-head {
-    display: flex; align-items: center; gap: 13px;
-    padding: 12px 12px 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 10px 11px 13px;
     cursor: pointer;
   }
   .icon-tile {
-    width: 38px; height: 38px; border-radius: 10px;
-    background: var(--surface-2);
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--s2);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
-    transition: background .12s;
+    color: var(--text2);
+    transition: background var(--fast) ease, transform var(--med) var(--ease-spring), color var(--fast) ease;
   }
-  .card.on .icon-tile { background: var(--accent); }
-  .card:hover .icon-tile { background: var(--surface-3); }
-  .card.on:hover .icon-tile { background: var(--accent); }
-  .icon-tile svg { width: 19px; height: 19px; fill: var(--text-muted); }
-  .card.on .icon-tile svg { fill: #fff; }
+  .card:hover .icon-tile { background: var(--s3); transform: translateY(-1px); }
+  .card.on .icon-tile { background: var(--accent); color: var(--accent-contrast); }
+  .card.on:hover .icon-tile { background: var(--accent); transform: translateY(-1px); }
+  .icon-tile svg { width: 18px; height: 18px; }
 
   .titles { flex: 1; min-width: 0; }
-  .name-line { display: flex; align-items: center; gap: 8px; }
+  .name-line { display: flex; align-items: center; gap: 7px; }
   .name {
     font-size: 13.5px; font-weight: 600; color: var(--text);
+    letter-spacing: -.15px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .card.on .name { color: var(--accent); }
   .badge {
-    font-size: 9.5px; font-weight: 700; letter-spacing: .5px;
+    font-family: "Geist Mono", monospace;
+    font-size: 8px; font-weight: 600; letter-spacing: .6px;
     text-transform: uppercase;
-    color: var(--accent); background: var(--accent-wash);
-    padding: 2px 6px; border-radius: 5px;
+    color: var(--accent-contrast); background: var(--accent);
+    padding: 2px 5px; border-radius: 4px;
     flex-shrink: 0;
+    animation: badgeIn .22s var(--ease-spring) both;
+  }
+  @keyframes badgeIn {
+    from { opacity: 0; transform: scale(.7); }
+    to   { opacity: 1; transform: none; }
   }
   .desc {
-    font-size: 12px; color: var(--text-muted);
+    font-size: 12px; color: var(--muted);
     margin-top: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .card.on .desc { color: var(--text2); }
 
-  .card-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .card-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .tool-btn {
     width: 30px; height: 30px; border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: background .12s;
+    color: var(--muted);
+    transition: background var(--fast) ease, transform var(--fast) ease, color var(--fast) ease;
   }
-  .tool-btn:hover { background: var(--surface-3); }
-  .card.on .tool-btn:hover { background: rgba(255,255,255,.08); }
-  .tool-btn svg { width: 15px; height: 15px; fill: var(--text-muted); }
-  .tool-btn.starred svg { fill: var(--warn); }
-  .tool-btn.chev svg { transition: transform .15s; }
-  .card.open .tool-btn.chev svg { transform: rotate(180deg); fill: var(--text-2); }
+  .tool-btn:hover { background: var(--accent-wash-2); color: var(--text); }
+  .tool-btn:active { transform: scale(.88); }
+  .tool-btn svg { width: 15px; height: 15px; }
+  .tool-btn.starred { color: var(--accent); }
+  .tool-btn.pop svg { animation: starPop .32s var(--ease-spring); }
+  @keyframes starPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35) rotate(12deg); }
+    100% { transform: scale(1); }
+  }
+  .tool-btn.chev svg { transition: transform var(--med) var(--ease-out); }
+  .card.open .tool-btn.chev { color: var(--text); }
+  .card.open .tool-btn.chev svg { transform: rotate(180deg); }
 
   .toggle {
     width: 36px; height: 20px; border-radius: 999px;
-    background: var(--surface-3);
+    background: var(--s3);
     position: relative; cursor: pointer; flex-shrink: 0;
-    transition: background .15s;
-    margin: 0 4px;
+    transition: background var(--med) ease, transform var(--fast) ease;
+    margin: 0 3px;
   }
+  .toggle:active { transform: scale(.94); }
   .toggle::after {
     content: ""; position: absolute; top: 3px; left: 3px;
     width: 14px; height: 14px; border-radius: 50%;
-    background: var(--text-muted);
-    transition: transform .15s, background .15s;
+    background: var(--text2);
+    transition: transform var(--med) var(--ease-spring), background var(--med) ease;
   }
   .toggle.on { background: var(--accent); }
-  .toggle.on::after { transform: translateX(16px); background: #fff; }
+  .toggle.on::after { transform: translateX(16px); background: var(--accent-contrast); }
 
   /* ============================ inline settings ============================ */
-  .settings {
-    display: none;
-    margin: 0 10px 10px;
-    background: var(--inset);
-    border-radius: 10px;
-    padding: 6px 12px 10px;
+  .settings-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s var(--ease-out);
   }
-  .card.open .settings { display: block; }
-
-  .card.on .settings { background: rgba(13, 14, 18, .35); }
-  :root[data-theme="light"] .card.on .settings { background: rgba(255, 255, 255, .55); }
+  .card.open .settings-wrap { grid-template-rows: 1fr; }
+  .settings-clip { overflow: hidden; min-height: 0; }
+  .settings {
+    margin: 0 9px 9px;
+    background: var(--inset);
+    border-radius: 9px;
+    padding: 4px 12px 8px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity .22s ease, transform .3s var(--ease-out);
+  }
+  .card.open .settings { opacity: 1; transform: none; transition-delay: .05s; }
+  .card.on .settings { background: rgba(255, 255, 255, .62); }
 
   .group-title {
-    font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px;
+    font-family: "Geist Mono", monospace;
+    font-size: 9px; font-weight: 600; letter-spacing: 1px;
     text-transform: uppercase;
-    color: var(--text-muted);
-    padding: 9px 2px 4px;
+    color: var(--muted);
+    padding: 10px 2px 4px;
   }
-  .group-title:first-child { padding-top: 4px; }
+  .group-title:first-child { padding-top: 5px; }
 
   .srow {
     display: flex; align-items: center; gap: 12px;
     min-height: 34px;
     padding: 3px 2px;
     font-size: 12.5px;
-    color: var(--text-2);
+    color: var(--text2);
     border-top: 1px solid var(--line);
   }
   .group-title + .srow, .settings > .srow:first-child { border-top: none; }
   .srow .label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
-  .srow.dim { opacity: .45; }
-  .srow.indent { padding-left: 14px; }
+  .srow.dim { opacity: .4; pointer-events: none; }
+  .srow .toggle { margin: 0; }
 
   .info-dot {
     width: 13px; height: 13px; border-radius: 50%;
-    border: 1px solid var(--line-2);
-    color: var(--text-muted);
-    font-size: 8.5px; font-weight: 700; font-style: normal;
+    border: 1px solid var(--line2);
+    color: var(--muted);
+    font-size: 8.5px; font-weight: 600; font-style: normal;
     display: inline-flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
 
-  /* toggle (small) */
-  .srow .toggle { margin: 0; }
-
   /* dropdown */
   .dropdown {
-    display: flex; align-items: center; gap: 8px;
-    background: var(--surface-2);
-    border-radius: 8px;
-    padding: 5px 10px;
+    display: flex; align-items: center; gap: 7px;
+    background: var(--s2);
+    border-radius: 7px;
+    padding: 5px 9px;
     font-size: 12px; font-weight: 500; color: var(--text);
     cursor: pointer;
     flex-shrink: 0;
-    transition: background .12s;
+    transition: background var(--fast) ease, transform var(--fast) ease;
   }
-  .dropdown:hover { background: var(--surface-3); }
-  .dropdown svg { width: 11px; height: 11px; fill: var(--text-muted); }
+  .dropdown:hover { background: var(--s3); }
+  .dropdown:active { transform: scale(.97); }
+  .dropdown svg { width: 11px; height: 11px; color: var(--muted); transition: transform var(--med) var(--ease-out); }
+  .dropdown.open svg { transform: rotate(180deg); }
+
+  .menu {
+    position: fixed;
+    z-index: 50;
+    min-width: 172px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 5px;
+    box-shadow: 0 18px 50px rgba(11, 11, 13, .16), 0 1px 0 rgba(11, 11, 13, .05);
+    opacity: 0;
+    transform: translateY(-4px) scale(.97);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity .16s ease, transform .2s var(--ease-spring);
+  }
+  .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+  .menu .opt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 12px; color: var(--text2);
+    cursor: pointer;
+    transition: background var(--fast) ease, color var(--fast) ease;
+  }
+  .menu .opt:hover { background: var(--s1); color: var(--text); }
+  .menu .opt.sel { color: var(--text); font-weight: 600; }
+  .menu .opt .tick { margin-left: auto; width: 12px; height: 12px; color: var(--accent); opacity: 0; transform: scale(.6); transition: opacity var(--fast) ease, transform var(--fast) var(--ease-spring); }
+  .menu .opt.sel .tick { opacity: 1; transform: none; }
 
   /* slider */
   .slider-wrap { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  .slider-wrap input[type="range"] {
-    -webkit-appearance: none; appearance: none;
-    width: 138px; height: 4px; border-radius: 999px;
-    background: var(--surface-3);
-    outline: none; cursor: pointer;
+  .slider {
+    position: relative; width: 138px; height: 18px;
+    display: flex; align-items: center; cursor: pointer;
+    touch-action: none;
   }
-  .slider-wrap input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
+  .slider .track {
+    position: relative; width: 100%; height: 4px; border-radius: 999px;
+    background: var(--s3);
+    overflow: hidden;
+  }
+  .slider .fill {
+    position: absolute; inset: 0 auto 0 0; width: 0;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .slider .thumb {
+    position: absolute; top: 50%; left: 0;
     width: 12px; height: 12px; border-radius: 50%;
     background: var(--accent);
-    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform var(--fast) var(--ease-spring);
+    pointer-events: none;
   }
+  .slider:hover .thumb { transform: translate(-50%, -50%) scale(1.25); }
+  .slider.dragging .thumb { transform: translate(-50%, -50%) scale(1.35); }
   .slider-val {
     min-width: 42px; text-align: right;
-    font-size: 12px; font-weight: 600; color: var(--text);
-    font-variant-numeric: tabular-nums;
+    font-family: "Geist Mono", monospace;
+    font-size: 11px; font-weight: 500; color: var(--text);
   }
 
   /* keybind chips */
   .keys { display: flex; gap: 5px; flex-shrink: 0; }
   .key {
-    min-width: 28px; padding: 4px 9px;
-    background: var(--accent); color: #fff;
-    border-radius: 7px;
-    font-size: 11px; font-weight: 700; text-align: center;
+    min-width: 27px; padding: 4px 8px;
+    background: var(--accent); color: var(--accent-contrast);
+    border-radius: 6px;
+    font-family: "Geist Mono", monospace;
+    font-size: 10.5px; font-weight: 600; text-align: center;
     cursor: pointer;
+    transition: transform var(--fast) ease;
   }
+  .key:active { transform: scale(.92); }
 
   /* segmented */
   .seg {
-    display: flex; gap: 3px;
-    background: var(--surface-2);
+    display: flex; gap: 2px;
+    background: var(--s2);
     border-radius: 8px;
     padding: 3px;
     flex-shrink: 0;
   }
   .seg span {
-    padding: 4px 10px; border-radius: 6px;
+    padding: 4px 9px; border-radius: 6px;
     font-size: 11.5px; font-weight: 500;
-    color: var(--text-muted);
+    color: var(--muted);
     cursor: pointer;
-    transition: background .12s, color .12s;
+    transition: background var(--fast) ease, color var(--fast) ease;
   }
-  .seg span:hover { color: var(--text-2); }
-  .seg span.sel { background: var(--accent); color: #fff; }
+  .seg span:hover { color: var(--text2); }
+  .seg span.sel { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
 
-  /* chips list (multi value like weapon types) */
+  /* chips */
   .chips { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
   .chip {
-    padding: 4px 9px;
-    background: var(--surface-2);
-    border-radius: 7px;
-    font-size: 11px; font-weight: 500; color: var(--text-2);
+    padding: 4px 8px;
+    background: var(--s2);
+    border-radius: 6px;
+    font-size: 11px; font-weight: 500; color: var(--text2);
   }
-  .chip.more { color: var(--accent); background: var(--accent-wash); cursor: pointer; }
+  .chip.more { color: var(--text); background: var(--accent-wash-2); cursor: pointer; }
 
   /* ============================ empty / placeholder ============================ */
   .empty {
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 8px; color: var(--text-muted);
+    gap: 6px; color: var(--muted);
     text-align: center;
     padding: 40px 0;
+    animation: cardIn .3s var(--ease-out) both;
   }
-  .empty svg { width: 28px; height: 28px; fill: var(--surface-3); }
-  .empty .t { font-size: 14px; font-weight: 600; color: var(--text-2); }
+  .empty svg { width: 26px; height: 26px; color: var(--s3); margin-bottom: 2px; }
+  .empty .t { font-size: 13.5px; font-weight: 600; color: var(--text2); }
   .empty .s { font-size: 12px; }
 
   .page-placeholder {
     flex: 1; display: flex; align-items: center; justify-content: center;
-    color: var(--text-muted); font-size: 13px;
+    color: var(--muted); font-size: 13px;
+    animation: cardIn .3s var(--ease-out) both;
   }
   .page-card {
-    background: var(--surface-1); border-radius: 14px;
+    background: var(--s1); border-radius: 12px;
     padding: 26px 36px; text-align: center;
   }
-  .page-card svg { width: 26px; height: 26px; fill: var(--text-muted); margin-bottom: 10px; }
-  .page-card .t { font-size: 14px; font-weight: 600; color: var(--text); }
+  .page-card svg { width: 22px; height: 22px; color: var(--muted); margin: 0 auto 10px; }
+  .page-card .t { font-size: 13.5px; font-weight: 600; color: var(--text); }
   .page-card .s { font-size: 12px; margin-top: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -497,37 +581,39 @@
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <span class="brand-mark">b</span>
-      <span class="brand-name">bytw</span>
+      <img class="brand-mark" src="logo/bytw-mark-tight.png" alt="Bytw" draggable="false">
+      <span class="brand-text">
+        <span class="brand-name">Bytw</span>
+        <span class="brand-sub">Client</span>
+      </span>
       <span class="brand-ver">1.21.4</span>
     </div>
-    <nav class="nav" id="nav"></nav>
+    <nav class="nav" id="nav">
+      <span class="nav-ind" id="navInd"></span>
+    </nav>
     <div class="side-spacer"></div>
-    <div class="theme-toggle" id="themeToggle" title="Switch Bytw Dark / Bytw Light">
-      <span id="themeLabel">Bytw Dark</span>
-      <span class="switch"></span>
-    </div>
     <div class="profile">
       <div class="avatar">b</div>
       <div>
         <div class="who">bytw</div>
-        <div class="server">KingMC.vn</div>
+        <div class="server" id="serverName" title="Connected server">KingMC.vn</div>
       </div>
     </div>
   </aside>
 
   <main class="main">
     <div class="top">
-      <div class="search">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <div class="search" id="searchBox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="searchInput" placeholder="Search modules..." autocomplete="off" spellcheck="false">
+        <span class="clear" id="searchClear" title="Clear"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
         <kbd>RShift</kbd>
       </div>
-      <div class="top-btn" id="favBtn" title="Show favorites">
-        <svg viewBox="0 0 24 24"><path d="M12 17.3 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9L12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4z"/></svg>
+      <div class="top-btn" id="favBtn" title="Favorites only">
+        <svg viewBox="0 0 24 24" class="fill"><polygon points="12 2.6 15 9 22 9.9 17 14.8 18.2 21.8 12 18.5 5.8 21.8 7 14.8 2 9.9 9 9"/></svg>
       </div>
-      <div class="top-btn" id="enableOnlyBtn" title="Show enabled only">
-        <svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+      <div class="top-btn" id="enableOnlyBtn" title="Enabled only">
+        <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
       </div>
     </div>
 
@@ -539,50 +625,54 @@
 </div>
 
 <script>
-  /* ----------------------------------------------------------------
-     Icons
-     ---------------------------------------------------------------- */
-  const PATH = {
-    home: "M12 3 3 11h2.5v9h5v-5.5h3V20h5v-9H21z",
-    star: "M12 17.3 6.2 20.4l1.1-6.4L2.6 9.4l6.5-.9L12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4z",
-    starO: "M12 5.7l1.9 3.8 4.2.6-3 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3-3 4.2-.6zM12 2.6l-2.9 5.9-6.5.9 4.7 4.6-1.1 6.4L12 17.3l5.8 3.1-1.1-6.4 4.7-4.6-6.5-.9z",
-    binds: "M4 5h16v4H4V5zm0 6h16v4H4v-4zm0 6h10v3H4v-3z",
-    configs: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 11h2v2H3v-2zm16 0h2v2h-2v-2z",
-    themes: "M12 3a9 9 0 1 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.3-1-.2-.2-.3-.5-.3-.8 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM7 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5-4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm2.5 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
-    client: "M12 8.5 3.5 12 12 15.5 20.5 12 12 8.5zM6.5 13.9 12 16.3l5.5-2.4v2.4L12 19l-5.5-2.7v-2.4z",
-    chevron: "M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z",
-    chevUp: "M7.4 14.6 12 10l4.6 4.6L18 13.2l-6-6-6 6z",
-    sword: "M6.9 2.3 2.3 6.9l3.2 3.2 1.4-1.4-1.7-1.7 1.9-1.9 1.7 1.7 1.4-1.4L6.9 2.3zM17.1 2.3l-3.3 3.3 1.4 1.4 1.7-1.7 1.9 1.9-1.7 1.7 1.4 1.4 3.2-3.2-4.6-4.6zM12 9l3 3-8 8-3-3 8-8z",
-    target: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
-    shield: "M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
-    bolt: "M13 2 4 14h6l-1 8 9-12h-6l1-8z",
-    feather: "M20 4c-4 0-9 2-12 6l-2 4-3 6 6-3 4-2c4-3 6-8 7-11z",
-    eye: "M12 5c-5 0-9 3.5-10 7 1 3.5 5 7 10 7s9-3.5 10-7c-1-3.5-5-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z",
-    diamond: "M6 3h12l4 6-10 12L2 9l4-6zm1.2 2L5 8h4l-1-3H7.2zm5.4 0-1 3h1.8l-1-3h.2zm3.2 0-1 3h4l-1.8-3h-1.2zM4.6 10l5.6 7-2-7H4.6zm5.1 0 2.3 8 2.3-8h-4.6zm7.7 0-2 7 5.6-7h-3.6z",
-    gear: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 11h2v2H3v-2zm16 0h2v2h-2v-2z",
-    cube: "M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.2L18.6 8 12 11.8 5.4 8 12 4.2zM5 9.6l6 3.3v7.2l-6-3.3V9.6zm8 10.5v-7.2l6-3.3v7.2l-6 3.3z",
-    person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2.2-7 5v1h14v-1c0-2.8-3-5-7-5z",
-    dots: "M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
-    flame: "M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-1 .5-2 1-2.5C9 10 7 11 7 14a5 5 0 0 0 10 0c0-4.5-3-9-5-12z",
-    bow: "M5 3c6 0 12 6 12 12M5 3l2 2M17 15l2 2M8 18l5-5m-5 5-3 3",
-    emptySearch: "M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+  /* ---------------------------------------------------------------- icons (line set) */
+  const ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.6V21h5.5v-6.5h3V21H19V9.6"/>',
+    star: '<polygon points="12 2.6 15 9 22 9.9 17 14.8 18.2 21.8 12 18.5 5.8 21.8 7 14.8 2 9.9 9 9"/>',
+    starO: '<polygon points="12 2.6 15 9 22 9.9 17 14.8 18.2 21.8 12 18.5 5.8 21.8 7 14.8 2 9.9 9 9"/>',
+    binds: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 13h10"/>',
+    configs: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+    themes: '<path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1.1.9-2 2-2h2.5A4.5 4.5 0 0 0 22 11c0-5-4.5-9-10-9z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/>',
+    client: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    tick: '<path d="M20 6 9 17l-5-5"/>',
+    crosshair: '<circle cx="12" cy="12" r="6"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    sword: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/>',
+    shield: '<path d="M12 2 20 5.5v6c0 5-3.4 9.3-8 10.5C7.4 20.8 4 16.5 4 11.5v-6L12 2z"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+    gem: '<path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M2 9h20"/><path d="m11 3-2 6 3 12 3-12-2-6"/>',
+    zap: '<polygon points="13 2 4 14 10 14 9 22 20 10 14 10 13 2"/>',
+    feather: '<path d="M20.2 3.8a6 6 0 0 0-8.5 0L5 10.5V19h8.5l6.7-6.7a6 6 0 0 0 0-8.5z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/>',
+    wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    layers: '<path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+    trendUp: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    package: '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+    tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1"/>',
+    route: '<circle cx="6" cy="19" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h9.5"/><circle cx="18" cy="5" r="2.5"/>',
+    video: '<path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    pickaxe: '<path d="m14.5 12.5-7.9 7.9a1 1 0 1 1-3-3l7.9-7.9"/><path d="m15.7 4.3A12.5 12.5 0 0 0 5.5 3a1 1 0 0 0 .1 1.75 22 22 0 0 1 6.3 3.4"/><path d="M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z"/><path d="M19.7 8.3a12.5 12.5 0 0 1 1.4 10.2 1 1 0 0 1-1.8-.1 22 22 0 0 0-3.4-6.3"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h1a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/>',
+    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"/>',
+    pointer: '<path d="m3 3 7.1 17 2.5-7.4L20 10 3 3z"/><path d="m13 13 6 6"/>',
+    arrowLR: '<polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
   };
+  const svg = (k, cls = "") => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ""}>${ICONS[k] || ICONS.box}</svg>`;
 
-  const svg = (key) => `<svg viewBox="0 0 24 24"><path d="${PATH[key] || PATH.cube}"/></svg>`;
-
-  /* ----------------------------------------------------------------
-     Data — real Bytw/Meteor modules + real settings
-     ---------------------------------------------------------------- */
+  /* ---------------------------------------------------------------- data */
   const CATS = ["All", "Combat", "Movement", "Render", "World", "Player", "Misc"];
 
-  const S = (o) => o; // readability
-
   const MODULES = [
-    /* ---------------- COMBAT ---------------- */
-    {
-      id: "kill-aura", name: "KillAura", cat: "Combat", icon: "target",
-      desc: "Attacks specified entities around you.",
-      on: true, fav: true, open: true,
+    { id: "kill-aura", name: "KillAura", cat: "Combat", icon: "crosshair", desc: "Attacks specified entities around you.", on: true, fav: true, open: true,
       settings: [
         { group: "General" },
         { t: "keybind", label: "Keybind", keys: ["R", "+"] },
@@ -612,20 +702,10 @@
         { t: "slider", label: "Pitch Jitter", min: 0, max: 15, step: 0.1, val: 1.8, unit: "°" },
         { t: "slider", label: "Attack Delay", min: 0, max: 300, step: 5, val: 45, unit: "ms" },
         { t: "slider", label: "Rotate Variance", min: 0, max: 20, step: 0.1, val: 4.0, unit: "°" }
-      ]
-    },
-    {
-      id: "criticals", name: "Criticals", cat: "Combat", icon: "sword",
-      desc: "Performs critical attacks when you hit your target.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "dropdown", label: "Mode", options: ["Packet", "Jump", "Mini Jump"], sel: 0 }
-      ]
-    },
-    {
-      id: "auto-totem", name: "AutoTotem", cat: "Combat", icon: "shield",
-      desc: "Automatically equips a totem in your offhand.",
-      on: true, fav: true, open: false,
+      ] },
+    { id: "criticals", name: "Criticals", cat: "Combat", icon: "sword", desc: "Performs critical attacks when you hit your target.", on: false, fav: false, open: false,
+      settings: [{ t: "dropdown", label: "Mode", options: ["Packet", "Jump", "Mini Jump"], sel: 0 }] },
+    { id: "auto-totem", name: "AutoTotem", cat: "Combat", icon: "shield", desc: "Automatically equips a totem in your offhand.", on: true, fav: true, open: false,
       settings: [
         { group: "General" },
         { t: "slider", label: "Delay", min: 0, max: 20, step: 1, val: 2, unit: "t" },
@@ -633,116 +713,60 @@
         { group: "Health" },
         { t: "slider", label: "Health", min: 0, max: 20, step: 0.5, val: 8.0, unit: "hp" },
         { t: "toggle", label: "Strict Health", on: false }
-      ]
-    },
-    {
-      id: "surround", name: "Surround", cat: "Combat", icon: "cube",
-      desc: "Surrounds you in blocks to prevent massive crystal damage.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "surround", name: "Surround", cat: "Combat", icon: "box", desc: "Surrounds you in blocks to prevent massive crystal damage.", on: false, fav: false, open: false,
       settings: [
         { t: "slider", label: "Range", min: 0, max: 10, step: 0.1, val: 5.0, unit: "" },
         { t: "toggle", label: "Center Player", on: true }
-      ]
-    },
-    {
-      id: "auto-trap", name: "AutoTrap", cat: "Combat", icon: "cube",
-      desc: "Traps people in a box to prevent them from moving.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "auto-trap", name: "AutoTrap", cat: "Combat", icon: "box", desc: "Traps people in a box to prevent them from moving.", on: false, fav: false, open: false,
       settings: [
         { t: "slider", label: "Range", min: 0, max: 10, step: 0.1, val: 5.0, unit: "" },
         { t: "slider", label: "Delay", min: 0, max: 10, step: 1, val: 2, unit: "t" }
-      ]
-    },
-    {
-      id: "crystal-aura", name: "CrystalAura", cat: "Combat", icon: "flame",
-      desc: "Automatically places and attacks crystals.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "crystal-aura", name: "CrystalAura", cat: "Combat", icon: "gem", desc: "Automatically places and attacks crystals.", on: false, fav: false, open: false,
       settings: [
         { t: "slider", label: "Break Range", min: 0, max: 6, step: 0.1, val: 4.5, unit: "" },
         { t: "slider", label: "Place Range", min: 0, max: 6, step: 0.1, val: 4.5, unit: "" },
         { t: "toggle", label: "Anti Suicide", on: true }
-      ]
-    },
-    {
-      id: "bow-aimbot", name: "BowAimbot", cat: "Combat", icon: "bow",
-      desc: "Automatically aims your bow for you.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "bow-aimbot", name: "BowAimbot", cat: "Combat", icon: "target", desc: "Automatically aims your bow for you.", on: false, fav: false, open: false,
       settings: [
         { t: "slider", label: "Range", min: 0, max: 100, step: 1, val: 45, unit: "m" },
         { t: "toggle", label: "Only On Look", on: false }
-      ]
-    },
-    {
-      id: "offhand", name: "Offhand", cat: "Combat", icon: "shield",
-      desc: "Allows you to hold specified items in your offhand.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "chips", label: "Items", items: ["Totem", "Crystal"], more: "+2" }
-      ]
-    },
+      ] },
+    { id: "offhand", name: "Offhand", cat: "Combat", icon: "layers", desc: "Allows you to hold specified items in your offhand.", on: false, fav: false, open: false,
+      settings: [{ t: "chips", label: "Items", items: ["Totem", "Crystal"], more: "+2" }] },
 
-    /* ---------------- MOVEMENT ---------------- */
-    {
-      id: "velocity", name: "Velocity", cat: "Movement", icon: "feather",
-      desc: "Prevents you from being moved by external forces.",
-      on: true, fav: false, open: false,
+    { id: "velocity", name: "Velocity", cat: "Movement", icon: "wind", desc: "Prevents you from being moved by external forces.", on: true, fav: false, open: false,
       settings: [
         { t: "dropdown", label: "Mode", options: ["Cancel", "Grim", "Vanilla"], sel: 0 },
         { t: "slider", label: "Horizontal", min: 0, max: 100, step: 1, val: 0, unit: "%" },
         { t: "slider", label: "Vertical", min: 0, max: 100, step: 1, val: 0, unit: "%" }
-      ]
-    },
-    {
-      id: "sprint", name: "Sprint", cat: "Movement", icon: "bolt",
-      desc: "Automatically sprints.",
-      on: true, fav: false, open: false,
-      settings: [
-        { t: "toggle", label: "Only On Input", on: true }
-      ]
-    },
-    {
-      id: "flight", name: "Flight", cat: "Movement", icon: "feather",
-      desc: "Allows you to fly in survival mode.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "sprint", name: "Sprint", cat: "Movement", icon: "zap", desc: "Automatically sprints.", on: true, fav: false, open: false,
+      settings: [{ t: "toggle", label: "Only On Input", on: true }] },
+    { id: "flight", name: "Flight", cat: "Movement", icon: "feather", desc: "Allows you to fly in survival mode.", on: false, fav: false, open: false,
       settings: [
         { t: "dropdown", label: "Mode", options: ["Vanilla", "Velocity", "Jetpack"], sel: 1 },
         { t: "slider", label: "Speed", min: 0.1, max: 10, step: 0.1, val: 1.2, unit: "" }
-      ]
-    },
-    {
-      id: "scaffold", name: "Scaffold", cat: "Movement", icon: "cube",
-      desc: "Automatically places blocks under you.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "scaffold", name: "Scaffold", cat: "Movement", icon: "layers", desc: "Automatically places blocks under you.", on: false, fav: false, open: false,
       settings: [
         { t: "toggle", label: "Tower", on: true },
         { t: "slider", label: "Range", min: 0, max: 6, step: 0.1, val: 4.5, unit: "" },
         { t: "toggle", label: "Rotate", on: true },
         { t: "toggle", label: "Humanize", on: true, info: true }
-      ]
-    },
-    {
-      id: "step", name: "Step", cat: "Movement", icon: "bolt",
-      desc: "Allows you to walk up full blocks instantly.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "step", name: "Step", cat: "Movement", icon: "trendUp", desc: "Allows you to walk up full blocks instantly.", on: false, fav: false, open: false,
       settings: [
         { t: "dropdown", label: "Mode", options: ["Vanilla", "Packet"], sel: 0 },
         { t: "slider", label: "Height", min: 1, max: 2.5, step: 0.5, val: 1.5, unit: "b" }
-      ]
-    },
-    {
-      id: "no-fall", name: "NoFall", cat: "Movement", icon: "feather",
-      desc: "Attempts to prevent you from taking fall damage.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "dropdown", label: "Mode", options: ["Packet", "Bucket", "Void"], sel: 0 }
-      ]
-    },
+      ] },
+    { id: "no-fall", name: "NoFall", cat: "Movement", icon: "feather", desc: "Attempts to prevent you from taking fall damage.", on: false, fav: false, open: false,
+      settings: [{ t: "dropdown", label: "Mode", options: ["Packet", "Bucket", "Void"], sel: 0 }] },
 
-    /* ---------------- RENDER ---------------- */
-    {
-      id: "xray", name: "Xray", cat: "Render", icon: "diamond",
-      desc: "Only renders specified blocks. Good for mining.",
-      on: true, fav: true, open: false,
+    { id: "xray", name: "Xray", cat: "Render", icon: "gem", desc: "Only renders specified blocks. Good for mining.", on: true, fav: true, open: false,
       settings: [
         { group: "General" },
         { t: "dropdown", label: "Preset", options: ["Xray Default", "Nerd", "Nether", "Bed Wars", "Custom"], sel: 0 },
@@ -760,205 +784,174 @@
         { t: "toggle", label: "Distance Based Opacity", on: true },
         { t: "slider", label: "Fade Start", min: 0, max: 128, step: 1, val: 32, unit: "m" },
         { t: "slider", label: "Max Distance", min: 16, max: 256, step: 1, val: 96, unit: "m" }
-      ]
-    },
-    {
-      id: "esp", name: "ESP", cat: "Render", icon: "eye",
-      desc: "Renders entities through walls.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "esp", name: "ESP", cat: "Render", icon: "eye", desc: "Renders entities through walls.", on: false, fav: false, open: false,
       settings: [
         { group: "General" },
         { t: "dropdown", label: "Mode", options: ["Box", "Outline", "Glow", "2D"], sel: 0 },
         { t: "toggle", label: "Tracers", on: false },
         { group: "Colors" },
-        { t: "keybind", label: "Players", keys: ["#4ADE80"], color: true },
-        { t: "keybind", label: "Hostile", keys: ["#F87171"], color: true }
-      ]
-    },
-    {
-      id: "storage-esp", name: "StorageESP", cat: "Render", icon: "cube",
-      desc: "Renders all specified storage blocks.",
-      on: false, fav: false, open: false,
+        { t: "keybind", label: "Players", keys: ["P"] },
+        { t: "keybind", label: "Hostile", keys: ["H"] }
+      ] },
+    { id: "storage-esp", name: "StorageESP", cat: "Render", icon: "package", desc: "Renders all specified storage blocks.", on: false, fav: false, open: false,
       settings: [
         { t: "dropdown", label: "Mode", options: ["Box", "Outline", "Glow"], sel: 0 },
         { t: "slider", label: "Range", min: 8, max: 128, step: 1, val: 48, unit: "m" }
-      ]
-    },
-    {
-      id: "fullbright", name: "Fullbright", cat: "Render", icon: "eye",
-      desc: "Lights up your world!",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "dropdown", label: "Mode", options: ["Gamma", "Night Vision"], sel: 0 }
-      ]
-    },
-    {
-      id: "nametags", name: "Nametags", cat: "Render", icon: "person",
-      desc: "Displays customizable nametags above players, items and other entities.",
-      on: true, fav: false, open: false,
+      ] },
+    { id: "fullbright", name: "Fullbright", cat: "Render", icon: "sun", desc: "Lights up your world!", on: false, fav: false, open: false,
+      settings: [{ t: "dropdown", label: "Mode", options: ["Gamma", "Night Vision"], sel: 0 }] },
+    { id: "nametags", name: "Nametags", cat: "Render", icon: "tag", desc: "Displays customizable nametags above players, items and other entities.", on: true, fav: false, open: false,
       settings: [
         { t: "toggle", label: "Show Health", on: true },
         { t: "toggle", label: "Show Items", on: true },
         { t: "slider", label: "Scale", min: 0.5, max: 2, step: 0.1, val: 1.0, unit: "x" }
-      ]
-    },
-    {
-      id: "tracers", name: "Tracers", cat: "Render", icon: "eye",
-      desc: "Displays tracer lines to specified entities.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "tracers", name: "Tracers", cat: "Render", icon: "route", desc: "Displays tracer lines to specified entities.", on: false, fav: false, open: false,
       settings: [
         { t: "toggle", label: "Stem", on: false },
         { t: "slider", label: "Distance", min: 10, max: 500, step: 5, val: 120, unit: "m" }
-      ]
-    },
-    {
-      id: "zoom", name: "Zoom", cat: "Render", icon: "eye",
-      desc: "Zooms your view.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "slider", label: "Level", min: 2, max: 30, step: 1, val: 8, unit: "x" }
-      ]
-    },
-    {
-      id: "freecam", name: "Freecam", cat: "Render", icon: "eye",
-      desc: "Allows the camera to move away from the player.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "zoom", name: "Zoom", cat: "Render", icon: "search", desc: "Zooms your view.", on: false, fav: false, open: false,
+      settings: [{ t: "slider", label: "Level", min: 2, max: 30, step: 1, val: 8, unit: "x" }] },
+    { id: "freecam", name: "Freecam", cat: "Render", icon: "video", desc: "Allows the camera to move away from the player.", on: false, fav: false, open: false,
       settings: [
         { t: "slider", label: "Speed", min: 0.1, max: 5, step: 0.1, val: 1.0, unit: "" },
         { t: "toggle", label: "Tracer", on: false }
-      ]
-    },
+      ] },
 
-    /* ---------------- WORLD ---------------- */
-    {
-      id: "nuker", name: "Nuker", cat: "World", icon: "cube",
-      desc: "Breaks blocks around you.",
-      on: false, fav: false, open: false,
+    { id: "nuker", name: "Nuker", cat: "World", icon: "pickaxe", desc: "Breaks blocks around you.", on: false, fav: false, open: false,
       settings: [
         { t: "dropdown", label: "Mode", options: ["Flat", "Cube", "Smash"], sel: 0 },
         { t: "slider", label: "Range", min: 1, max: 6, step: 0.1, val: 4.5, unit: "" }
-      ]
-    },
-    {
-      id: "packet-mine", name: "PacketMine", cat: "World", icon: "cube",
-      desc: "Sends packets to mine blocks without the mining animation.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "slider", label: "Delay", min: 0, max: 10, step: 1, val: 2, unit: "t" }
-      ]
-    },
-    {
-      id: "vein-miner", name: "VeinMiner", cat: "World", icon: "cube",
-      desc: "Mines all nearby blocks with this type",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "slider", label: "Range", min: 1, max: 10, step: 0.5, val: 4.5, unit: "" }
-      ]
-    },
+      ] },
+    { id: "packet-mine", name: "PacketMine", cat: "World", icon: "send", desc: "Sends packets to mine blocks without the mining animation.", on: false, fav: false, open: false,
+      settings: [{ t: "slider", label: "Delay", min: 0, max: 10, step: 1, val: 2, unit: "t" }] },
+    { id: "vein-miner", name: "VeinMiner", cat: "World", icon: "pickaxe", desc: "Mines all nearby blocks with this type", on: false, fav: false, open: false,
+      settings: [{ t: "slider", label: "Range", min: 1, max: 10, step: 0.5, val: 4.5, unit: "" }] },
 
-    /* ---------------- PLAYER ---------------- */
-    {
-      id: "auto-eat", name: "AutoEat", cat: "Player", icon: "person",
-      desc: "Automatically eats food when health or hunger is low.",
-      on: true, fav: false, open: false,
+    { id: "auto-eat", name: "AutoEat", cat: "Player", icon: "utensils", desc: "Automatically eats food when health or hunger is low.", on: true, fav: false, open: false,
       settings: [
         { t: "slider", label: "Hunger", min: 0, max: 20, step: 1, val: 10, unit: "hp" },
         { t: "slider", label: "Health", min: 0, max: 20, step: 1, val: 0, unit: "hp" },
         { t: "toggle", label: "Crappy Food", on: false }
-      ]
-    },
-    {
-      id: "auto-tool", name: "AutoTool", cat: "Player", icon: "sword",
-      desc: "Automatically switches to the most effective tool when performing an action.",
-      on: true, fav: false, open: false,
+      ] },
+    { id: "auto-tool", name: "AutoTool", cat: "Player", icon: "wrench", desc: "Automatically switches to the most effective tool when performing an action.", on: true, fav: false, open: false,
       settings: [
         { t: "toggle", label: "Only On Sneak", on: false },
         { t: "slider", label: "Switch Back Delay", min: 0, max: 100, step: 5, val: 20, unit: "t" }
-      ]
-    },
-    {
-      id: "auto-clicker", name: "AutoClicker", cat: "Player", icon: "target",
-      desc: "Automatically clicks.",
-      on: false, fav: false, open: false,
+      ] },
+    { id: "auto-clicker", name: "AutoClicker", cat: "Player", icon: "pointer", desc: "Automatically clicks.", on: false, fav: false, open: false,
       settings: [
         { group: "Timing" },
         { t: "slider", label: "CPS", min: 1, max: 20, step: 0.5, val: 8.0, unit: "" },
         { t: "slider", label: "Randomization", min: 0, max: 5, step: 0.5, val: 1.0, unit: "" },
         { group: "Humanizer" },
         { t: "toggle", label: "Humanize", on: true, info: true }
-      ]
-    },
-    {
-      id: "reach", name: "Reach", cat: "Player", icon: "target",
-      desc: "Gives you super long arms.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "slider", label: "Extra Reach", min: 0.1, max: 4, step: 0.1, val: 0.5, unit: "b" }
-      ]
-    },
+      ] },
+    { id: "reach", name: "Reach", cat: "Player", icon: "arrowLR", desc: "Gives you super long arms.", on: false, fav: false, open: false,
+      settings: [{ t: "slider", label: "Extra Reach", min: 0.1, max: 4, step: 0.1, val: 0.5, unit: "b" }] },
 
-    /* ---------------- MISC ---------------- */
-    {
-      id: "better-chat", name: "BetterChat", cat: "Misc", icon: "dots",
-      desc: "Improves your chat experience in various ways.",
-      on: true, fav: false, open: false,
+    { id: "better-chat", name: "BetterChat", cat: "Misc", icon: "message", desc: "Improves your chat experience in various ways.", on: true, fav: false, open: false,
       settings: [
         { t: "toggle", label: "Anti Spam", on: true },
         { t: "toggle", label: "Longer Chat History", on: true }
-      ]
-    },
-    {
-      id: "auto-reconnect", name: "AutoReconnect", cat: "Misc", icon: "dots",
-      desc: "Automatically reconnects when disconnected from a server.",
-      on: false, fav: false, open: false,
-      settings: [
-        { t: "slider", label: "Delay", min: 1, max: 30, step: 1, val: 5, unit: "s" }
-      ]
-    }
+      ] },
+    { id: "auto-reconnect", name: "AutoReconnect", cat: "Misc", icon: "refresh", desc: "Automatically reconnects when disconnected from a server.", on: false, fav: false, open: false,
+      settings: [{ t: "slider", label: "Delay", min: 1, max: 30, step: 1, val: 5, unit: "s" }] }
   ];
 
-  /* ----------------------------------------------------------------
-     State
-     ---------------------------------------------------------------- */
-  let state = {
-    page: "home",       // home | favorites | binds | configs | themes | client
-    cat: "All",
-    query: "",
-    favOnly: false,
-    enableOnly: false,
-    pendingSearchFocus: false
+  /* the server you are currently in — replace with mc.getCurrentServerEntry() */
+  const CURRENT_SERVER = "KingMC.vn";
+  document.getElementById("serverName").textContent = CURRENT_SERVER;
+
+  /* ---------------------------------------------------------------- state */
+  const state = {
+    page: "home", cat: "All", query: "",
+    favOnly: false, enableOnly: false
   };
 
   const navEl = document.getElementById("nav");
+  const navInd = document.getElementById("navInd");
   const tabsEl = document.getElementById("tabs");
   const subheadEl = document.getElementById("subhead");
   const listEl = document.getElementById("list");
+  const searchBox = document.getElementById("searchBox");
   const searchInput = document.getElementById("searchInput");
+  const searchClear = document.getElementById("searchClear");
   const favBtn = document.getElementById("favBtn");
   const enableOnlyBtn = document.getElementById("enableOnlyBtn");
-  const themeToggle = document.getElementById("themeToggle");
-  const themeLabel = document.getElementById("themeLabel");
 
-  /* ----------------------------------------------------------------
-     Sidebar
-     ---------------------------------------------------------------- */
   const PAGES = [
     { key: "home", label: "Home", icon: "home" },
     { key: "favorites", label: "Favorites", icon: "star" },
     { key: "binds", label: "Binds", icon: "binds" },
     { key: "configs", label: "Configs", icon: "configs" },
     { key: "themes", label: "Themes", icon: "themes" },
-    { key: "client", label: "Client", icon: "client" },
+    { key: "client", label: "Client", icon: "client" }
   ];
 
+  /* ---------------------------------------------------------------- popover menu */
+  let openMenu = null;
+  let menuAnchor = null;
+
+  function closeMenu() {
+    if (!openMenu) return;
+    openMenu.classList.remove("open");
+    if (menuAnchor) menuAnchor.classList.remove("open");
+    const m = openMenu, a = menuAnchor;
+    openMenu = null; menuAnchor = null;
+    setTimeout(() => m.remove(), 200);
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (!openMenu) return;
+    if (openMenu.contains(e.target) || (menuAnchor && menuAnchor.contains(e.target))) return;
+    closeMenu();
+  });
+  window.addEventListener("blur", closeMenu);
+
+  function openDropdown(anchor, setting) {
+    if (openMenu && menuAnchor === anchor) { closeMenu(); return; }
+    closeMenu();
+    const menu = document.createElement("div");
+    menu.className = "menu";
+    anchor.classList.add("open");
+    setting.options.forEach((optText, i) => {
+      const opt = document.createElement("div");
+      opt.className = "opt" + (i === setting.sel ? " sel" : "");
+      opt.innerHTML = `<span>${optText}</span>` + svg("tick", "tick");
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setting.sel = i;
+        anchor.querySelector("span").textContent = optText;
+        closeMenu();
+      });
+      menu.appendChild(opt);
+    });
+    document.body.appendChild(menu);
+    const r = anchor.getBoundingClientRect();
+    menu.style.top = Math.round(r.bottom + 6) + "px";
+    menu.style.left = Math.round(Math.max(12, r.right - menu.offsetWidth)) + "px";
+    openMenu = menu; menuAnchor = anchor;
+    requestAnimationFrame(() => {
+      const mr = menu.getBoundingClientRect();
+      menu.style.top = Math.round(mr.bottom + 34 <= window.innerHeight ? r.bottom + 6 : r.top - mr.height - 6) + "px";
+      menu.classList.add("open");
+    });
+  }
+
+  /* ---------------------------------------------------------------- sidebar */
   function renderNav() {
-    navEl.innerHTML = "";
+    [...navEl.querySelectorAll(".nav-item")].forEach(n => n.remove());
     for (const p of PAGES) {
       const d = document.createElement("div");
       d.className = "nav-item" + (state.page === p.key ? " active" : "");
       const count = p.key === "favorites"
         ? `<span class="count">${MODULES.filter(m => m.fav).length}</span>` : "";
-      d.innerHTML = svg(p.icon) + `<span>${p.label}</span>` + count;
+      const starCls = p.key === "favorites" && state.page !== "favorites" ? "" : "";
+      d.innerHTML = (p.key === "favorites" && state.page === "favorites"
+          ? svg(p.icon, "fill") : svg(p.icon)) +
+        `<span>${p.label}</span>` + count;
       d.addEventListener("click", () => {
         state.page = p.key;
         if (p.key === "favorites") state.cat = "All";
@@ -966,31 +959,24 @@
       });
       navEl.appendChild(d);
     }
+    moveNavIndicator();
+  }
+  function moveNavIndicator() {
+    const active = navEl.querySelector(".nav-item.active");
+    if (!active) { navInd.style.opacity = 0; return; }
+    const r = active.getBoundingClientRect();
+    const pr = navEl.getBoundingClientRect();
+    navInd.style.opacity = 1;
+    navInd.style.top = Math.round(r.top - pr.top + 9) + "px";
+    navInd.style.height = Math.round(r.height - 18) + "px";
   }
 
-  /* ----------------------------------------------------------------
-     Cards
-     ---------------------------------------------------------------- */
-  function cardMatches(m) {
-    if (state.enableOnly && !m.on) return false;
-    if (state.favOnly && !m.fav) return false;
-    if (state.page === "favorites" && !m.fav) return false;
-    if (state.cat !== "All" && m.cat !== state.cat) return false;
-    if (state.query) {
-      const q = state.query.toLowerCase();
-      if (!(m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(q)) return false;
-    }
-    return true;
-  }
-
-  const fmtNum = (v, step) => {
-    if (step >= 1) return String(Math.round(v));
-    return v.toFixed(1);
-  };
+  /* ---------------------------------------------------------------- inline settings */
+  const fmtNum = (v, step) => step >= 1 ? String(Math.round(v)) : Number(v).toFixed(1);
 
   function settingRow(s) {
     const row = document.createElement("div");
-    row.className = "srow" + (s.dim ? " dim" : "") + (s.indent ? " indent" : "");
+    row.className = "srow" + (s.dim ? " dim" : "");
 
     const label = document.createElement("span");
     label.className = "label";
@@ -1006,41 +992,69 @@
     } else if (s.t === "dropdown") {
       const d = document.createElement("span");
       d.className = "dropdown";
-      const set = () => d.innerHTML = `<span>${s.options[s.sel]}</span>` + svg("chevron");
-      set();
-      d.addEventListener("click", (e) => {
-        e.stopPropagation();
-        s.sel = (s.sel + 1) % s.options.length;
-        set();
-      });
+      d.innerHTML = `<span>${s.options[s.sel]}</span>` + svg("chevron");
+      d.addEventListener("click", (e) => { e.stopPropagation(); openDropdown(d, s); });
       row.appendChild(d);
 
     } else if (s.t === "slider") {
       const wrap = document.createElement("span");
       wrap.className = "slider-wrap";
-      const input = document.createElement("input");
-      input.type = "range";
-      input.min = s.min; input.max = s.max; input.step = s.step; input.value = s.val;
+
+      const slider = document.createElement("span");
+      slider.className = "slider";
+      const track = document.createElement("span");
+      track.className = "track";
+      const fill = document.createElement("span");
+      fill.className = "fill";
+      track.appendChild(fill);
+      const thumb = document.createElement("span");
+      thumb.className = "thumb";
+      slider.append(track, thumb);
+
       const val = document.createElement("span");
       val.className = "slider-val";
-      const paint = () => {
-        const p = (input.value - s.min) / (s.max - s.min) * 100;
-        input.style.background =
-          `linear-gradient(90deg, var(--accent) ${p}%, var(--surface-3) ${p}%)`;
-        val.textContent = fmtNum(Number(input.value), s.step) + (s.unit ? " " + s.unit : "");
+
+      const paint = (v) => {
+        const p = ((v - s.min) / (s.max - s.min)) * 100;
+        fill.style.width = p + "%";
+        thumb.style.left = p + "%";
+        val.textContent = fmtNum(v, s.step) + (s.unit ? " " + s.unit : "");
       };
-      input.addEventListener("input", paint);
-      input.addEventListener("click", (e) => e.stopPropagation());
-      paint();
-      wrap.append(input, val);
+      const setFromEvent = (e) => {
+        const r = slider.getBoundingClientRect();
+        const t = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        let v = s.min + t * (s.max - s.min);
+        v = Math.round(v / s.step) * s.step;
+        v = Math.min(s.max, Math.max(s.min, v));
+        s.val = v;
+        paint(v);
+      };
+      slider.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        slider.setPointerCapture(e.pointerId);
+        slider.classList.add("dragging");
+        setFromEvent(e);
+      });
+      slider.addEventListener("pointermove", (e) => {
+        if (slider.classList.contains("dragging")) setFromEvent(e);
+      });
+      const end = (e) => {
+        if (!slider.classList.contains("dragging")) return;
+        slider.classList.remove("dragging");
+        try { slider.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      slider.addEventListener("pointerup", end);
+      slider.addEventListener("pointercancel", end);
+      slider.addEventListener("click", (e) => e.stopPropagation());
+      paint(s.val);
+
+      wrap.append(slider, val);
       row.appendChild(wrap);
 
     } else if (s.t === "keybind") {
       const k = document.createElement("span");
       k.className = "keys";
-      k.innerHTML = s.keys.map(key =>
-        `<span class="key"${s.color ? ` style="background:${key}"` : ""}>${s.color ? "●" : key}</span>`
-      ).join("");
+      k.innerHTML = s.keys.map(key => `<span class="key">${key}</span>`).join("");
       row.appendChild(k);
 
     } else if (s.t === "seg") {
@@ -1069,9 +1083,11 @@
     return row;
   }
 
-  function makeCard(m) {
+  /* ---------------------------------------------------------------- card */
+  function makeCard(m, index) {
     const card = document.createElement("div");
     card.className = "card" + (m.on ? " on" : "") + (m.open ? " open" : "");
+    card.style.animationDelay = Math.min(index * 16, 160) + "ms";
 
     const head = document.createElement("div");
     head.className = "card-head";
@@ -1090,20 +1106,21 @@
 
     const star = document.createElement("div");
     star.className = "tool-btn" + (m.fav ? " starred" : "");
-    star.innerHTML = svg(m.fav ? "star" : "starO");
     star.title = "Favorite";
+    star.innerHTML = svg("star", m.fav ? "fill" : "");
     star.addEventListener("click", (e) => {
       e.stopPropagation();
       m.fav = !m.fav;
       star.classList.toggle("starred", m.fav);
-      star.innerHTML = svg(m.fav ? "star" : "starO");
+      star.innerHTML = svg("star", m.fav ? "fill" : "");
+      star.classList.remove("pop"); void star.offsetWidth; star.classList.add("pop");
       renderNav();
-      if (state.page === "favorites") renderAll();
+      if (state.page === "favorites") setTimeout(renderList, 200);
     });
 
     const toggle = document.createElement("span");
     toggle.className = "toggle" + (m.on ? " on" : "");
-    toggle.title = "Toggle module";
+    toggle.title = "Toggle";
     toggle.addEventListener("click", (e) => {
       e.stopPropagation();
       m.on = !m.on;
@@ -1142,6 +1159,10 @@
     card.appendChild(head);
 
     if (m.settings && m.settings.length) {
+      const wrap = document.createElement("div");
+      wrap.className = "settings-wrap";
+      const clip = document.createElement("div");
+      clip.className = "settings-clip";
       const st = document.createElement("div");
       st.className = "settings";
       for (const s of m.settings) {
@@ -1155,24 +1176,44 @@
         }
       }
       st.addEventListener("click", (e) => e.stopPropagation());
-      card.appendChild(st);
+      clip.appendChild(st);
+      wrap.appendChild(clip);
+      card.appendChild(wrap);
     }
     return card;
   }
 
-  /* ----------------------------------------------------------------
-     Render
-     ---------------------------------------------------------------- */
-  function visibleModules() {
-    return MODULES.filter(cardMatches);
+  /* ---------------------------------------------------------------- render */
+  function matches(m) {
+    if (state.enableOnly && !m.on) return false;
+    if (state.favOnly && !m.fav) return false;
+    if (state.page === "favorites" && !m.fav) return false;
+    if (state.cat !== "All" && m.cat !== state.cat) return false;
+    if (state.query) {
+      const q = state.query.toLowerCase();
+      if (!(m.name + " " + m.desc + " " + m.cat).toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }
+
+  let tabInd = null;
+  function moveTabIndicator(tab) {
+    if (!tabInd) { tabInd = document.createElement("span"); tabInd.className = "tab-ind"; tabsEl.appendChild(tabInd); }
+    const r = tab.getBoundingClientRect();
+    const pr = tabsEl.getBoundingClientRect();
+    tabInd.style.left = Math.round(r.left - pr.left + 9) + "px";
+    tabInd.style.width = Math.round(r.width - 18) + "px";
   }
 
   function renderTabs() {
     tabsEl.innerHTML = "";
-    const scope = (state.page === "favorites")
-      ? MODULES.filter(m => m.fav && (state.enableOnly ? m.on : true))
-      : MODULES.filter(m => (state.enableOnly ? m.on : true) && (state.favOnly ? m.fav : true));
-
+    tabInd = null;
+    const scope = MODULES.filter(m => {
+      if (state.page === "favorites" && !m.fav) return false;
+      if (state.enableOnly && !m.on) return false;
+      if (state.favOnly && !m.fav) return false;
+      return true;
+    });
     for (const c of CATS) {
       const count = c === "All" ? scope.length : scope.filter(m => m.cat === c).length;
       const d = document.createElement("div");
@@ -1180,24 +1221,25 @@
       d.innerHTML = `${c}<span class="n">${count}</span>`;
       d.addEventListener("click", () => { state.cat = c; renderTabs(); renderList(); });
       tabsEl.appendChild(d);
+      if (state.cat === c) requestAnimationFrame(() => moveTabIndicator(d));
     }
   }
 
   function updateSubhead() {
     if (state.page !== "home" && state.page !== "favorites") return;
-    const vis = visibleModules();
+    const vis = MODULES.filter(matches);
     const on = vis.filter(m => m.on).length;
     const catLabel = state.cat === "All"
-      ? (state.page === "favorites" ? "Favorites" : "All modules")
-      : state.cat;
+      ? (state.page === "favorites" ? "Favorites" : "All modules") : state.cat;
     subheadEl.innerHTML =
-      `<b>${catLabel}</b><span>·</span><span>${vis.length} modules</span>` +
-      `<span>·</span><span class="dot-on">${on} enabled</span>` +
-      (state.query ? `<span>·</span><span>search: “${state.query}”</span>` : "");
+      `<b>${catLabel}</b><span class="sep">·</span><span>${vis.length} modules</span>` +
+      `<span class="sep">·</span><span class="on-n">${on} enabled</span>` +
+      (state.query ? `<span class="sep">·</span><span>“${state.query}”</span>` : "");
   }
 
   function renderList() {
     listEl.innerHTML = "";
+    closeMenu();
 
     if (state.page !== "home" && state.page !== "favorites") {
       const info = PAGES.find(p => p.key === state.page);
@@ -1207,7 +1249,7 @@
         <div class="page-card">
           ${svg(info.icon)}
           <div class="t">${info.label}</div>
-          <div class="s">${info.label} screen — out of scope for this module-browser mockup.</div>
+          <div class="s">${info.label} screen — outside this module-browser mockup.</div>
         </div>`;
       listEl.appendChild(ph);
       tabsEl.innerHTML = "";
@@ -1217,16 +1259,16 @@
 
     renderTabs();
 
-    const vis = visibleModules();
+    const vis = MODULES.filter(matches);
     if (vis.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty";
       if (state.query) {
-        empty.innerHTML = `${svg("emptySearch")}
+        empty.innerHTML = `${svg("search")}
           <div class="t">No modules match “${state.query}”</div>
-          <div class="s">Try a different keyword — name, category or description.</div>`;
+          <div class="s">Try a name, a category or a word from the description.</div>`;
       } else {
-        empty.innerHTML = `${svg("emptySearch")}
+        empty.innerHTML = `${svg("search")}
           <div class="t">Nothing here</div>
           <div class="s">${state.page === "favorites" ? "Star a module to pin it here." : "No module in this view."}</div>`;
       }
@@ -1235,8 +1277,12 @@
       return;
     }
 
-    for (const m of vis) listEl.appendChild(makeCard(m));
+    vis.forEach((m, i) => listEl.appendChild(makeCard(m, i)));
     updateSubhead();
+    requestAnimationFrame(() => {
+      const activeTab = tabsEl.querySelector(".tab.active");
+      if (activeTab) moveTabIndicator(activeTab);
+    });
   }
 
   function renderAll() {
@@ -1244,14 +1290,16 @@
     renderList();
   }
 
-  /* ----------------------------------------------------------------
-     Events
-     ---------------------------------------------------------------- */
+  /* ---------------------------------------------------------------- events */
   searchInput.addEventListener("input", () => {
     state.query = searchInput.value.trim();
+    searchBox.classList.toggle("has-value", searchInput.value.length > 0);
     if (state.page !== "home" && state.page !== "favorites") state.page = "home";
     renderNav();
     renderList();
+  });
+  searchClear.addEventListener("click", () => {
+    searchInput.value = ""; searchInput.dispatchEvent(new Event("input")); searchInput.focus();
   });
 
   favBtn.addEventListener("click", () => {
@@ -1268,21 +1316,20 @@
     renderAll();
   });
 
-  themeToggle.addEventListener("click", () => {
-    const root = document.documentElement;
-    const light = root.dataset.theme === "light";
-    root.dataset.theme = light ? "dark" : "light";
-    themeLabel.textContent = light ? "Bytw Dark" : "Bytw Light";
-  });
-
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && document.activeElement !== searchInput) {
-      e.preventDefault();
-      searchInput.focus();
+      e.preventDefault(); searchInput.focus();
     }
-    if (e.key === "Escape" && document.activeElement === searchInput) {
-      searchInput.blur();
+    if (e.key === "Escape") {
+      if (openMenu) { closeMenu(); return; }
+      if (document.activeElement === searchInput) searchInput.blur();
     }
+  });
+
+  window.addEventListener("resize", () => {
+    moveNavIndicator();
+    const activeTab = tabsEl.querySelector(".tab.active");
+    if (activeTab) moveTabIndicator(activeTab);
   });
 
   renderAll();

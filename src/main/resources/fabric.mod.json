@@ -1,50 +1,47 @@
 {
   "schemaVersion": 1,
   "name": "Bytw Client",
-  "id": "meteor-client",
+  "id": "bytw-client",
   "version": "${version}",
   "description": "Bytw Client - a Minecraft Fabric utility mod.",
   "authors": [
-    "MineGame159",
-    "squidoodly",
-    "seasnail"
+    "Bytw"
   ],
   "contact": {
-    "homepage": "https://meteorclient.com",
-    "issues": "https://github.com/MeteorDevelopment/meteor-client/issues",
-    "sources": "https://github.com/MeteorDevelopment/meteor-client",
-    "discord": "https://meteorclient.com/discord"
+    "homepage": "https://github.com/ninokiru/Bytw-Client-Minecraft",
+    "issues": "https://github.com/ninokiru/Bytw-Client-Minecraft/issues",
+    "sources": "https://github.com/ninokiru/Bytw-Client-Minecraft"
   },
-  "icon": "assets/meteor-client/icon.png",
+  "icon": "assets/bytw-client/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "meteordevelopment.meteorclient.MeteorClient"
+      "bytw.client.BytwClient"
     ],
     "modmenu": [
-      "meteordevelopment.meteorclient.modintegration.ModMenuIntegration"
+      "bytw.client.modintegration.ModMenuIntegration"
     ]
   },
   "mixins": [
-    "meteor-client.mixins.json",
-    "meteor-client-baritone.mixins.json",
-    "meteor-client-indigo.mixins.json",
-    "meteor-client-sodium.mixins.json",
-    "meteor-client-lithium.mixins.json",
-    "meteor-client-metallum.mixins.json"
+    "bytw-client.mixins.json",
+    "bytw-client-baritone.mixins.json",
+    "bytw-client-indigo.mixins.json",
+    "bytw-client-sodium.mixins.json",
+    "bytw-client-lithium.mixins.json",
+    "bytw-client-metallum.mixins.json"
   ],
-  "accessWidener": "meteor-client.classtweaker",
+  "accessWidener": "bytw-client.classtweaker",
   "custom": {
-    "meteor-client:build_number": "${build_number}",
-    "meteor-client:color": "255,255,255",
-    "meteor-client:commit": "${commit}",
+    "bytw-client:build_number": "${build_number}",
+    "bytw-client:color": "255,255,255",
+    "bytw-client:commit": "${commit}",
     "modmenu": {
       "links": {
-        "modmenu.discord": "https://meteorclient.com/discord"
+        "modmenu.github": "https://github.com/ninokiru/Bytw-Client-Minecraft"
       }
     },
     "badoptimizations:cache_hooks": {
-      "lightmap": "meteordevelopment.meteorclient.modintegration.BadOptimizationsHook"
+      "lightmap": "bytw.client.modintegration.BadOptimizationsHook"
     }
   },
   "depends": {

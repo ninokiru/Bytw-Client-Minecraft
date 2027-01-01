@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "package": "bytw.client.mixin.metallum",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "bytw.client.MixinPlugin",
+  "client": [
+    "MetalDeviceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  }
+}

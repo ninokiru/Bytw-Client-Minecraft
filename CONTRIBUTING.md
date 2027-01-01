@@ -1,4 +1,4 @@
-# Contributing to Meteor Client
+# Contributing to Bytw Client
 
 This document describes what we expect from pull requests. Maintainer review time is the limiting resource, so PRs that
 do not meet these requirements may be closed without detailed review.
@@ -6,57 +6,42 @@ do not meet these requirements may be closed without detailed review.
 ## Before you start
 
 - **Bugs:** check existing issues first. A PR for a bug should link its issue or include reproduction steps.
-- **New features / large changes:** open an issue or ask in the Discord first. Unsolicited large PRs may be declined
+- **New features / large changes:** open an issue first. Unsolicited large PRs may be declined
   regardless of quality.
 - **Small fixes** (typos, obvious bugs) can go straight to a PR.
 
 ### Scope
 
-Meteor is a utility client: automation, quality-of-life, and rendering features, plus a stable API that addon developers
-build on.
-It is designed to work on vanilla-like and anarchy servers, but it is not a bypass client.
+Bytw is a utility client for Minecraft 1.21.4 on Fabric: automation, combat, movement, player and render modules, plus
+the core API addons build on.
 
 **In scope**
 
-- Utility, automation, QoL, and render features.
-- Generic implementations of common modules.
-- Core API for the basic interactions modules need (placing, interacting, rotating, inventory actions), so addons don't
-  have to reimplement them.
-- Making an existing interaction behave like vanilla (correct rotations, packet order, timing), including when that
-  fixes it under common anticheat setups.
+- New modules, settings, and quality-of-life work.
+- Fixes to existing modules for the current Minecraft version.
+- Core API pieces that modules and addons need (placing, interacting, rotating, inventory, packets).
+- Rendering, HUD, and GUI work.
 
 **Out of scope**
 
-- Modules or settings that target a specific server or anticheat.
-- Features that depend on exploits, private data, or techniques that break with anticheat updates.
-- Specialized PvP modules beyond a generic implementation.
+- Churn that touches every file without a behavior reason.
+- Anything that breaks the build on the targeted Minecraft version.
 
-**Anticheat compatibility** Interactions should mimic vanilla as closely as possible.
-If an action is indistinguishable from vanilla, it will pass most anticheats as a side effect.
-We don't add targeted bypasses as they are brittle and costly to maintain.
-When judging a PR, we ask: *does this make an interaction more vanilla-accurate, or does it special-case a specific
-anticheat?*
-The former is in scope, the latter is not.
-Edge cases are decided by maintainers case by case.
-
-**Addons** Out-of-scope features belong in an addon.
-If an addon needs a hook or API that doesn't exist, a PR exposing it in core is welcome.
+**Addons** Standalone features belong in an addon. If an addon needs a hook or API that does not exist, a PR exposing
+it in core is welcome.
 
 **Unsure?** Open an issue before writing code.
-PRs outside this scope may be closed with a pointer to this section.
-That reflects project direction, not the quality of the work.
-
 ## Building
 
 ```
-git clone https://github.com/MeteorDevelopment/meteor-client
-cd meteor-client
+git clone https://github.com/ninokiru/Bytw-Client-Minecraft
+cd Bytw-Client-Minecraft
 ./gradlew build
 ```
 
 ## Code standards
 
-- The license header must be present on all Java source files.
+- The source header must be present on all Java source files.
 - Never commit IDE or system files. Add them to `.gitignore` locally instead.
 - Match the surrounding code. Favor readability over compactness.
 - Keep PRs focused: one logical change per PR, no unrelated formatting or refactors.
@@ -70,11 +55,11 @@ Every PR must:
    the bug-fix block on a feature PR) may be deleted.
 2. Build locally with `./gradlew build`.
 3. Be tested in-game by the author, with the results described in the PR (see below).
-4. Target the `master` branch.
+4. Target the `main` branch.
 
 ### Title
 
-PRs are squash-merged, so the title becomes the commit message on `master`. Please use a
+PRs are squash-merged, so the title becomes the commit message on `main`. Please use a
 short [Conventional Commits](https://www.conventionalcommits.org)-style prefix, e.g. `feat: add X to Y`,
 `fix: crash when Z`. Types:
 
@@ -148,4 +133,4 @@ Only submit code you authored or are permitted to submit. Do not submit code cop
 
 ## Questions
 
-Ask in the [Discord](https://meteorclient.com/discord) or check the [FAQ](https://meteorclient.com/faq).
+Open an issue at https://github.com/ninokiru/Bytw-Client-Minecraft/issues.

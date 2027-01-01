@@ -44,11 +44,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Node JS
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
       - name: Resolve version
         id: version
         run: |
@@ -107,19 +102,9 @@ jobs:
           name: Bytw Client ${{ steps.version.outputs.version }}
           body_path: release-notes.md
           files: |
-            build/libs/meteor-client-*.jar
+            build/libs/bytw-client-*.jar
           draft: false
           prerelease: ${{ github.event.inputs.is_prerelease == true }}
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Discord notification
-        if: ${{ always() && env.DISCORD_WEBHOOK != '' }}
-        run: |
-          cd .github/builds
-          npm ci
-          npm run webhook -- ${{ github.run_number }} "Release ${{ steps.version.outputs.version }}" "${{ steps.version.outputs.tag }}" "${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ steps.version.outputs.tag }}" "${{ job.status }}"
-        env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          SERVER_TOKEN: ${{ secrets.SERVER_TOKEN }}

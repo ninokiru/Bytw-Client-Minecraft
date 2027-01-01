@@ -1,20 +1,17 @@
-
 <p align="center">
-<img src="https://meteorclient.com/icon.png" alt="meteor-client-logo" width="15%"/>
+<img src="design/logo/bytw-mark.png" alt="Bytw Client logo" width="15%"/>
 </p>
 
 <h1 align="center">Bytw Client</h1>
-<p align="center">A Minecraft Fabric utility mod � Bytw Client..</p>
+<p align="center">A Minecraft Fabric utility mod for 1.21.4.</p>
 
 <div align="center">
-    <a href="https://discord.gg/bBGQZvd"><img src="https://img.shields.io/discord/689197705683140636?logo=discord" alt="Discord"/></a>
+    <img src="https://img.shields.io/github/last-commit/ninokiru/Bytw-Client-Minecraft" alt="GitHub last commit"/>
+    <img src="https://img.shields.io/github/commit-activity/w/ninokiru/Bytw-Client-Minecraft" alt="GitHub commit activity"/>
+    <img src="https://img.shields.io/github/contributors/ninokiru/Bytw-Client-Minecraft" alt="GitHub contributors"/>
     <br>
-    <img src="https://img.shields.io/github/last-commit/MeteorDevelopment/meteor-client" alt="GitHub last commit"/>
-    <img src="https://img.shields.io/github/commit-activity/w/MeteorDevelopment/meteor-client" alt="GitHub commit activity"/>
-    <img src="https://img.shields.io/github/contributors/MeteorDevelopment/meteor-client" alt="GitHub contributors"/>
-    <br>
-    <img src="https://img.shields.io/github/languages/code-size/MeteorDevelopment/meteor-client" alt="GitHub code size in bytes"/>
-    <img src="https://img.shields.io/endpoint?url=https://ghloc.vercel.app/api/MeteorDevelopment/meteor-client/badge?filter=.java$&label=lines%20of%20code&color=blue" alt="GitHub lines of code"/>
+    <img src="https://img.shields.io/github/languages/code-size/ninokiru/Bytw-Client-Minecraft" alt="GitHub code size in bytes"/>
+    <img src="https://img.shields.io/endpoint?url=https://ghloc.vercel.app/api/ninokiru/Bytw-Client-Minecraft/badge?filter=.java$&label=lines%20of%20code&color=blue" alt="GitHub lines of code"/>
 </div>
 
 ## Usage
@@ -22,9 +19,10 @@
 ### Building
 - Clone this repository
 - Run `./gradlew build`
+- The jar lands in `build/libs/bytw-client-<mc>-<build>.jar`
 
 ### Installation
-Follow the [guide](https://meteorclient.com/faq/installation) on the wiki.
+Drop the built jar into your `.minecraft/mods` folder alongside Fabric Loader for Minecraft 1.21.4.
 
 ## Contributions
 We will review and help with all reasonable pull requests as long as the guidelines below are met.
@@ -36,14 +34,8 @@ We will review and help with all reasonable pull requests as long as the guideli
 - If you need help, check out the [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html) for a reference.
 
 ## Bugs and Suggestions
-Bug reports and suggestions should be made in this repo's [issue tracker](https://github.com/MeteorDevelopment/meteor-client/issues) using the templates provided.  
+Bug reports and suggestions should be made in this repo's [issue tracker](https://github.com/ninokiru/Bytw-Client-Minecraft/issues) using the templates provided.  
 Please provide as much information as you can to best help us understand your issue and give a better chance of it being resolved.
-
-## Donations
-All of our work is completely free and non-profit (donations pay only for hosting costs), therefore we are very grateful for all donations made to support us in running our community.  
-Donations can be made via our [website](https://meteorclient.com/donate) and the minimum amount to get donor benefits is €5.  
-You will be rewarded with a role on our Discord server and a customisable in-game cape.  
-⚠️ _Make sure to create a Meteor account and link your Discord and Minecraft accounts to fully experience your rewards._ ⚠️
 
 ## Credits
 [Cabaletta](https://github.com/cabaletta) and [WagYourTail](https://github.com/wagyourtail) for [Baritone](https://github.com/cabaletta/baritone)  

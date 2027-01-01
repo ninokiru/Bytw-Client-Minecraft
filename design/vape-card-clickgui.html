@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bytw ClickGUI — dạng card (tham chiếu Vape / VapeLite)</title>
+<style>
+  /* ============================================================
+     Tham chiếu thật:
+     - ImHisako/VapeLite-ClickGui  (MainWindow / ModuleWindow / Theme.java)
+     - docs.vape.gg  (ảnh Vape V4 main GUI + mô tả "module's card", triple-dot, slide-in options)
+     Màu lấy từ Theme.java:
+       BG        #151619 (21,22,25)
+       BG_4      #201f23 (32,31,35)
+       Modules   #201f21 (32,31,33)
+       Modules_C #282828 (40,40,40)
+     Accent thay bằng Bytw #7c5cff (thay vì blue #295edd của họ).
+     ============================================================ */
+  :root {
+    --bg: #151619;
+    --bg-4: #201f23;
+    --bg-2: #252327;
+    --modules: #201f21;
+    --modules-hover: #282828;
+    --icon-bg: #2b2a2e;
+    --text: #f5f6f8;
+    --text-dim: #8b8c90;
+    --text-mid: #b9b9bd;
+    --accent: #7c5cff;
+    --radius-win: 6px;
+    --radius-card: 6px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(135deg, #6c6f9c 0%, #8a7ec2 45%, #5f7fa8 100%);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+    user-select: none;
+  }
+
+  /* ---------- Main window (VapeLite: rounded 2-6px, nền BG) ---------- */
+  .win {
+    position: relative;
+    width: 740px;
+    height: 470px;
+    background: var(--bg);
+    border-radius: var(--radius-win);
+    box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ---------- Sidebar category ---------- */
+  .sidebar {
+    width: 216px;
+    padding: 40px 0 0 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .cat {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 10px 0 10px 14px;
+    cursor: pointer;
+    position: relative;
+    transition: color .12s;
+    font-weight: 600;
+  }
+  .cat:hover { color: var(--text-mid); }
+  .cat.active { color: var(--text); }
+  .cat.active::before {
+    content: "";
+    position: absolute; left: 0; top: 11px; bottom: 11px;
+    width: 2px; border-radius: 2px;
+    background: var(--accent);
+  }
+  .cat.small { font-size: 10px; letter-spacing: 1.4px; color: #6f7074; }
+  .sidebar .user {
+    position: absolute; left: 26px; bottom: 22px;
+    font-size: 11px; color: var(--text-dim);
+  }
+
+  /* ---------- Module card list ---------- */
+  .content {
+    flex: 1;
+    padding: 34px 24px 24px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: padding-right .18s ease-out;
+  }
+  .win.options-open .content { padding-right: 308px; }
+  .content::-webkit-scrollbar { width: 0; }
+
+  .row { display: flex; gap: 6px; }
+
+  .card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--modules);
+    border-radius: var(--radius-card);
+    height: 56px;
+    padding: 0 18px 0 8px;
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .card:hover { background: var(--modules-hover); }
+  .card.enabled { background: var(--accent); }
+  .card.enabled:hover { filter: brightness(1.06); }
+
+  .card .icon {
+    width: 40px; height: 40px;
+    border-radius: 4px;
+    background: var(--icon-bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background .12s;
+  }
+  .card.enabled .icon { background: rgba(0,0,0,.18); }
+  .card .icon svg { width: 18px; height: 18px; fill: var(--text-mid); }
+  .card.enabled .icon svg { fill: #fff; }
+
+  .card .name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e9e9ec;
+    width: 132px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card.enabled .name { color: #fff; }
+
+  /* khi options mở, card co lại: bỏ mô tả, tên giãn (đúng ảnh reference VapeLite) */
+  .win.options-open .card .desc { display: none; }
+  .win.options-open .card .name { flex: 1; width: auto; min-width: 0; }
+
+  .card .desc {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card.enabled .desc { color: rgba(255,255,255,.82); }
+
+  .toggle {
+    width: 28px; height: 14px;
+    border-radius: 999px;
+    background: #4a4a4f;
+    position: relative;
+    flex-shrink: 0;
+    transition: background .15s;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute; top: 2px; left: 2px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #c9c9cd;
+    transition: transform .15s, background .15s;
+  }
+  .card.enabled .toggle { background: rgba(255,255,255,.35); }
+  .card.enabled .toggle::after { transform: translateX(14px); background: #fff; }
+
+  /* nút ⋮ rời bên phải card — nguồn VapeLite: khung riêng */
+  .dots {
+    width: 22px;
+    border-radius: var(--radius-card);
+    background: var(--modules);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .12s;
+  }
+  .dots:hover { background: var(--modules-hover); }
+  .dots span {
+    width: 3px; height: 3px; border-radius: 50%;
+    background: var(--text-dim);
+    box-shadow: 0 -5px 0 var(--text-dim), 0 5px 0 var(--text-dim);
+  }
+
+  /* ---------- Slide-in options panel (docs.vape.gg: slide-in options menu) ---------- */
+  .options {
+    position: absolute;
+    top: 34px; right: 24px; bottom: 24px;
+    width: 252px;
+    background: var(--bg-4);
+    border-radius: 4px;
+    transform: translateX(105%);
+    transition: transform .18s ease-out;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .options.open { transform: translateX(0); }
+  .options-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text);
+  }
+  .options-head .back {
+    font-size: 15px; color: var(--text-mid); cursor: pointer;
+  }
+  .options-body {
+    flex: 1;
+    padding: 0 16px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .opt {
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text-mid);
+    cursor: pointer;
+  }
+  .opt:hover { color: var(--text); }
+  .opt .val { color: var(--text); }
+  .opt .chev { color: var(--text-dim); font-size: 12px; }
+
+  /* ---------- Note bar (không thuộc client, để so sánh) ---------- */
+  .ref-bar {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.08);
+    padding: 7px 12px; border-radius: 8px;
+    font-size: 11px; color: #d3d3d3;
+    z-index: 10;
+  }
+  .ref-bar b { color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="win">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content"></div>
+
+  <!-- slide-in options -->
+  <div class="options" id="options">
+    <div class="options-head">
+      <span class="back" onclick="closeOptions()">←</span>
+      <span id="optionsTitle">ESP</span>
+    </div>
+    <div class="options-body" id="optionsBody"></div>
+  </div>
+</div>
+
+<div class="ref-bar">
+  Tham chiếu: <b>Vape / VapeLite</b> — sidebar category, card (icon · tên · mô tả · toggle · ⋮), bật = fill accent, options trượt phải · accent = <b>#7c5cff</b>
+</div>
+
+<script>
+  const CATS = [
+    { name: "MOVEMENT", key: "movement", modules: [
+      { name: "Flight", desc: "Fly high like a bird", on: false, settings: ["Mode", "Speed"] },
+      { name: "Speed", desc: "Be faster than Speedgonzales", on: false, settings: ["Mode", "Speed"] },
+      { name: "InventoryMove", desc: "Run while being in an inventory", on: false, settings: [] },
+      { name: "Sprint", desc: "You never have to sprint again", on: false, settings: [] },
+    ]},
+    { name: "PLAYER", key: "player", modules: [
+      { name: "AutoTotem", desc: "Keeps a totem in your hand", on: true, settings: ["Delay", "Mode"] },
+      { name: "AutoArmor", desc: "Equips the best armor", on: false, settings: ["Delay"] },
+      { name: "Scaffold", desc: "Places blocks beneath you", on: false, settings: ["Mode", "Rotation"] },
+    ]},
+    { name: "RENDER", key: "render", modules: [
+      { name: "ESP", desc: "ESP Box on entities", on: false, settings: ["Target", "Color"] },
+      { name: "Fullbright", desc: "See brighter than your future", on: false, settings: ["Mode"] },
+      { name: "AntiInvis", desc: "See every invisible player", on: false, settings: [] },
+      { name: "AntiBlind", desc: "Never become blind again", on: false, settings: [] },
+      { name: "HUD", desc: "Shows you your toggled modules", on: false, settings: ["Color", "Pos"] },
+    ]},
+    { name: "WORLD", key: "world", modules: [
+      { name: "Xray", desc: "Reveal ores through blocks", on: true, settings: ["Preset", "Opacity"] },
+      { name: "Nuker", desc: "Breaks blocks around you", on: false, settings: ["Range"] },
+    ]},
+    { name: "MISC", key: "misc", modules: [
+      { name: "AutoEat", desc: "Eats food when hungry", on: false, settings: ["Threshold"] },
+      { name: "AutoTool", desc: "Switches to the best tool", on: false, settings: [] },
+    ]},
+    { name: "EXPLOIT", key: "exploit", modules: [
+      { name: "PacketMine", desc: "Mines packets in one tick", on: false, settings: ["Delay"] },
+    ]},
+    { name: "SETTINGS", key: "settings", modules: [] },
+  ];
+
+  let current = "movement";
+
+  const sidebar = document.getElementById("sidebar");
+  const content = document.getElementById("content");
+  const options = document.getElementById("options");
+  const optionsTitle = document.getElementById("optionsTitle");
+  const optionsBody = document.getElementById("optionsBody");
+
+  function renderSidebar() {
+    sidebar.innerHTML = "";
+    for (const c of CATS) {
+      const d = document.createElement("div");
+      d.className = "cat" + (c.key === current ? " active" : "");
+      d.textContent = c.name + (c.modules.length ? " (" + c.modules.length + ")" : "");
+      d.addEventListener("click", () => { current = c.key; closeOptions(); renderSidebar(); renderContent(); });
+      sidebar.appendChild(d);
+    }
+    const u = document.createElement("div");
+    u.className = "user";
+    u.textContent = "User: bytw";
+    sidebar.appendChild(u);
+  }
+
+  function closeOptions() {
+    options.classList.remove("open");
+    document.querySelector(".win").classList.remove("options-open");
+  }
+
+  function openOptions(m) {
+    optionsTitle.textContent = m.name;
+    optionsBody.innerHTML = "";
+    if (m.settings.length === 0) {
+      const d = document.createElement("div");
+      d.className = "opt";
+      d.textContent = "No settings";
+      optionsBody.appendChild(d);
+    } else {
+      for (const s of m.settings) {
+        const d = document.createElement("div");
+        d.className = "opt";
+        d.innerHTML = `<span>${s}</span><span class="val">›</span>`;
+        optionsBody.appendChild(d);
+      }
+    }
+    options.classList.add("open");
+    document.querySelector(".win").classList.add("options-open");
+  }
+
+  const CUBE = `<svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.2L18.6 8 12 11.8 5.4 8 12 4.2zM5 9.6l6 3.3v7.2l-6-3.3V9.6zm8 10.5v-7.2l6-3.3v7.2l-6 3.3z"/></svg>`;
+
+  function renderContent() {
+    content.innerHTML = "";
+    const cat = CATS.find(c => c.key === current);
+    for (const m of cat.modules) {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const card = document.createElement("div");
+      card.className = "card" + (m.on ? " enabled" : "");
+      card.innerHTML = `
+        <div class="icon">${CUBE}</div>
+        <div class="name">${m.name}</div>
+        <div class="desc">${m.desc}</div>
+        <div class="toggle"></div>`;
+
+      card.addEventListener("click", () => {
+        m.on = !m.on;
+        card.classList.toggle("enabled", m.on);
+      });
+      card.addEventListener("contextmenu", (e) => { e.preventDefault(); openOptions(m); });
+
+      const dots = document.createElement("div");
+      dots.className = "dots";
+      dots.innerHTML = `<span></span>`;
+      dots.addEventListener("click", () => openOptions(m));
+
+      row.append(card, dots);
+      content.appendChild(row);
+    }
+  }
+
+  renderSidebar();
+  renderContent();
+</script>
+</body>
+</html>

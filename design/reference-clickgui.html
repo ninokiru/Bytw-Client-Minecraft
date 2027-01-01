@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>ClickGUI — reference-built (Rise / LiquidBounce NextGen)</title>
+<style>
+  /* ============================================================
+     Số đo lấy trực tiếp từ source thật:
+     - RiseLB  (Rise port):        liquidsquid1/RiseLB  src/routes/clickgui/*
+     - LiquidBounce NextGen:       CCBlueX/LiquidBounce-Theme src/routes/clickgui/*
+     Không tự thiết kế lại — chỉ thay accent về Bytw violet.
+     ============================================================ */
+  :root {
+    /* token LB NextGen */
+    --surface-color: #000000;
+    --text-color: #ffffff;
+    --text-dimmed-color: #d3d3d3;
+    --accent-color: #7c5cff;            /* Bytw accent (thay #4677ff) */
+    --accent-hover-color: color-mix(in srgb, var(--accent-color) 82%, black);
+    --accent-subtle-background-color: color-mix(in srgb, var(--accent-color) 12%, transparent);
+
+    --clickgui-base-color: var(--surface-color);
+    --clickgui-base-30-color: color-mix(in srgb, var(--clickgui-base-color) 30%, transparent);
+    --clickgui-base-36-color: color-mix(in srgb, var(--clickgui-base-color) 36%, transparent);
+    --clickgui-base-50-color: color-mix(in srgb, var(--clickgui-base-color) 50%, transparent);
+    --clickgui-base-60-color: color-mix(in srgb, var(--clickgui-base-color) 60%, transparent);
+    --clickgui-base-70-color: color-mix(in srgb, var(--clickgui-base-color) 70%, transparent);
+    --clickgui-base-80-color: color-mix(in srgb, var(--clickgui-base-color) 80%, transparent);
+    --clickgui-base-85-color: color-mix(in srgb, var(--clickgui-base-color) 85%, transparent);
+    --clickgui-base-90-color: color-mix(in srgb, var(--clickgui-base-color) 90%, transparent);
+
+    --clickgui-panel-shadow-color: var(--clickgui-base-50-color);
+    --clickgui-panel-header-bg: var(--clickgui-base-90-color);
+    --clickgui-panel-header-border: var(--accent-color);
+    --clickgui-panel-body-bg: var(--clickgui-base-80-color);
+    --clickgui-module-hover-bg: var(--clickgui-base-85-color);
+    --clickgui-module-enabled: var(--accent-color);
+    --clickgui-module-settings-bg: var(--clickgui-base-50-color);
+    --clickgui-module-settings-border: var(--accent-color);
+
+    --clickgui-search-bg: var(--clickgui-base-90-color);
+    --clickgui-search-border: var(--accent-color);
+
+    --clickgui-tabs-bg: var(--clickgui-base-85-color);
+    --clickgui-tabs-shadow: var(--clickgui-base-50-color);
+    --clickgui-tab-hover-bg: var(--clickgui-base-70-color);
+    --clickgui-tab-active-bg: var(--accent-subtle-background-color);
+    --clickgui-tab-active-border: var(--accent-color);
+
+    --clickgui-switch-track: color-mix(in srgb, var(--text-color) 45%, black);
+    --clickgui-switch-thumb: var(--text-color);
+    --clickgui-switch-track-active: color-mix(in srgb, var(--accent-color) 40%, black);
+    --clickgui-switch-thumb-active: var(--accent-color);
+
+    --clickgui-desc-bg: var(--clickgui-base-90-color);
+    --clickgui-desc-shadow: var(--clickgui-base-50-color);
+
+    --scale: 1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    background: #2b2f36 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%232b2f36'/%3E%3Cg opacity='.05'%3E%3Cpath d='M0 200h400M200 0v400' stroke='%23000' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+    color: var(--text-color);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* overlay tối 60% — LB: --clickgui-overlay-background-color */
+  .overlay {
+    position: fixed; inset: 0;
+    background: color-mix(in srgb, black 60%, transparent);
+  }
+
+  /* ---------- Tab bar nổi (LB Tabs.svelte) ---------- */
+  .available-tabs {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    padding: 6px;
+    border-radius: 999px;
+    background-color: var(--clickgui-tabs-bg);
+    box-shadow: 0 0 10px var(--clickgui-tabs-shadow);
+    z-index: 20;
+  }
+  .tab-button {
+    background: transparent;
+    color: var(--text-dimmed-color);
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+    border: solid 1px transparent;
+  }
+  .tab-button:hover { color: var(--text-color); background-color: var(--clickgui-tab-hover-bg); }
+  .tab-button.active {
+    color: var(--text-color);
+    background-color: var(--clickgui-tab-active-bg);
+    border: 1px solid var(--clickgui-tab-active-border);
+  }
+
+  /* ---------- Search pill (LB Search.svelte) ---------- */
+  .search {
+    position: fixed;
+    left: 50%;
+    top: 64px;
+    transform: translateX(-50%);
+    background-color: var(--clickgui-search-bg);
+    width: 600px;
+    border-radius: 30px;
+    overflow: hidden;
+    transition: border-radius .2s;
+    box-shadow: 0 0 10px var(--clickgui-panel-shadow-color);
+    z-index: 30;
+  }
+  .search.has-results { border-radius: 10px; }
+  .search-input {
+    padding: 15px 25px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    color: var(--text-color);
+    width: 100%;
+  }
+  .search-input::placeholder { color: color-mix(in srgb, var(--text-color) 40%, transparent); }
+  .results {
+    display: none;
+    border-top: solid 2px var(--clickgui-search-border);
+    padding: 5px 25px;
+    max-height: 250px;
+    overflow: auto;
+  }
+  .search.has-results .results { display: block; }
+  .result {
+    font-size: 16px;
+    padding: 10px 0;
+    display: grid;
+    grid-template-columns: max-content 1fr max-content;
+    cursor: pointer;
+    transition: padding-left .2s;
+  }
+  .result .module-name { color: var(--text-dimmed-color); transition: color .2s; }
+  .result.enabled .module-name { color: var(--accent-color); }
+  .result .aliases { color: color-mix(in srgb, var(--text-dimmed-color) 60%, transparent); margin-left: 10px; }
+  .result:hover { color: var(--text-color); }
+  .result:hover::after { content: "Right-click to locate"; color: color-mix(in srgb, var(--text-color) 40%, transparent); font-size: 12px; }
+  .result.selected { padding-left: 10px; }
+
+  /* ---------- Panels (RiseLB / LB Panel.svelte) ---------- */
+  .stage {
+    position: absolute; inset: 0;
+    transform: scale(.85);        /* LB: clickgui scale via --scale */
+    transform-origin: top left;
+  }
+
+  .panel {
+    position: absolute;
+    width: 250px;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 0 10px var(--clickgui-panel-shadow-color);
+    will-change: transform;
+  }
+
+  .title {
+    display: grid;
+    grid-template-columns: max-content 1fr max-content;
+    align-items: center;
+    column-gap: 12px;
+    background-color: var(--clickgui-panel-header-bg);
+    border-bottom: solid 2px var(--clickgui-panel-header-border);
+    padding: 10px 15px;
+    cursor: grab;
+  }
+  .title:active { cursor: grabbing; }
+  .title .cat-icon {
+    width: 16px; height: 16px;
+    display: inline-block;
+  }
+  .title .category { font-size: 14px; color: var(--text-color); font-weight: 500; }
+  .expand-toggle {
+    background: transparent; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .expand-toggle .icon { position: relative; width: 12px; height: 12px; }
+  .expand-toggle .icon::before,
+  .expand-toggle .icon::after {
+    content: ""; position: absolute; background-color: var(--text-color);
+    transition: transform .2s cubic-bezier(.23,1,.32,1);
+  }
+  .expand-toggle .icon::before { top: 0; left: 50%; margin-left: -1px; width: 2px; height: 100%; }
+  .expand-toggle .icon::after  { top: 50%; margin-top: -1px; left: 0; height: 2px; width: 100%; }
+  .expand-toggle .icon.expanded::before { transform: rotate(90deg); }
+  .expand-toggle .icon.expanded::after  { transform: rotate(180deg); }
+
+  .modules {
+    background-color: var(--clickgui-panel-body-bg);
+    max-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: max-height 180ms cubic-bezier(.23,1,.32,1);
+    scroll-behavior: smooth;
+  }
+  .modules.expanded { max-height: 545px; }
+  .modules::-webkit-scrollbar { width: 2px; height: 2px; }
+  .modules::-webkit-scrollbar-thumb { border-radius: 2px; background: var(--accent-color); }
+
+  /* ---------- Module row (Module.svelte) ---------- */
+  .module { position: relative; }
+  .module .name {
+    cursor: pointer;
+    transition: background-color .12s, color .12s;
+    color: var(--text-dimmed-color);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+    padding: 10px;
+  }
+  .module .name:hover { background-color: var(--clickgui-module-hover-bg); color: var(--text-color); }
+  .module .name.enabled {
+    color: var(--clickgui-module-enabled);
+    /* RiseLB gốc có text-shadow glow; LB NextGen bỏ. Giữ theo Rise: */
+    text-shadow: var(--accent-color) 0 0 8px;
+  }
+  .module .settings {
+    display: none;
+    background-color: var(--clickgui-module-settings-bg);
+    border-left: solid 4px var(--clickgui-module-settings-border);
+    padding: 0 11px 6px 7px;
+  }
+  .module.expanded .settings { display: block; }
+
+  /* expand-arrow: 40px hit vùng phải, icon 11px rotate -90 -> 0 */
+  .expand-arrow {
+    all: unset;
+    position: absolute;
+    top: 0; right: 0;
+    width: 40px; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .expand-arrow-icon {
+    width: 11px; height: 11px;
+    border-right: 2px solid var(--text-color);
+    border-bottom: 2px solid var(--text-color);
+    transform: rotate(-45deg) translate(-2px, -2px);
+    opacity: .5;
+    transition: opacity .15s, transform .2s cubic-bezier(.23,1,.32,1);
+  }
+  .module.expanded .expand-arrow-icon { transform: rotate(45deg) translate(-2px, -2px); opacity: 1; }
+
+  /* settings nội dung mẫu (switch LB token) */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-dimmed-color);
+    padding: 6px 0;
+  }
+  .switch {
+    width: 26px; height: 14px; border-radius: 999px;
+    background: var(--clickgui-switch-track); position: relative; cursor: pointer;
+    transition: background .15s;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--clickgui-switch-thumb);
+    transition: transform .15s, background .15s;
+  }
+  .switch.on { background: var(--clickgui-switch-track-active); }
+  .switch.on::after { transform: translateX(12px); background: var(--clickgui-switch-thumb-active); }
+
+  /* ---------- Description tooltip (LB Description.svelte) ---------- */
+  .desc-tip {
+    position: fixed;
+    display: none;
+    background: var(--clickgui-desc-bg);
+    box-shadow: 0 0 10px var(--clickgui-desc-shadow);
+    font-size: 12px;
+    color: var(--text-dimmed-color);
+    padding: 8px 12px;
+    border-radius: 4px;
+    max-width: 240px;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* ---------- Controls ngoài (chỉ để so sánh, không phải phần client) ---------- */
+  .ref-bar {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; align-items: center;
+    background: rgba(0,0,0,.75); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 8px 12px; font-size: 11.5px; color: #d3d3d3;
+    z-index: 200;
+  }
+  .ref-bar button {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+    color: #fff; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11.5px;
+  }
+  .ref-bar button.on { background: var(--accent-subtle-background-color); border-color: var(--accent-color); }
+  .ref-bar .sep { width: 1px; height: 16px; background: rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<!-- Tab bar nổi — LB Tabs.svelte -->
+<div class="available-tabs">
+  <button class="tab-button active">ClickGUI</button>
+  <button class="tab-button">HUD Editor</button>
+</div>
+
+<!-- Search pill — LB Search.svelte -->
+<div class="search" id="search">
+  <input class="search-input" id="searchInput" placeholder="Search modules…" />
+  <div class="results" id="results"></div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<div class="desc-tip" id="descTip"></div>
+
+<div class="ref-bar">
+  <span>Accent:</span>
+  <button class="on" onclick="setAccent('#7c5cff', this)">Bytw violet</button>
+  <button onclick="setAccent('#4677ff', this)">LB blue</button>
+  <span class="sep"></span>
+  <span id="hint">Kéo panel bằng header · click module để bật · chuột phải mở settings</span>
+</div>
+
+<script>
+  /* Dữ liệu module mô phỏng đúng cấu trúc client thật */
+  const CATEGORIES = [
+    { name: "Combat", x: 33, y: 165, open: true, modules: [
+      { name: "KillAura", enabled: true, expand: true, desc: "Attacks entities around you.", settings: [
+        { name: "Range", value: "3.0" }, { name: "Through Walls", on: true }, { name: "Swing", on: false } ] },
+      { name: "Velocity", enabled: true, desc: "Reduces or modifies knockback.", settings: [] },
+      { name: "CrystalAura", enabled: false, desc: "Automatically places and breaks crystals.", settings: [] },
+      { name: "AutoTotem", enabled: true, desc: "Keeps a totem in your offhand.", settings: [] },
+      { name: "Criticals", enabled: false, desc: "Always deal critical hits.", settings: [] },
+      { name: "Hitboxes", enabled: false, desc: "Modifies entity hitboxes.", settings: [] },
+    ]},
+    { name: "Movement", x: 304, y: 176, open: true, modules: [
+      { name: "Speed", enabled: true, desc: "Speeds up player movement.", settings: [] },
+      { name: "Flight", enabled: false, desc: "Allows you to fly.", settings: [] },
+      { name: "Scaffold", enabled: true, desc: "Places blocks under you as you walk.", settings: [] },
+      { name: "LongJump", enabled: false, desc: "Jump further than normal.", settings: [] },
+    ]},
+    { name: "Render", x: 574, y: 165, open: true, modules: [
+      { name: "Xray", enabled: true, desc: "Bypass anti-xray and reveal ores.", settings: [] },
+      { name: "ESP", enabled: false, desc: "Draws boxes around entities.", settings: [] },
+      { name: "Fullbright", enabled: true, desc: "Removes darkness.", settings: [] },
+    ]},
+    { name: "Misc", x: 574, y: 340, open: false, modules: [] },
+  ];
+
+  const stage = document.getElementById("stage");
+  const descTip = document.getElementById("descTip");
+
+  const ICONS = {
+    Combat: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
+    Movement: "M13 2L4 14h6l-1 8 9-12h-6z",
+    Render: "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8z",
+    Misc: "M12 8a4 4 0 100 8 4 4 0 000-8zm9 4l-2-1.5.5-2.5-2.5-.5L16 5l-2.5.5L12 3l-1.5 2.5L8 5 6.5 7.5 4 8l.5 2.5L2.5 12l2 1.5L4 16l2.5.5L8 19l2.5-.5L12 21l1.5-2.5L16 19l1.5-2.5L20 16l-.5-2.5z"
+  };
+
+  let panels = [];
+
+  function render() {
+    stage.innerHTML = "";
+    panels = [];
+    for (const cat of CATEGORIES) {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+      panel.style.left = cat.x + "px";
+      panel.style.top = cat.y + "px";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.innerHTML = `
+        <svg class="cat-icon" viewBox="0 0 24 24" width="16" height="16" fill="var(--accent-color)"><path d="${ICONS[cat.name] || ICONS.Misc}"/></svg>
+        <span class="category">${cat.name}</span>
+        <button class="expand-toggle"><span class="icon ${cat.open ? "expanded" : ""}"></span></button>`;
+
+      const modulesEl = document.createElement("div");
+      modulesEl.className = "modules " + (cat.open ? "expanded" : "");
+
+      cat.modules.forEach(m => {
+        const mod = document.createElement("div");
+        mod.className = "module" + (m.expand ? " expanded" : "");
+        const nameEl = document.createElement("div");
+        nameEl.className = "name " + (m.enabled ? "enabled" : "");
+        nameEl.textContent = m.name;
+        nameEl.addEventListener("click", () => {
+          m.enabled = !m.enabled;
+          nameEl.classList.toggle("enabled", m.enabled);
+        });
+        nameEl.addEventListener("mouseenter", (e) => {
+          const r = nameEl.getBoundingClientRect();
+          descTip.textContent = m.desc;
+          descTip.style.display = "block";
+          descTip.style.left = (r.right + 8) + "px";
+          descTip.style.top = (r.top + r.height / 2 - 16) + "px";
+        });
+        nameEl.addEventListener("mouseleave", () => descTip.style.display = "none");
+
+        const arrow = document.createElement("button");
+        arrow.className = "expand-arrow";
+        arrow.innerHTML = `<span class="expand-arrow-icon"></span>`;
+        arrow.addEventListener("click", (e) => {
+          e.stopPropagation();
+          mod.classList.toggle("expanded");
+        });
+        nameEl.addEventListener("contextmenu", (e) => { e.preventDefault(); mod.classList.toggle("expanded"); });
+
+        const settingsEl = document.createElement("div");
+        settingsEl.className = "settings";
+        if (m.settings.length) {
+          settingsEl.innerHTML = m.settings.map(s => s.on !== undefined
+            ? `<div class="setting-row"><span>${s.name}</span><div class="switch ${s.on ? "on" : ""}" onclick="this.classList.toggle('on')"></div></div>`
+            : `<div class="setting-row"><span>${s.name}</span><span>${s.value}</span></div>`
+          ).join("");
+        } else {
+          settingsEl.innerHTML = `<div class="setting-row"><span>No settings</span></div>`;
+        }
+
+        mod.append(nameEl, arrow, settingsEl);
+        modulesEl.appendChild(mod);
+      });
+
+      // toggle expand panel
+      const toggle = () => {
+        cat.open = !cat.open;
+        title.querySelector(".icon").classList.toggle("expanded", cat.open);
+        modulesEl.classList.toggle("expanded", cat.open);
+      };
+      title.querySelector(".expand-toggle").addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+      title.addEventListener("contextmenu", (e) => { e.preventDefault(); toggle(); });
+
+      // drag — bù scale .85 của stage (tọa độ chuột là screen-space)
+      const SCALE = 0.85;
+      let drag = false, ox = 0, oy = 0;
+      title.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".expand-toggle")) return;
+        drag = true;
+        ox = e.clientX - panel.offsetLeft * SCALE;
+        oy = e.clientY - panel.offsetTop * SCALE;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!drag) return;
+        panel.style.left = ((e.clientX - ox) / SCALE) + "px";
+        panel.style.top = ((e.clientY - oy) / SCALE) + "px";
+      });
+      window.addEventListener("mouseup", () => drag = false);
+
+      panel.append(title, modulesEl);
+      stage.appendChild(panel);
+      panels.push({ cat, panel, modulesEl });
+    }
+  }
+
+  // Search — LB Search.svelte
+  const search = document.getElementById("search");
+  const searchInput = document.getElementById("searchInput");
+  const resultsEl = document.getElementById("results");
+  const ALL = CATEGORIES.flatMap(c => c.modules);
+
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      search.classList.remove("has-results");
+      resultsEl.innerHTML = "";
+      return;
+    }
+    const hits = ALL.filter(m => m.name.toLowerCase().includes(q));
+    search.classList.add("has-results");
+    resultsEl.innerHTML = hits.length
+      ? hits.map(m => `<div class="result ${m.enabled ? "enabled" : ""}"><span class="module-name">${m.name}</span><span class="aliases"></span><span></span></div>`).join("")
+      : `<div class="result"><span class="module-name">No results</span></div>`;
+  });
+
+  function setAccent(color, btn) {
+    document.documentElement.style.setProperty("--accent-color", color);
+    document.documentElement.style.setProperty("--accent-hover-color", `color-mix(in srgb, ${color} 82%, black)`);
+    document.documentElement.style.setProperty("--accent-subtle-background-color", `color-mix(in srgb, ${color} 12%, transparent)`);
+    document.documentElement.style.setProperty("--clickgui-module-enabled", color);
+    document.documentElement.style.setProperty("--clickgui-module-settings-border", color);
+    document.documentElement.style.setProperty("--clickgui-switch-track-active", `color-mix(in srgb, ${color} 40%, black)`);
+    document.documentElement.style.setProperty("--clickgui-switch-thumb-active", color);
+    document.querySelectorAll(".ref-bar button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+  }
+
+  render();
+</script>
+</body>
+</html>

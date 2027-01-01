@@ -10,9 +10,13 @@ import meteordevelopment.meteorclient.gui.renderer.packer.GuiTexture;
 import meteordevelopment.meteorclient.gui.themes.bytw.widgets.WBytwButton;
 import meteordevelopment.meteorclient.gui.themes.bytw.widgets.WBytwModule;
 import meteordevelopment.meteorclient.gui.themes.bytw.widgets.WBytwTopBar;
+import meteordevelopment.meteorclient.gui.themes.bytw.widgets.WBytwTriangle;
+import meteordevelopment.meteorclient.gui.themes.bytw.widgets.WBytwWindow;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.gui.widgets.WTopBar;
+import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
+import meteordevelopment.meteorclient.gui.widgets.pressable.WTriangle;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
@@ -103,6 +107,16 @@ public class BytwGuiTheme extends MeteorGuiTheme {
     @Override
     public WWidget module(Module module, String title) {
         return w(new WBytwModule(module, title));
+    }
+
+    @Override
+    public WWindow window(WWidget icon, String title) {
+        return w(new WBytwWindow(icon, title));
+    }
+
+    @Override
+    public WTriangle triangle() {
+        return w(new WBytwTriangle());
     }
 
     @Override

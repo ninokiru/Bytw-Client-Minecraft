@@ -12,6 +12,7 @@ on:
         type: string
       is_prerelease:
         description: 'Is this a pre-release?'
+        required: false
         type: boolean
         default: false
 
@@ -37,11 +38,16 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '25'
           cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Node JS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
 
       - name: Resolve version
         id: version
@@ -57,10 +63,18 @@ jobs:
 
       - name: Generate changelog
         id: changelog
-        uses: mikepenz/release-changelog-builder-action@v4
-        with:
-          configuration: ".github/changelog-config.json"
-          toTag: ${{ steps.version.outputs.tag }}
+        run: |
+          PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            RANGE="${PREV}..HEAD"
+          else
+            RANGE="HEAD"
+          fi
+          {
+            echo 'changelog<<CHANGELOG_EOF'
+            git log "$RANGE" --pretty='- %s (%h)' | head -100
+            echo 'CHANGELOG_EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create release notes
         run: |
@@ -84,10 +98,7 @@ jobs:
             -Pversion=${{ steps.version.outputs.version }}
 
       - name: Verify build
-        run: |
-          ls -la build/libs/
-          JAR=$(find build/libs -maxdepth 1 -name 'meteor-client-*.jar' -print -quit)
-          echo "jar_path=$JAR" >> "$GITHUB_OUTPUT"
+        run: ls -la build/libs/
 
       - name: Create release
         uses: softprops/action-gh-release@v2

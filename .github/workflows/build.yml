@@ -38,7 +38,7 @@ jobs:
         run: |
           cd .github/builds
           npm install
-          npm run --silent get_number >> $GITHUB_OUTPUT
+          npm run --silent get_number >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: ./gradlew build -Pcommit=${{ github.sha }} -Pbuild_number=${{ steps.build-number.outputs.number }}

@@ -86,7 +86,7 @@ jobs:
       - name: Verify build
         run: |
           ls -la build/libs/
-          JAR=$(ls build/libs/meteor-client-*.jar | head -1)
+          JAR=$(find build/libs -maxdepth 1 -name 'meteor-client-*.jar' -print -quit)
           echo "jar_path=$JAR" >> "$GITHUB_OUTPUT"
 
       - name: Create release

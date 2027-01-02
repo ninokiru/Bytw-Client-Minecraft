@@ -6,6 +6,7 @@
 package bytw.client.systems.modules.ptaddon;
 
 import bytw.client.events.render.Render3DEvent;
+import bytw.client.events.world.TickEvent;
 import bytw.client.renderer.ShapeMode;
 import bytw.client.settings.*;
 import bytw.client.systems.modules.Categories;
@@ -14,7 +15,7 @@ import bytw.client.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 import java.util.*;
@@ -142,14 +143,56 @@ public class BedrockVoidESP extends Module {
     }
 
     @EventHandler
+    private void onTick(TickEvent.Post event) {
+        if (!autoScan.get() || mc.level == null || mc.player == null) return;
+
+        Dimension dim = targetDimension.get();
+        if (dim == Dimension.OVERWORLD && mc.level.dimension() != Level.OVERWORLD) return;
+        if (dim == Dimension.NETHER && mc.level.dimension() != Level.NETHER) return;
+        if (dim == Dimension.END && mc.level.dimension() != Level.END) return;
+        // ALL allows any dimension
+
+        if (voidAccessCache.size() > 1000) return;
+
+        LevelKindSource source = LevelKindSource.current();
+        if (source == null) return;
+
+        int radius = scanRadius.get();
+        ChunkPos center = new ChunkPos(mc.player.blockPosition().getX() >> 4, mc.player.blockPosition().getZ() >> 4);
+        int maxDepth = maxVoidDepth.get();
+
+        for (int cx = -radius; cx <= radius; cx++) {
+            for (int cz = -radius; cz <= radius; cz++) {
+                ChunkPos pos = new ChunkPos(center.x() + cx, center.z() + cz);
+                if (!source.isLoaded(pos.x(), pos.z())) continue;
+
+                List<BedrockScanner.VoidAccess> accesses = BedrockScanner.scanVoidAccess(source, pos.x(), pos.z(),
+                    maxDepth, detectDirectAccess.get(), detectBreakablePaths.get(), detectEndPortalVoids.get());
+                for (BedrockScanner.VoidAccess a : accesses) addAccess(pos, toAccess(a));
+            }
+        }
+    }
+
+    @EventHandler
     private void onRender(Render3DEvent event) {
         if (!render.get()) return;
-        
+
         for (List<VoidAccess> accesses : voidAccessCache.values()) {
             for (VoidAccess access : accesses) {
                 renderAccess(event, access);
             }
         }
+    }
+
+    private VoidAccess toAccess(BedrockScanner.VoidAccess a) {
+        IntPos p = a.pos();
+        BlockPos bp = new BlockPos(p.x(), p.y(), p.z());
+        AccessType type = switch (a.kind()) {
+            case DIRECT_HOLE -> AccessType.DIRECT_HOLE;
+            case BREAKABLE_PATH -> AccessType.BREAKABLE_PATH;
+            case END_PORTAL -> AccessType.END_PORTAL;
+        };
+        return new VoidAccess(bp, type, a.depth(), a.method());
     }
 
     private void renderAccess(Render3DEvent event, VoidAccess access) {

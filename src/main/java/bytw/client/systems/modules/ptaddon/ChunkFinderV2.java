@@ -195,7 +195,7 @@ public class ChunkFinderV2 extends Module {
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (!continuousScan.get()) return;
-        
+
         scanTick++;
         if (scanTick >= scanInterval.get()) {
             scanTick = 0;
@@ -204,15 +204,78 @@ public class ChunkFinderV2 extends Module {
     }
 
     private void scanSurroundingChunks() {
-        // Implementation would scan chunks around player
+        if (mc.level == null || mc.player == null) return;
+
+        int radius = scanRadius.get();
+        ChunkPos playerChunk = new ChunkPos(mc.player.blockPosition().getX() >> 4, mc.player.blockPosition().getZ() >> 4);
+
+        // Collect chunks in the radius and score by priority
+        List<ChunkPos> toScan = new ArrayList<>();
+        for (int cx = -radius; cx <= radius; cx++) {
+            for (int cz = -radius; cz <= radius; cz++) {
+                ChunkPos pos = new ChunkPos(playerChunk.x() + cx, playerChunk.z() + cz);
+                if (chunkCache.containsKey(pos)) continue;
+                toScan.add(pos);
+            }
+        }
+
+        // Order by priority
+        Priority pr = priority.get();
+        if (pr == Priority.Nearby) {
+            toScan.sort(Comparator.comparingInt(p -> (p.x() - playerChunk.x()) * (p.x() - playerChunk.x())
+                + (p.z() - playerChunk.z()) * (p.z() - playerChunk.z())));
+        } else if (pr == Priority.Unscanned) {
+            // already unscanned only
+        } else if (pr == Priority.Suspicious) {
+            // would need SignalAnalyzer data - skip for now
+        } else if (pr == Priority.Random) {
+            Collections.shuffle(toScan);
+        }
+
+        // Scan up to a budget per tick
+        LevelKindSource source = LevelKindSource.current();
+        if (source == null) return;
+
+        int budget = Math.min(8, toScan.size());
+        for (int i = 0; i < budget; i++) {
+            ChunkPos pos = toScan.get(i);
+            if (!source.isLoaded(pos.x(), pos.z())) continue;
+
+            ChunkStats stats = ChunkScan.scan(source, pos.x(), pos.z(), true);
+            Map<ChunkType, Float> scores = ChunkClassifier.score(stats);
+            ChunkType primary = ChunkClassifier.primary(scores);
+            float confidence = ChunkClassifier.confidence(scores);
+
+            if (primary == ChunkType.UNKNOWN && confidence < ChunkClassifier.MIN_CONFIDENCE) continue;
+
+            ChunkClassification cls = new ChunkClassification(pos);
+            for (Map.Entry<ChunkType, Float> e : scores.entrySet()) {
+                cls.addScore(e.getKey(), e.getValue());
+            }
+            cls.lastScanned = System.currentTimeMillis();
+            cls.scanCount = 1;
+
+            chunkCache.put(pos, cls);
+        }
     }
 
     @EventHandler
     private void onRender(Render3DEvent event) {
-        if (!render.get()) return;
-        
+        if (!render.get() || mc.player == null) return;
+
+        double maxDist = renderHeight.get() * 16; // radius in blocks
+        double playerX = mc.player.getX();
+        double playerZ = mc.player.getZ();
+
         for (Map.Entry<ChunkPos, ChunkClassification> entry : chunkCache.entrySet()) {
-            renderChunk(event, entry.getKey(), entry.getValue());
+            ChunkPos pos = entry.getKey();
+            double cx = (pos.getMinBlockX() + pos.getMaxBlockX()) * 0.5;
+            double cz = (pos.getMinBlockZ() + pos.getMaxBlockZ()) * 0.5;
+            double dx = cx - playerX;
+            double dz = cz - playerZ;
+            if (dx * dx + dz * dz > maxDist * maxDist) continue;
+
+            renderChunk(event, pos, entry.getValue());
         }
     }
 
@@ -251,34 +314,6 @@ public class ChunkFinderV2 extends Module {
         private final String description;
 
         Priority(String name, String description) {
-            this.name = name;
-            this.description = description;
-        }
-
-        @Override
-        public String toString() {
-            return name;
-        }
-
-        public String getDescription() {
-            return description;
-        }
-    }
-
-    public enum ChunkType {
-        BASE("Base", "Player base or shelter"),
-        FARM("Farm", "Automated or manual farm"),
-        SPAWNER("Spawner", "Mob spawner or farm"),
-        STORAGE("Storage", "Chest room or vault"),
-        TRAP("Trap", "Trap or defensive structure"),
-        INFRASTRUCTURE("Infrastructure", "Roads, bridges, railways"),
-        NATURAL("Natural", "Unmodified terrain"),
-        UNKNOWN("Unknown", "Not yet classified");
-
-        private final String name;
-        private final String description;
-
-        ChunkType(String name, String description) {
             this.name = name;
             this.description = description;
         }

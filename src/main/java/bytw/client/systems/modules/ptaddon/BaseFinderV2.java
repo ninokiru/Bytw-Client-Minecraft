@@ -5,6 +5,7 @@
 
 package bytw.client.systems.modules.ptaddon;
 
+import bytw.client.BytwClient;
 import bytw.client.events.render.Render3DEvent;
 import bytw.client.events.world.TickEvent;
 import bytw.client.renderer.ShapeMode;
@@ -13,10 +14,7 @@ import bytw.client.systems.modules.Categories;
 import bytw.client.systems.modules.Module;
 import bytw.client.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
 
 /**
  * PT Base Finder V2 - Advanced base detection using anomaly signal analysis.
@@ -325,6 +323,7 @@ public class BaseFinderV2 extends Module {
     // Internal
     private final SignalAnalyzer analyzer = new SignalAnalyzer();
     private boolean scanning = false;
+    private boolean subscribed = false;
 
     public BaseFinderV2() {
         super(Categories.World, "base-finder-v2", "Advanced base detection using multi-signal anomaly analysis.");
@@ -334,7 +333,7 @@ public class BaseFinderV2 extends Module {
     public void onActivate() {
         analyzer.clear();
         scanning = true;
-        
+
         // Apply settings
         analyzer.setWeights(
             weightHeightmap.get().floatValue(),
@@ -345,57 +344,65 @@ public class BaseFinderV2 extends Module {
             weightPureBlockUpdate.get().floatValue()
         );
         analyzer.setDecay(signalDecay.get().floatValue(), maxSignalAge.get());
+        analyzer.setScanOnChunkLoad(autoScan.get());
+        analyzer.setScanRadiusChunks(scanRadius.get());
+
+        // The analyzer is not a Module: its event handlers only fire once the
+        // module explicitly subscribes it. Guarded so a double activation can
+        // never register it twice.
+        if (!subscribed) {
+            BytwClient.EVENT_BUS.subscribe(analyzer);
+            subscribed = true;
+        }
     }
 
     @Override
     public void onDeactivate() {
         scanning = false;
+        if (subscribed) {
+            BytwClient.EVENT_BUS.unsubscribe(analyzer);
+            subscribed = false;
+        }
     }
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (!scanning) return;
-        
+
         analyzer.decaySignals();
     }
 
     @EventHandler
     private void onRender(Render3DEvent event) {
-        if (!render.get() || !scanning) return;
-        
+        if (!render.get() || !scanning || mc.player == null) return;
+
         double maxDist = maxRenderDistance.get() * 16; // Convert chunks to blocks
         double playerX = mc.player.getX();
         double playerZ = mc.player.getZ();
-        
+        float minTotal = minTotalStrength.get().floatValue();
+
         for (SignalData data : analyzer.getAllSignals()) {
-            double dx = data.getCenterPos().getX() - playerX;
-            double dz = data.getCenterPos().getZ() - playerZ;
+            if (data.getTotalSignal() < minTotal) continue;
+
+            double dx = data.centerX() - playerX;
+            double dz = data.centerZ() - playerZ;
             double dist = Math.sqrt(dx * dx + dz * dz);
-            
+
             if (dist > maxDist) continue;
-            
+
             renderSignalData(event, data);
         }
     }
 
     private void renderSignalData(Render3DEvent event, SignalData data) {
-        double x = data.getCenterPos().getX();
-        double z = data.getCenterPos().getZ();
+        double x = data.centerX();
+        double z = data.centerZ();
         double y = mc.player.getY(); // Render at player height for visibility
         double h = renderHeight.get();
-        
+
         // Find dominant signal type for color
-        SignalType dominantType = null;
-        float maxStrength = 0;
-        
-        for (SignalType type : SignalType.values()) {
-            float strength = data.getSignal(type);
-            if (strength > maxStrength && isSignalEnabled(type)) {
-                maxStrength = strength;
-                dominantType = type;
-            }
-        }
-        
+        SignalType dominantType = data.dominant(this::isSignalEnabled, 0.0f);
+
         if (dominantType == null) return;
         
         SettingColor color = getColorForType(dominantType);

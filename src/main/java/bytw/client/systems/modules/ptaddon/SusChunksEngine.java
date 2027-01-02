@@ -16,7 +16,8 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Sus Chunks Engine - Background engine that continuously analyzes chunks
@@ -147,10 +148,20 @@ public class SusChunksEngine extends Module {
 
     // Internal
     private final Map<ChunkPos, SusChunkData> chunkDatabase = new ConcurrentHashMap<>();
+    private final BlockingQueue<ChunkPos> workQueue = new LinkedBlockingQueue<>();
+    private final Thread[] workers;
+    private final AtomicBoolean running = new AtomicBoolean(false);
     private final Random random = new Random();
 
     public SusChunksEngine() {
         super(Categories.World, "sus-chunks-engine", "Background engine for analyzing and tracking suspicious chunks.");
+
+        int cpu = Runtime.getRuntime().availableProcessors();
+        workers = new Thread[Math.max(1, cpu - 1)];
+        for (int i = 0; i < workers.length; i++) {
+            workers[i] = new Thread(this::workerLoop, "SusChunks-Worker-" + i);
+            workers[i].setDaemon(true);
+        }
     }
 
     @Override
@@ -166,15 +177,82 @@ public class SusChunksEngine extends Module {
     }
 
     private void startAnalysis() {
-        // Implementation would start background analysis threads
+        if (!running.compareAndSet(false, true)) return;
+
+        // Drain any stale queue
+        workQueue.clear();
+
+        // Seed queue with chunks around player
+        if (mc.level != null && mc.player != null) {
+            int radius = 64;
+            ChunkPos center = new ChunkPos(mc.player.blockPosition().getX() >> 4, mc.player.blockPosition().getZ() >> 4);
+            for (int cx = -radius; cx <= radius; cx++) {
+                for (int cz = -radius; cz <= radius; cz++) {
+                    workQueue.offer(new ChunkPos(center.x() + cx, center.z() + cz));
+                }
+            }
+        }
+
+        for (Thread t : workers) t.start();
     }
 
     private void stopAnalysis() {
-        // Implementation would stop background analysis threads
+        if (!running.compareAndSet(true, false)) return;
+
+        // Wake workers
+        for (int i = 0; i < workers.length; i++) workQueue.offer(null);
+        for (Thread t : workers) {
+            try { t.join(1000); } catch (InterruptedException ignored) {}
+        }
+        workQueue.clear();
+    }
+
+    private void workerLoop() {
+        LevelKindSource source = LevelKindSource.current();
+        int flags = SusChunkAnalyzer.ALL_FLAGS;
+        int depth = analysisMode.get() == Mode.Fast ? 0 : analysisMode.get() == Mode.Balanced ? 1 : 2;
+
+        while (running.get()) {
+            ChunkPos pos;
+            try {
+                pos = workQueue.poll(500, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                break;
+            }
+            if (pos == null) continue;
+            if (!running.get()) break;
+            if (source == null || !source.isLoaded(pos.x(), pos.z())) continue;
+
+            SusResult result = SusChunkAnalyzer.analyze(source, pos.x(), pos.z(), depth, flags);
+            if (result.score() >= suspicionThreshold.get()) {
+                SusChunkData existing = chunkDatabase.get(pos);
+                if (existing == null) {
+                    existing = new SusChunkData(pos);
+                    chunkDatabase.put(pos, existing);
+                }
+                for (SuspicionClass type : result.types()) {
+                    Object val = result.metadata().get(type.name());
+                    float amount = val instanceof Number ? ((Number) val).floatValue() : 0.1f;
+                    existing.addSuspicion(type, amount);
+                }
+                existing.lastAnalyzed = System.currentTimeMillis();
+                existing.analysisCount++;
+            }
+
+            // Limit database size
+            int max = maxDatabaseSize.get();
+            if (chunkDatabase.size() > max) {
+                List<Map.Entry<ChunkPos, SusChunkData>> entries = new ArrayList<>(chunkDatabase.entrySet());
+                entries.sort((a, b) -> Float.compare(a.getValue().getSuspicionScore(), b.getValue().getSuspicionScore()));
+                int toRemove = entries.size() - max;
+                for (int i = 0; i < toRemove; i++) chunkDatabase.remove(entries.get(i).getKey());
+            }
+        }
     }
 
     public void analyzeChunk(ChunkPos chunkPos) {
-        // Implementation would analyze a specific chunk
+        if (!running.get()) return;
+        workQueue.offer(chunkPos);
     }
 
     public SusChunkData getChunkData(ChunkPos chunkPos) {
@@ -217,7 +295,7 @@ public class SusChunksEngine extends Module {
     public static class SusChunkData {
         public final ChunkPos chunkPos;
         public float suspicionScore;
-        public final Set<SuspicionType> suspicionTypes = EnumSet.noneOf(SuspicionType.class);
+        public final Set<SuspicionClass> suspicionTypes = EnumSet.noneOf(SuspicionClass.class);
         public long lastAnalyzed;
         public int analysisCount;
         public final Map<String, Object> metadata = new HashMap<>();
@@ -232,7 +310,7 @@ public class SusChunksEngine extends Module {
             return chunkPos;
         }
 
-        public void addSuspicion(SuspicionType type, float amount) {
+        public void addSuspicion(SuspicionClass type, float amount) {
             suspicionTypes.add(type);
             suspicionScore = Math.min(1.0f, suspicionScore + amount);
             lastAnalyzed = System.currentTimeMillis();
@@ -240,17 +318,6 @@ public class SusChunksEngine extends Module {
 
         public float getSuspicionScore() {
             return suspicionScore;
-        }
-
-        public enum SuspicionType {
-            UNNATURAL_PATTERNS,
-            HIDDEN_ROOM,
-            STORAGE_CLUSTER,
-            MOB_FARM,
-            REDSTONE_CONTRAPTION,
-            BASE_ENTRANCE,
-            VAULT,
-            TRAP
         }
     }
 }

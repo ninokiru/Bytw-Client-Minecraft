@@ -299,12 +299,26 @@ public class PTStorageEspPlus extends Module {
     }
 
     private int getItemCount(BlockEntity be) {
-        // Implementation would count items in container
+        if (be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity cbe) {
+            int count = 0;
+            for (int i = 0; i < cbe.getContainerSize(); i++) {
+                ItemStack stack = cbe.getItem(i);
+                if (!stack.isEmpty()) count += stack.getCount();
+            }
+            return count;
+        }
         return 0;
     }
 
     private double estimateValue(BlockEntity be) {
-        // Implementation would estimate value based on contents
+        if (be instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity cbe) {
+            double value = 0;
+            for (int i = 0; i < cbe.getContainerSize(); i++) {
+                ItemStack stack = cbe.getItem(i);
+                if (!stack.isEmpty()) value += PtBlockUtil.estimateStackValue(stack);
+            }
+            return value;
+        }
         return 0;
     }
 

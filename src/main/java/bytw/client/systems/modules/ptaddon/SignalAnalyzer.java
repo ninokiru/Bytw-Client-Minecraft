@@ -9,31 +9,50 @@ import bytw.client.events.world.BlockUpdateEvent;
 import bytw.client.events.world.ChunkDataEvent;
 import bytw.client.events.world.ParticleEvent;
 import bytw.client.events.world.PlaySoundEvent;
-import bytw.client.systems.modules.ptaddon.SignalType;
-import bytw.client.utils.world.BlockUtils;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.phys.Vec3;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Core signal analysis engine for PT Base Finder.
- * Processes world events and builds anomaly signal maps.
+ * Core signal analysis engine for the PT base finder.
+ *
+ * Subscribed by {@link BaseFinderV2#onActivate()} — the module owns the
+ * subscription lifecycle; this class is not a {@code Module} and has no
+ * auto-subscribe of its own.
+ *
+ * Signal sources:
+ * <ul>
+ *   <li>{@link ChunkDataEvent} — full chunk scan (heightmap, fluids, containers,
+ *       spawners, farms, redstone, cavities) plus section-resend detection when
+ *       a chunk already scanned is sent again.</li>
+ *   <li>{@link BlockUpdateEvent} — incremental block-change signals.</li>
+ *   <li>{@link ParticleEvent} — particle clusters at a position.</li>
+ *   <li>{@link PlaySoundEvent} — chest/redstone/explosion/block sounds, weighted
+ *       by distance.</li>
+ * </ul>
  */
 public class SignalAnalyzer {
-    private final Map<ChunkPos, SignalData> signalMap = new ConcurrentHashMap<>();
-    private final Set<ChunkPos> scannedChunks = Collections.synchronizedSet(new HashSet<>());
-    
+    private static final long CLEANUP_INTERVAL_MS = 60_000L;
+    private static final double MAX_SOUND_DISTANCE = 96.0;
+    private static final double MAX_PARTICLE_DISTANCE = 64.0;
+
+    private final Map<Long, SignalData> signalMap = new ConcurrentHashMap<>();
+    private final Set<Long> scannedChunks = ConcurrentHashMap.newKeySet();
+
     // Configuration
     private float heightmapWeight = 1.0f;
     private float sectionResendWeight = 1.0f;
@@ -41,144 +60,203 @@ public class SignalAnalyzer {
     private float redstoneBoundaryWeight = 1.0f;
     private float microLagWeight = 1.0f;
     private float pureBlockUpdateWeight = 1.0f;
-    
+
     // Decay settings
     private float signalDecayPerMinute = 0.05f;
     private int maxSignalAgeMinutes = 60;
-    
+
     // Performance
     private int maxTrackedChunks = 10000;
+    private boolean scanOnChunkLoad = true;
+    private int scanRadiusChunks = Integer.MAX_VALUE;
     private long lastCleanup = System.currentTimeMillis();
-    private static final long CLEANUP_INTERVAL_MS = 60000; // 1 minute
 
     public SignalAnalyzer() {}
 
-    // ===== Event Handlers =====
+    // ===== Event handlers =====
 
     @EventHandler
     public void onBlockUpdate(BlockUpdateEvent event) {
-        // Use Minecraft.getInstance().level instead of mc.level (not available in non-Module classes)
-        Level level = net.minecraft.client.Minecraft.getInstance().level;
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc == null ? null : mc.level;
         if (level == null) return;
-        if (level.dimension() != Level.OVERWORLD && level.dimension() != Level.NETHER) return;
-        
+        if (!isAnalysisDimension(level)) return;
+
         BlockPos pos = event.pos;
-        ChunkPos chunkPos = new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4);
-        BlockState newState = event.newState;
         BlockState oldState = event.oldState;
-        
-        SignalData data = getOrCreateSignalData(chunkPos);
-        
-        // Pure block update signal
+        BlockState newState = event.newState;
+        if (oldState == null || newState == null) return;
+
+        int cx = pos.getX() >> 4;
+        int cz = pos.getZ() >> 4;
+        SignalData data = getOrCreateSignalData(cx, cz);
+
         data.addSignal(SignalType.PURE_BLOCK_UPDATE, pureBlockUpdateWeight * 0.1f);
-        
-        // Heightmap signal (if block affects heightmap)
+
         if (affectsHeightmap(oldState, newState)) {
             data.addSignal(SignalType.HEIGHTMAP, heightmapWeight * 0.15f);
         }
-        
-        // Fluid boundary signal
-        if (newState.getFluidState().isEmpty() != oldState.getFluidState().isEmpty()) {
+
+        if (oldState.getFluidState().isEmpty() != newState.getFluidState().isEmpty()) {
             data.addSignal(SignalType.FLUID_BOUNDARY, fluidBoundaryWeight * 0.1f);
         }
-        
-        // Redstone boundary signal
-        if (isRedstoneConductor(oldState) != isRedstoneConductor(newState)) {
+
+        if (isRedstoneRelated(oldState) != isRedstoneRelated(newState)) {
             data.addSignal(SignalType.REDSTONE_BOUNDARY, redstoneBoundaryWeight * 0.1f);
         }
-        
-        // Container access detection
-        if (isContainer(oldState) || isContainer(newState)) {
+
+        if (PtRules.isStoragePath(PtBlockUtil.statePath(newState))) {
             data.addSignal(SignalType.CONTAINER_ACCESS, 0.05f);
+        }
+
+        if (PtRules.isSpawnerPath(PtBlockUtil.statePath(newState))) {
+            data.addSignal(SignalType.MOB_SPAWNER, 0.15f);
+        }
+
+        if (PtRules.isFarmPath(PtBlockUtil.statePath(newState))) {
+            data.addSignal(SignalType.FARM_ACTIVITY, 0.05f);
         }
     }
 
     @EventHandler
     public void onChunkData(ChunkDataEvent event) {
-        // ChunkDataEvent API may vary, skip for now
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc == null ? null : mc.level;
+        if (level == null) return;
+        if (!isAnalysisDimension(level)) return;
+
+        ChunkPos chunkPos = event.chunk().getPos();
+        int cx = chunkPos.x();
+        int cz = chunkPos.z();
+        long key = chunkKey(cx, cz);
+
+        if (!scanOnChunkLoad) return;
+
+        Player player = mc.player;
+        if (player != null && scanRadiusChunks != Integer.MAX_VALUE) {
+            int pChunkX = player.blockPosition().getX() >> 4;
+            int pChunkZ = player.blockPosition().getZ() >> 4;
+            if (Math.abs(cx - pChunkX) > scanRadiusChunks || Math.abs(cz - pChunkZ) > scanRadiusChunks) {
+                return;
+            }
+        }
+
+        SignalData data = getOrCreateSignalData(cx, cz);
+
+        // A chunk we already scanned being sent again means the server
+        // re-serialised its sections — classic sign of nearby player edits or
+        // block-entity updates.
+        if (!scannedChunks.add(key)) {
+            data.addSignal(SignalType.SECTION_RESEND, sectionResendWeight * 0.2f);
+            return;
+        }
+
+        LevelKindSource source = LevelKindSource.current();
+        if (source == null) return;
+
+        ChunkStats stats = ChunkScan.scan(source, cx, cz, true);
+        data.recordSample(weightedSignals(ChunkSignals.compute(stats)));
     }
 
     @EventHandler
     public void onParticle(ParticleEvent event) {
-        // ParticleEvent API may vary, skip for now
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc == null ? null : mc.level;
+        if (level == null || mc.player == null) return;
+        if (!isAnalysisDimension(level)) return;
+        if (event.particle == null) return;
+
+        Player player = mc.player;
+        double dx = event.x - player.getX();
+        double dy = event.y - player.getY();
+        double dz = event.z - player.getZ();
+        if (dx * dx + dy * dy + dz * dz > MAX_PARTICLE_DISTANCE * MAX_PARTICLE_DISTANCE) return;
+
+        var id = BuiltInRegistries.PARTICLE_TYPE.getKey(event.particle.getType());
+        if (id == null) return;
+
+        SignalHit hit = PtRules.particleSignal(id.getPath());
+        if (hit == null) return;
+
+        SignalData data = getOrCreateSignalData((int) Math.floor(event.x) >> 4, (int) Math.floor(event.z) >> 4);
+        data.addSignal(hit.type(), hit.strength() * weightFor(hit.type()));
     }
 
     @EventHandler
     public void onPlaySound(PlaySoundEvent event) {
-        // PlaySoundEvent API may vary, skip for now
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc == null ? null : mc.level;
+        if (level == null || mc.player == null) return;
+        if (!isAnalysisDimension(level)) return;
+        if (event.sound == null) return;
+
+        double x = event.sound.getX();
+        double y = event.sound.getY();
+        double z = event.sound.getZ();
+        if (Double.isNaN(x) || Double.isNaN(y) || Double.isNaN(z)) return;
+
+        Player player = mc.player;
+        double dx = x - player.getX();
+        double dy = y - player.getY();
+        double dz = z - player.getZ();
+        double distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq > MAX_SOUND_DISTANCE * MAX_SOUND_DISTANCE) return;
+
+        SignalHit hit = PtRules.soundSignal(event.sound.getIdentifier().getPath());
+        if (hit == null) return;
+
+        // Attenuate linearly with distance so far-away noises count less.
+        float attenuation = (float) (1.0 - Math.sqrt(distSq) / MAX_SOUND_DISTANCE);
+        float strength = hit.strength() * weightFor(hit.type()) * Math.max(0.1f, attenuation);
+
+        SignalData data = getOrCreateSignalData((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
+        data.addSignal(hit.type(), strength);
     }
 
-    // ===== Chunk Scanning =====
+    // ===== Configuration hooks =====
 
-    private void scanChunkForAnomalies(LevelChunk chunk, SignalData data) {
-        // Check heightmap variations
-        analyzeHeightmap(chunk, data);
-        
-        // Check for block entities (chests, spawners, etc.)
-        analyzeBlockEntities(chunk, data);
-        
-        // Check fluid boundaries
-        analyzeFluidBoundaries(chunk, data);
-        
-        // Check redstone activity
-        analyzeRedstoneActivity(chunk, data);
+    private boolean isAnalysisDimension(Level level) {
+        return level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER;
     }
-
-    private void analyzeHeightmap(LevelChunk chunk, SignalData data) {
-        // Analyze heightmap for unnatural patterns
-        // This would check for flat areas, walls, etc.
-        // Simplified implementation
-    }
-
-    private void analyzeBlockEntities(LevelChunk chunk, SignalData data) {
-        for (BlockEntity be : chunk.getBlockEntities().values()) {
-            BlockPos pos = be.getBlockPos();
-            String type = be.getType().toString();
-            
-            if (type.contains("chest") || type.contains("barrel") || type.contains("shulker")) {
-                data.addSignal(SignalType.CONTAINER_ACCESS, 0.1f);
-            } else if (type.contains("spawner")) {
-                data.addSignal(SignalType.MOB_SPAWNER, 0.15f);
-            } else if (type.contains("furnace") || type.contains("brewing") || type.contains("smoker")) {
-                data.addSignal(SignalType.FARM_ACTIVITY, 0.05f);
-            }
-        }
-    }
-
-    private void analyzeFluidBoundaries(LevelChunk chunk, SignalData data) {
-        // Check for unnatural fluid boundaries (drains, farms)
-    }
-
-    private void analyzeRedstoneActivity(LevelChunk chunk, SignalData data) {
-        // Check for redstone contraptions
-    }
-
-    // ===== Helper Methods =====
 
     private boolean affectsHeightmap(BlockState oldState, BlockState newState) {
-        // Check if the block change affects the heightmap
-        // Blocks that are solid and have collision affect heightmap
-        return !oldState.isAir() && newState.isAir() || oldState.isAir() && !newState.isAir();
+        return oldState.isAir() != newState.isAir();
     }
 
-    private boolean isRedstoneConductor(BlockState state) {
-        // Check if block can conduct redstone
-        return state.isRedstoneConductor(null, null); // Simplified check
+    private boolean isRedstoneRelated(BlockState state) {
+        return PtRules.isRedstonePath(PtBlockUtil.statePath(state));
     }
 
-    private boolean isContainer(BlockState state) {
-        // Check if block is a container
-        return state.hasBlockEntity();
+    private Map<SignalType, Float> weightedSignals(Map<SignalType, Float> raw) {
+        if (raw.isEmpty()) return raw;
+        raw.replaceAll((type, value) -> value * weightFor(type));
+        return raw;
     }
 
-    // ===== Signal Management =====
-
-    public SignalData getOrCreateSignalData(ChunkPos chunkPos) {
-        return signalMap.computeIfAbsent(chunkPos, SignalData::new);
+    private float weightFor(SignalType type) {
+        return switch (type) {
+            case HEIGHTMAP -> heightmapWeight;
+            case SECTION_RESEND -> sectionResendWeight;
+            case FLUID_BOUNDARY -> fluidBoundaryWeight;
+            case REDSTONE_BOUNDARY -> redstoneBoundaryWeight;
+            case MICRO_LAG -> microLagWeight;
+            case PURE_BLOCK_UPDATE -> pureBlockUpdateWeight;
+            default -> 1.0f;
+        };
     }
 
-    public SignalData getSignalData(ChunkPos chunkPos) {
-        return signalMap.get(chunkPos);
+    // ===== Signal management =====
+
+    public SignalData getOrCreateSignalData(int chunkX, int chunkZ) {
+        return signalMap.computeIfAbsent(chunkKey(chunkX, chunkZ), k -> new SignalData(chunkX, chunkZ));
+    }
+
+    public SignalData getSignalData(int chunkX, int chunkZ) {
+        return signalMap.get(chunkKey(chunkX, chunkZ));
+    }
+
+    public SignalData getSignalData(ChunkPos pos) {
+        return signalMap.get(chunkKey(pos.x(), pos.z()));
     }
 
     public Collection<SignalData> getAllSignals() {
@@ -188,9 +266,7 @@ public class SignalAnalyzer {
     public List<SignalData> getStrongestSignals(SignalType type, int limit, float minStrength) {
         List<SignalData> results = new ArrayList<>();
         for (SignalData data : signalMap.values()) {
-            if (data.getSignal(type) >= minStrength) {
-                results.add(data);
-            }
+            if (data.getSignal(type) >= minStrength) results.add(data);
         }
         results.sort((a, b) -> Float.compare(b.getSignal(type), a.getSignal(type)));
         return results.subList(0, Math.min(limit, results.size()));
@@ -199,11 +275,9 @@ public class SignalAnalyzer {
     public List<SignalData> getTopAnomalies(int limit, float minTotalStrength) {
         List<SignalData> results = new ArrayList<>();
         for (SignalData data : signalMap.values()) {
-            if (data.getTotalSignal() >= minTotalStrength) {
-                results.add(data);
-            }
+            if (data.getTotalSignal() >= minTotalStrength) results.add(data);
         }
-        results.sort((a, b) -> Float.compare(b.getTotalSignal(), a.getTotalSignal()));
+        results.sort(Comparator.comparingDouble((SignalData d) -> d.getTotalSignal()).reversed());
         return results.subList(0, Math.min(limit, results.size()));
     }
 
@@ -214,35 +288,27 @@ public class SignalAnalyzer {
         if (now - lastCleanup < CLEANUP_INTERVAL_MS) return;
         lastCleanup = now;
 
-        long cutoff = now - (maxSignalAgeMinutes * 60 * 1000);
-        Iterator<Map.Entry<ChunkPos, SignalData>> it = signalMap.entrySet().iterator();
-        
-        while (it.hasNext()) {
-            Map.Entry<ChunkPos, SignalData> entry = it.next();
+        long cutoff = now - (maxSignalAgeMinutes * 60L * 1000L);
+        signalMap.entrySet().removeIf(entry -> {
+            long key = entry.getKey();
             SignalData data = entry.getValue();
-            
-            if (data.lastUpdated < cutoff) {
-                it.remove();
-                continue;
+            if (data.lastUpdated() < cutoff) {
+                scannedChunks.remove(key);
+                return true;
             }
-            
-            // Apply decay
-            for (SignalType type : SignalType.values()) {
-                float current = data.signalStrengths.get(type);
-                if (current > 0) {
-                    data.signalStrengths.put(type, Math.max(0, current - signalDecayPerMinute));
-                }
-            }
-        }
-        
-        // Limit total tracked chunks
+            data.decay(signalDecayPerMinute);
+            return false;
+        });
+
         if (signalMap.size() > maxTrackedChunks) {
-            List<Map.Entry<ChunkPos, SignalData>> entries = new ArrayList<>(signalMap.entrySet());
-            entries.sort((a, b) -> Float.compare(a.getValue().getTotalSignal(), b.getValue().getTotalSignal()));
-            
+            List<Map.Entry<Long, SignalData>> entries = new ArrayList<>(signalMap.entrySet());
+            entries.sort(Comparator.comparingDouble(e -> e.getValue().getTotalSignal()));
+
             int toRemove = entries.size() - maxTrackedChunks;
             for (int i = 0; i < toRemove; i++) {
-                signalMap.remove(entries.get(i).getKey());
+                Long key = entries.get(i).getKey();
+                signalMap.remove(key);
+                scannedChunks.remove(key);
             }
         }
     }
@@ -250,11 +316,13 @@ public class SignalAnalyzer {
     public void clear() {
         signalMap.clear();
         scannedChunks.clear();
+        lastCleanup = System.currentTimeMillis();
     }
 
     // ===== Configuration =====
 
-    public void setWeights(float heightmap, float sectionResend, float fluid, float redstone, float microLag, float pureBlock) {
+    public void setWeights(float heightmap, float sectionResend, float fluid, float redstone,
+                           float microLag, float pureBlock) {
         this.heightmapWeight = heightmap;
         this.sectionResendWeight = sectionResend;
         this.fluidBoundaryWeight = fluid;
@@ -268,7 +336,23 @@ public class SignalAnalyzer {
         this.maxSignalAgeMinutes = maxAgeMinutes;
     }
 
+    public void setScanOnChunkLoad(boolean scanOnChunkLoad) {
+        this.scanOnChunkLoad = scanOnChunkLoad;
+    }
+
+    public void setScanRadiusChunks(int scanRadiusChunks) {
+        this.scanRadiusChunks = Math.max(1, scanRadiusChunks);
+    }
+
     public int getTrackedChunkCount() {
         return signalMap.size();
+    }
+
+    public int getScannedChunkCount() {
+        return scannedChunks.size();
+    }
+
+    private static long chunkKey(int chunkX, int chunkZ) {
+        return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
     }
 }

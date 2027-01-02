@@ -6,6 +6,7 @@
 package bytw.client.systems.modules.ptaddon;
 
 import bytw.client.events.render.Render3DEvent;
+import bytw.client.events.world.TickEvent;
 import bytw.client.renderer.ShapeMode;
 import bytw.client.settings.*;
 import bytw.client.systems.modules.Categories;
@@ -14,9 +15,7 @@ import bytw.client.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 import java.util.*;
@@ -152,14 +151,50 @@ public class RotatedDeepslateESP extends Module {
     }
 
     @EventHandler
+    private void onTick(TickEvent.Post event) {
+        if (!autoScan.get() || mc.level == null || mc.player == null) return;
+        if (onlyNaturalDeepslate.get() && mc.level.dimension() != Level.OVERWORLD) return;
+        if (clusterCache.size() > 1000) return;
+
+        LevelKindSource source = LevelKindSource.current();
+        if (source == null) return;
+
+        int radius = scanRadius.get();
+        ChunkPos center = new ChunkPos(mc.player.blockPosition().getX() >> 4, mc.player.blockPosition().getZ() >> 4);
+        int minCluster = minClusterSize.get();
+
+        for (int cx = -radius; cx <= radius; cx++) {
+            for (int cz = -radius; cz <= radius; cz++) {
+                ChunkPos pos = new ChunkPos(center.x() + cx, center.z() + cz);
+                if (!source.isLoaded(pos.x(), pos.z())) continue;
+
+                List<DeepslateScanner.Cluster> clusters = DeepslateScanner.scan(source, pos.x(), pos.z(), minCluster);
+                for (DeepslateScanner.Cluster c : clusters) addCluster(pos, toCluster(c));
+            }
+        }
+    }
+
+    @EventHandler
     private void onRender(Render3DEvent event) {
         if (!render.get()) return;
-        
+
         for (List<DeepslateCluster> clusters : clusterCache.values()) {
             for (DeepslateCluster cluster : clusters) {
                 renderCluster(event, cluster);
             }
         }
+    }
+
+    private DeepslateCluster toCluster(DeepslateScanner.Cluster c) {
+        DeepslateCluster out = new DeepslateCluster();
+        for (IntPos p : c.blocks()) {
+            out.blocks.add(new BlockPos(p.x(), p.y(), p.z()));
+        }
+        out.minX = c.minX(); out.minY = c.minY(); out.minZ = c.minZ();
+        out.maxX = c.maxX(); out.maxY = c.maxY(); out.maxZ = c.maxZ();
+        out.hasRotated = c.hasRotated(); out.hasMirrored = c.hasMirrored();
+        out.isCluster = c.isCluster();
+        return out;
     }
 
     private void renderCluster(Render3DEvent event, DeepslateCluster cluster) {

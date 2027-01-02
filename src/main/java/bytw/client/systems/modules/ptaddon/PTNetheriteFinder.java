@@ -189,7 +189,28 @@ public class PTNetheriteFinder extends Module {
     }
 
     private void scanForDebris() {
-        // Implementation would scan chunks around player for Ancient Debris
+        if (mc.level == null || mc.player == null) return;
+        if (onlyInNether.get() && mc.level.dimension() != Level.NETHER) return;
+
+        LevelKindSource source = LevelKindSource.current();
+        if (source == null) return;
+
+        int radius = scanRadius.get();
+        ChunkPos center = new ChunkPos(mc.player.blockPosition().getX() >> 4, mc.player.blockPosition().getZ() >> 4);
+        int minY = this.minY.get();
+        int maxY = this.maxY.get();
+
+        for (int cx = -radius; cx <= radius; cx++) {
+            for (int cz = -radius; cz <= radius; cz++) {
+                ChunkPos pos = new ChunkPos(center.x() + cx, center.z() + cz);
+                if (!source.isLoaded(pos.x(), pos.z())) continue;
+                if (trackChunkCache.get() && isChunkScanned(pos)) continue;
+
+                List<IntPos> hits = NetheriteScanner.scan(source, pos.x(), pos.z(), minY, maxY, scanExposed.get());
+                for (IntPos hit : hits) addFoundDebris(new BlockPos(hit.x(), hit.y(), hit.z()));
+                if (trackChunkCache.get()) addScannedChunk(pos);
+            }
+        }
     }
 
     @EventHandler

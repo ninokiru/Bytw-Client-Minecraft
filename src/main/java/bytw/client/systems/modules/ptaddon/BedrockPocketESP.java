@@ -6,6 +6,7 @@
 package bytw.client.systems.modules.ptaddon;
 
 import bytw.client.events.render.Render3DEvent;
+import bytw.client.events.world.TickEvent;
 import bytw.client.renderer.ShapeMode;
 import bytw.client.settings.*;
 import bytw.client.systems.modules.Categories;
@@ -14,7 +15,7 @@ import bytw.client.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 import java.util.*;
@@ -152,18 +153,58 @@ public class BedrockPocketESP extends Module {
 
     @Override
     public void onActivate() {
-        // Start scanning
+        // initial scan triggered on first tick
+    }
+
+    @EventHandler
+    private void onTick(TickEvent.Post event) {
+        if (!autoScan.get() || mc.level == null || mc.player == null) return;
+        if (onlyInOverworld.get() && mc.level.dimension() != Level.OVERWORLD) return;
+        if (pocketCache.size() > 1000) return; // throttle
+
+        LevelKindSource source = LevelKindSource.current();
+        if (source == null) return;
+
+        int radius = scanRadius.get();
+        ChunkPos center = new ChunkPos(mc.player.blockPosition().getX() >> 4, mc.player.blockPosition().getZ() >> 4);
+        int minSize = minPocketSize.get();
+        int maxSize = maxPocketSize.get();
+
+        for (int cx = -radius; cx <= radius; cx++) {
+            for (int cz = -radius; cz <= radius; cz++) {
+                ChunkPos pos = new ChunkPos(center.x() + cx, center.z() + cz);
+                if (!source.isLoaded(pos.x(), pos.z())) continue;
+
+                List<BedrockScanner.Pocket> pockets = BedrockScanner.scanPockets(source, pos.x(), pos.z(),
+                    minSize, maxSize, detectThinBedrock.get(), detectNaturalHoles.get());
+                for (BedrockScanner.Pocket p : pockets) addPocket(pos, toPocket(p));
+            }
+        }
     }
 
     @EventHandler
     private void onRender(Render3DEvent event) {
         if (!render.get()) return;
-        
+
         for (List<BedrockPocket> pockets : pocketCache.values()) {
             for (BedrockPocket pocket : pockets) {
                 renderPocket(event, pocket);
             }
         }
+    }
+
+    private BedrockPocket toPocket(BedrockScanner.Pocket p) {
+        BedrockPocket.PocketType type = BedrockPocket.PocketType.CEILING_POCKET;
+        switch (p.kind()) {
+            case CEILING_POCKET -> type = BedrockPocket.PocketType.CEILING_POCKET;
+            case FLOOR_POCKET -> type = BedrockPocket.PocketType.FLOOR_POCKET;
+            case THIN_LAYER -> type = BedrockPocket.PocketType.THIN_LAYER;
+            case NATURAL_HOLE -> type = BedrockPocket.PocketType.NATURAL_HOLE;
+        }
+        return new BedrockPocket(p.minX(), p.minY(), p.minZ(), p.maxX(), p.maxY(), p.maxZ(),
+            p.kind() == BedrockScanner.PocketKind.THIN_LAYER,
+            p.kind() == BedrockScanner.PocketKind.NATURAL_HOLE,
+            type);
     }
 
     private void renderPocket(Render3DEvent event, BedrockPocket pocket) {

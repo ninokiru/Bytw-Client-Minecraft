@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ParticleEngineMixin {
     @Inject(method = "createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;", at = @At("HEAD"), cancellable = true)
     private void onCreateParticle(ParticleOptions options, double x, double y, double z, double xa, double ya, double za, CallbackInfoReturnable<Particle> cir) {
-        ParticleEvent event = BytwClient.EVENT_BUS.post(ParticleEvent.get(options));
+        ParticleEvent event = BytwClient.EVENT_BUS.post(ParticleEvent.get(options, x, y, z));
 
         if (event.isCancelled()) cir.cancel();
     }

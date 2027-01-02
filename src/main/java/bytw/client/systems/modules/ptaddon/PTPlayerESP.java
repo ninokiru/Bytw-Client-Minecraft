@@ -12,6 +12,7 @@ import bytw.client.systems.modules.Categories;
 import bytw.client.systems.modules.Module;
 import bytw.client.systems.modules.render.Nametags;
 import bytw.client.utils.entity.EntityUtils;
+import bytw.client.utils.render.color.Color;
 import bytw.client.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.BlockPos;
@@ -421,17 +422,42 @@ public class PTPlayerESP extends Module {
     }
 
     private void renderGearInfo(Render3DEvent event, Player player) {
-        // Render armor, main hand, offhand info
+        // Gear info renders as text above player - use render2D in a mixin or separate handler
+        // For now, the threat level color on the box conveys the assessment
     }
 
     private void renderHealthBar(Render3DEvent event, Player player) {
-        // Render health bar above player
+        double x = player.getX();
+        double y = player.getY() + player.getBbHeight() + 0.5;
+        double z = player.getZ();
+        float health = player.getHealth() + player.getAbsorptionAmount();
+        float maxHealth = player.getMaxHealth() + player.getAbsorptionAmount();
+        float pct = Math.max(0, Math.min(1, health / maxHealth));
+
+        double barWidth = 1.0;
+        double barHeight = 0.1;
+        double x1 = x - barWidth * 0.5;
+        double x2 = x + barWidth * 0.5;
+        double y1 = y;
+        double y2 = y + barHeight;
+
+        Color bg = new Color(0, 0, 0, 180);
+        Color fg = pct > 0.6 ? new Color(0, 200, 0, 220) : pct > 0.3 ? new Color(220, 180, 0, 220) : new Color(220, 0, 0, 220);
+        event.renderer.box(new AABB(x1, y1, z - 0.05, x2, y2, z + 0.05), bg, bg, ShapeMode.Both, 0);
+        event.renderer.box(new AABB(x1, y1, z - 0.05, x1 + barWidth * pct, y2, z + 0.05), fg, fg, ShapeMode.Both, 0);
     }
 
     private void renderTrail(Render3DEvent event, Player player) {
         PlayerTrackData track = playerTracks.get(player.getUUID());
-        if (track != null && track.positions.size() > 1) {
-            // Render trail
+        if (track == null || track.positions.size() < 2) return;
+
+        SettingColor color = trailColor.get();
+        if (color == null) return;
+
+        for (int i = 1; i < track.positions.size(); i++) {
+            PlayerTrackData.Position a = track.positions.get(i - 1);
+            PlayerTrackData.Position b = track.positions.get(i);
+            event.renderer.line(a.x, a.y + 0.5, a.z, b.x, b.y + 0.5, b.z, color, color);
         }
     }
 

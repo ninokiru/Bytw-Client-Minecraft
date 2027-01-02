@@ -576,6 +576,7 @@ public class Modules extends System<Modules> {
         add(new SusChunksEngine());
         add(new ChunkFinderV2());
         add(new PTNetheriteFinder());
+        add(new AntiESPBypass());
 
         if (BaritoneUtils.IS_AVAILABLE) {
             add(new Excavator());

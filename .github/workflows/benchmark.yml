@@ -1,0 +1,171 @@
+name: Benchmark
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/main/java/bytw/client/systems/modules/ptaddon/**'
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: 'Benchmark iterations per test'
+        required: false
+        type: string
+        default: '10'
+      mc_version:
+        description: 'Minecraft version to test against'
+        required: false
+        type: string
+        default: '26.4.1'
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  ITERATIONS: ${{ github.event.inputs.iterations || 10 }}
+
+jobs:
+  benchmark:
+    name: PT Module Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Client
+        run: ./gradlew build --no-daemon -Pbuild_number=bench-${{ github.run_number }}
+
+      - name: Generate Synthetic World Fixture
+        run: |
+          cat > src/test/java/bytw/client/systems/modules/ptaddon/BenchmarkFixture.java << 'EOF'
+          package bytw.client.systems.modules.ptaddon;
+          import java.util.*;
+          public final class BenchmarkFixture {
+              public static KindSource syntheticBaseChunk() {
+                  // 16x16 chunk with a crafted base: flat floor at Y=64, walls, chests, spawners
+                  return new KindSource() {
+                      private final byte[] data = new byte[16 * 16 * 16];
+                      {
+                          // Floor
+                          for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) set(x, 64, z, BlockKind.CRAFTED);
+                          // Walls
+                          for (int y = 65; y < 70; y++) {
+                              for (int x = 0; x < 16; x++) { set(x, y, 0, BlockKind.CRAFTED); set(x, y, 15, BlockKind.CRAFTED); }
+                              for (int z = 0; z < 16; z++) { set(0, y, z, BlockKind.CRAFTED); set(15, y, z, BlockKind.CRAFTED); }
+                          }
+                          // Chests
+                          set(2, 65, 2, BlockKind.STORAGE); set(2, 65, 3, BlockKind.STORAGE);
+                          // Spawner
+                          set(8, 65, 8, BlockKind.SPAWNER);
+                          // Redstone
+                          for (int x = 5; x < 11; x++) set(x, 65, 10, BlockKind.REDSTONE);
+                          // Fluids
+                          set(12, 64, 12, BlockKind.FLUID); set(12, 65, 12, BlockKind.FLUID);
+                      }
+                      private void set(int x, int y, int z, BlockKind k) { data[(y * 16 + z) * 16 + x] = (byte) k.ordinal(); }
+                      @Override public BlockKind get(int x, int y, int z) {
+                          if (x < 0 || x >= 16 || z < 0 || z >= 16 || y < 0 || y >= 256) return BlockKind.AIR;
+                          return BlockKind.values()[data[(y * 16 + z) * 16 + x] & 0xFF];
+                      }
+                      @Override public int minY() { return 0; }
+                      @Override public int maxY() { return 255; }
+                      @Override public boolean isLoaded(int cx, int cz) { return cx == 0 && cz == 0; }
+                  };
+              }
+              public static KindSource syntheticNetherChunk() {
+                  return new KindSource() {
+                      private final byte[] data = new byte[16 * 16 * 16];
+                      {
+                          for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = 8; y <= 22; y++) data[(y * 16 + z) * 16 + x] = (byte) BlockKind.NATURAL.ordinal();
+                          // Ancient debris cluster at Y=15
+                          set(5, 15, 5, BlockKind.DEBRIS); set(6, 15, 5, BlockKind.DEBRIS); set(5, 15, 6, BlockKind.DEBRIS);
+                      }
+                      private void set(int x, int y, int z, BlockKind k) { data[(y * 16 + z) * 16 + x] = (byte) k.ordinal(); }
+                      @Override public BlockKind get(int x, int y, int z) {
+                          if (x < 0 || x >= 16 || z < 0 || z >= 16 || y < 0 || y >= 256) return BlockKind.AIR;
+                          return BlockKind.values()[data[(y * 16 + z) * 16 + x] & 0xFF];
+                      }
+                      @Override public int minY() { return 0; }
+                      @Override public int maxY() { return 255; }
+                      @Override public boolean isLoaded(int cx, int cz) { return cx == 0 && cz == 0; }
+                  };
+              }
+          }
+          EOF
+
+      - name: Run PT Benchmarks
+        run: |
+          cat > src/test/java/bytw/client/systems/modules/ptaddon/PTBenchmark.java << 'EOF'
+          package bytw.client.systems.modules.ptaddon;
+          import java.util.*;
+          import java.util.concurrent.TimeUnit;
+          public final class PTBenchmark {
+              public static void main(String[] args) {
+                  int iterations = Integer.parseInt(System.getProperty("iterations", "10"));
+                  KindSource base = BenchmarkFixture.syntheticBaseChunk();
+                  KindSource nether = BenchmarkFixture.syntheticNetherChunk();
+
+                  System.out.println("=== PT Module Benchmarks (iterations=" + iterations + ") ===");
+                  benchmark("ChunkScan (base)", iterations, () -> ChunkScan.scan(base, 0, 0, true));
+                  benchmark("ChunkSignals", iterations, () -> ChunkSignals.compute(ChunkScan.scan(base, 0, 0, true)));
+                  benchmark("ChunkClassifier", iterations, () -> ChunkClassifier.score(ChunkScan.scan(base, 0, 0, true)));
+                  benchmark("SusChunkAnalyzer (fast)", iterations, () -> SusChunkAnalyzer.analyze(base, 0, 0, 0, SusChunkAnalyzer.ALL_FLAGS));
+                  benchmark("SusChunkAnalyzer (balanced)", iterations, () -> SusChunkAnalyzer.analyze(base, 0, 0, 1, SusChunkAnalyzer.ALL_FLAGS));
+                  benchmark("SusChunkAnalyzer (deep)", iterations, () -> SusChunkAnalyzer.analyze(base, 0, 0, 2, SusChunkAnalyzer.ALL_FLAGS));
+                  benchmark("NetheriteScanner (exposed)", iterations, () -> NetheriteScanner.scan(nether, 0, 0, 8, 22, true));
+                  benchmark("NetheriteScanner (all)", iterations, () -> NetheriteScanner.scan(nether, 0, 0, 8, 22, false));
+                  benchmark("BedrockScanner (pockets)", iterations, () -> BedrockScanner.scanPockets(base, 0, 0, 1, 50, true, true));
+                  benchmark("BedrockScanner (void)", iterations, () -> BedrockScanner.scanVoidAccess(base, 0, 0, 10, true, true, false));
+                  benchmark("DeepslateScanner", iterations, () -> DeepslateScanner.scan(base, 0, 0, 3));
+                  benchmark("SignalAnalyzer (full cycle)", iterations, () -> {
+                      SignalAnalyzer sa = new SignalAnalyzer();
+                      sa.setScanOnChunkLoad(true);
+                      sa.setScanRadiusChunks(1);
+                      // simulate chunk load
+                      sa.onChunkData(new ChunkDataEvent(null)); // will early-return
+                      sa.decaySignals();
+                      return sa.getTrackedChunkCount();
+                  });
+              }
+              private static void benchmark(String name, int iterations, java.util.function.Supplier<?> task) {
+                  // Warmup
+                  for (int i = 0; i < 3; i++) task.get();
+                  long start = System.nanoTime();
+                  for (int i = 0; i < iterations; i++) task.get();
+                  long elapsed = System.nanoTime() - start;
+                  double avgMs = (elapsed / 1_000_000.0) / iterations;
+                  System.out.printf("%-35s %8.3f ms/op (%d ops in %.2f ms)%n", name + ":", avgMs, iterations, elapsed / 1_000_000.0);
+              }
+          }
+          EOF
+
+      - name: Compile & Run Benchmarks
+        run: |
+          mkdir -p build/bench-classes
+          javac -cp "build/classes/java/main:$(find ~/.gradle/caches -name 'minecraft-merged-deobf-26.4.1.jar' | head -1)" \
+            -d build/bench-classes \
+            src/test/java/bytw/client/systems/modules/ptaddon/BenchmarkFixture.java \
+            src/test/java/bytw/client/systems/modules/ptaddon/PTBenchmark.java
+          java -cp "build/bench-classes:build/classes/java/main:$(find ~/.gradle/caches -name 'minecraft-merged-deobf-26.4.1.jar' | head -1)" \
+            -Diterations=${{ env.ITERATIONS }} \
+            bytw.client.systems.modules.ptaddon.PTBenchmark
+
+      - name: Upload Benchmark Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt-benchmark-results
+          path: |
+            build/bench-classes/
+          retention-days: 7

@@ -16,6 +16,7 @@
     "AbstractSignEditScreenAccessor",
     "AbstractSignRendererMixin",
     "AddressCheckMixin",
+    "SignEditScreenMixin",
     "ArmorStandRendererMixin",
     "AttackRangeMixin",
     "AvatarRendererMixin",
